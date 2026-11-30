@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wallet Balance &amp; Topup — White X Store</title>
-  <meta name="description" content="Top up your White X Store wallet balance using eSewa, Khalti, Bank Transfer, UPI, or Crypto.">
+  <title>Add Credit &amp; Wallet — White X Store</title>
+  <meta name="description" content="Add credit to your White X Store wallet balance using eSewa, Khalti, Bank Transfer, UPI, or Binance USDT.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -42,12 +42,12 @@
     </div>
   </nav>
 
-  <!-- Main Wallet Section -->
-  <main class="section" style="padding-top: 2.25rem;">
-    <div class="container" style="max-width: 1020px;">
+  <!-- Main Wallet & Add Credit Section -->
+  <main class="section" style="padding-top: 2rem;">
+    <div class="container" style="max-width: 780px;">
 
       <!-- Wallet 3-Currency Display Card -->
-      <div class="wallet-card" style="margin-bottom: 2rem;">
+      <div class="wallet-card" style="margin-bottom: 1.5rem;">
         <div class="wallet-header">
           <div class="wallet-title">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
@@ -64,151 +64,320 @@
           </div>
 
           <div class="currency-cell">
-            <span class="currency-tag">Indian Rupee Equivalent (INR)</span>
+            <span class="currency-tag">Indian Rupee (INR)</span>
             <div class="currency-val" id="bal-inr">₹0.00</div>
             <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Live exchange conversion</div>
           </div>
 
           <div class="currency-cell">
-            <span class="currency-tag">US Dollar Equivalent (USD)</span>
+            <span class="currency-tag">US Dollar (USD)</span>
             <div class="currency-val" id="bal-usd">$0.00</div>
             <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Global reference rate</div>
           </div>
         </div>
       </div>
 
-      <!-- Topup Section Layout -->
-      <div class="product-layout-grid">
-        <!-- Left: Deposit Request Form -->
-        <div class="card" style="padding: 1.85rem;">
-          <span class="section-eyebrow">Add Funds</span>
-          <h3 style="margin-bottom: 0.35rem;">Submit Deposit Request</h3>
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.4rem;">
-            Transfer the exact amount to the selected gateway and upload your payment proof.
+      <!-- STAGE 0: ADD MONEY + MY DEPOSITS -->
+      <div id="add-credit-step-1">
+        <!-- Add Money Card -->
+        <div class="card wx-add-money-card" id="add-credit">
+          <div class="wx-add-money-head">
+            <div>
+              <h2 class="wx-add-money-title">Add Money</h2>
+              <p class="wx-add-money-sub">Enter the amount you want to deposit to your wallet.</p>
+            </div>
+            <span class="wx-currency-pill" id="topup-currency-pill">NPR</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="topup-amount">Enter the amount</label>
+            <input type="number" id="topup-amount" class="form-input wx-amount-input" placeholder="500" min="1" step="any" inputmode="decimal">
+            <div class="wx-quick-amounts">
+              <button type="button" class="wx-quick-amt-btn" onclick="setQuickAmount(500)">500</button>
+              <button type="button" class="wx-quick-amt-btn" onclick="setQuickAmount(1000)">1,000</button>
+              <button type="button" class="wx-quick-amt-btn" onclick="setQuickAmount(2000)">2,000</button>
+              <button type="button" class="wx-quick-amt-btn" onclick="setQuickAmount(5000)">5,000</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="topup-method">Payment Currency / Gateway Group</label>
+            <select id="topup-method" class="form-select">
+              <option value="">All Available Payment Methods (eSewa / UPI / USDT)</option>
+            </select>
+          </div>
+
+          <!-- Conversion estimation preview -->
+          <div id="conversion-preview" class="card-inner-box" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1.15rem; border-style: dashed !important;">
+            <span style="color: var(--text-muted);">Estimated Wallet Credit: </span>
+            <strong id="estimated-npr" style="color: var(--accent-emerald); font-family: var(--font-mono);">NPR 0</strong>
+          </div>
+
+          <button type="button" id="btn-open-checkout" class="btn btn-primary btn-block btn-lg btn-glow wx-add-money-cta" onclick="openSecureCheckout()">
+            CLICK HERE TO ADD MONEY
+          </button>
+        </div>
+
+        <!-- My Deposits Card -->
+        <div class="card wx-deposits-card" style="margin-top: 1.4rem;">
+          <div class="wx-deposits-head">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>
+            <h3 style="margin: 0;">My Deposits</h3>
+          </div>
+
+          <div id="deposits-empty-state" class="wx-deposits-empty" style="display: none;">
+            No add money history yet.
+          </div>
+
+          <div class="table-responsive" id="deposits-table-wrap">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Gateway / Description</th>
+                  <th>Status</th>
+                  <th>Proof</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="tx-tbody">
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">
+                    Loading deposits...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURE CHECKOUT 3-STEP WIZARD -->
+      <div id="secure-checkout-section" class="card wx-secure-checkout-card" style="display: none;">
+        <!-- 3-Segment Step Progress Bar -->
+        <div class="wx-sc-steps-bar">
+          <div class="wx-sc-step-seg active" id="sc-seg-1"></div>
+          <div class="wx-sc-step-seg" id="sc-seg-2"></div>
+          <div class="wx-sc-step-seg" id="sc-seg-3"></div>
+        </div>
+
+        <!-- Header Bar -->
+        <div class="wx-sc-topbar">
+          <button type="button" class="wx-sc-icon-btn" id="sc-back-btn" onclick="handleCheckoutBack()" aria-label="Go back" title="Back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+
+          <div class="wx-sc-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>SECURE CHECKOUT</span>
+          </div>
+
+          <div class="wx-sc-top-actions">
+            <a href="https://wa.me/9779746672469" target="_blank" rel="noopener noreferrer" id="sc-support-link" class="wx-sc-support-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+              <span>Support</span>
+            </a>
+            <button type="button" class="wx-sc-icon-btn" onclick="closeSecureCheckout()" aria-label="Close" title="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- =======================================================
+             STEP 1: SELECT PAYMENT METHOD ONLY (NO PAYMENT DETAILS)
+             ======================================================= -->
+        <div id="sc-step-select">
+          <!-- Merchant Row -->
+          <div class="wx-sc-merchant-row">
+            <div class="wx-sc-merchant-left">
+              <img src="/assets/images/white-x-logo.png" alt="White X Logo" class="brand-logo-img" style="width: 40px; height: 40px;">
+              <div>
+                <div class="wx-sc-merchant-name">WHITE X STORE</div>
+                <div class="wx-sc-invoice-text">Invoice: <span id="sc-invoice-id">DEP#000000</span></div>
+              </div>
+            </div>
+            <span class="wx-sc-details-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span>Verified</span>
+            </span>
+          </div>
+
+          <!-- Summary Box -->
+          <div class="wx-sc-summary-box">
+            <div class="wx-sc-row">
+              <span class="wx-sc-label">Item / Package:</span>
+              <strong class="wx-sc-val">Wallet Balance Top-Up (Deposit)</strong>
+            </div>
+            <div class="wx-sc-row">
+              <span class="wx-sc-label">Tracking ID:</span>
+              <strong class="wx-sc-val wx-sc-accent" id="sc-tracking-id">DEP#000000</strong>
+            </div>
+            <div class="wx-sc-row">
+              <span class="wx-sc-label">Customer Name:</span>
+              <strong class="wx-sc-val" id="sc-customer-name">Member</strong>
+            </div>
+            <div class="wx-sc-total-row">
+              <span class="wx-sc-total-label">Total Payable Amount:</span>
+              <strong class="wx-sc-total-val tabular-nums" id="sc-total-amount">NPR 500.00</strong>
+            </div>
+          </div>
+
+          <!-- Payment Methods Selector ONLY -->
+          <div class="wx-sc-methods-block" style="padding-bottom: 1.5rem;">
+            <div class="wx-sc-section-title">Select Payment Method</div>
+
+            <div class="wx-sc-tabs" id="sc-method-tabs">
+              <button type="button" class="wx-sc-tab active" data-tab="mobile" onclick="switchGatewayTab('mobile')">Mobile Banking</button>
+              <button type="button" class="wx-sc-tab" data-tab="crypto" onclick="switchGatewayTab('crypto')">Binance (USDT)</button>
+            </div>
+
+            <div class="wx-sc-gateway-grid" id="sc-gateway-grid"></div>
+          </div>
+        </div>
+
+        <!-- =======================================================
+             STEP 2: ENTER YOUR ESEWA / BANK ACCOUNT NAME (LIKE PIC 1)
+             ======================================================= -->
+        <div id="sc-step-account" class="wx-sc-account-view" style="display: none;">
+          <div class="wx-sc-gw-hero">
+            <div class="wx-sc-gw-pill-title" id="sc-acc-gateway-name">eSewa (Nepal)</div>
+            <div class="wx-sc-gw-sub">WHITE X STORE</div>
+          </div>
+
+          <div class="wx-sc-invoice-card">
+            <div class="wx-sc-inv-row">
+              <span class="wx-sc-label">Invoice No:</span>
+              <strong class="wx-sc-val" style="font-family: var(--font-mono);" id="sc-acc-invoice-no">DEP#000000</strong>
+            </div>
+
+            <div class="wx-sc-inv-amount-row">
+              <div>
+                <div class="wx-sc-inv-amt-label">TOTAL AMOUNT:</div>
+                <div class="wx-sc-inv-amt-val tabular-nums" id="sc-acc-total-amount">NPR 500</div>
+              </div>
+              <button type="button" class="wx-sc-copy-amt-btn" onclick="copyPayableAmount()" title="Copy amount" aria-label="Copy amount">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+
+            <div class="wx-sc-inv-row" style="border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.25rem;">
+              <span class="wx-sc-label">Charge:</span>
+              <strong class="wx-sc-val" id="sc-acc-charge">NPR 0</strong>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0.75rem;">
+            <label class="form-label wx-sc-sender-label" for="sc-sender-account" id="sc-sender-label">Your eSewa / Bank Account Name</label>
+            <input type="text" id="sc-sender-account" class="form-input wx-sc-sender-input" placeholder="Enter your eSewa / Bank Account Name" autocomplete="off">
+          </div>
+
+          <p class="wx-sc-terms-note">
+            By clicking/tapping <strong>"Proceed"</strong> you confirm you will send the exact amount from this account.
           </p>
 
+          <div class="wx-sc-dual-btns">
+            <button type="button" class="btn btn-primary btn-lg btn-glow wx-sc-proceed-btn" onclick="proceedToPaymentDetails()">
+              Proceed
+            </button>
+            <button type="button" class="btn btn-outline btn-lg wx-sc-close-btn" onclick="closeSecureCheckout()">
+              Close
+            </button>
+          </div>
+        </div>
+
+        <!-- =======================================================
+             STEP 3: PAYMENT DETAILS (QR, ACCOUNT ID, NOTES, PAYMENT DONE)
+             ======================================================= -->
+        <div id="sc-step-pay" class="wx-sc-pay-panel" style="display: none;">
+          <div class="wx-sc-pay-header">
+            <div>
+              <div class="wx-sc-pay-gw-name" id="gw-title">Selected Gateway</div>
+              <div class="wx-sc-pay-sender-line">
+                From: <strong id="sc-pay-sender-display">...</strong>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div class="wx-sc-pay-amt-badge tabular-nums" id="sc-pay-amount-badge">NPR 500</div>
+              <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 2px;" id="gw-min-badge">Min: NPR 100</div>
+            </div>
+          </div>
+
+          <!-- QR Code -->
+          <div id="gw-qr-wrap" class="wx-sc-qr-box" style="display: none;">
+            <img id="gw-qr-img" src="" alt="Payment QR Code" class="wx-sc-qr-img">
+            <div class="wx-sc-qr-caption">Scan QR code with your banking / wallet app</div>
+          </div>
+
+          <!-- Account Name & Account ID -->
+          <div class="wx-sc-account-details-card">
+            <div class="wx-sc-detail-item">
+              <div>
+                <span class="wx-sc-detail-lbl">Account / Phone / UPI / Wallet ID</span>
+                <div class="wx-sc-detail-val mono" id="gw-acc-id">...</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGatewayAccount()">Copy</button>
+            </div>
+
+            <div class="wx-sc-detail-item" style="border-top: 1px dashed var(--bg-card-border); padding-top: 0.75rem;">
+              <div>
+                <span class="wx-sc-detail-lbl">Account Holder Name</span>
+                <div class="wx-sc-detail-val" id="gw-acc-name">...</div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyGatewayHolder()">Copy</button>
+            </div>
+          </div>
+
+          <!-- Process & Important Notes -->
+          <div class="wx-sc-notes-card">
+            <div class="wx-sc-notes-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <span>Payment Process &amp; Important Note</span>
+            </div>
+            <ol class="wx-sc-notes-list">
+              <li>Send the <strong>exact payable amount</strong> shown above using the QR code or Account ID.</li>
+              <li>Upload a clear <strong>payment screenshot</strong> below (Transaction ID is optional).</li>
+              <li>Complete the security check and click <strong>Payment Done</strong> for fast verification.</li>
+            </ol>
+            <div class="wx-sc-custom-note" id="gw-instructions"></div>
+          </div>
+
+          <!-- Proof Submission Form -->
           <form id="topup-form">
             <div class="form-group">
-              <label class="form-label" for="topup-method">Payment Method</label>
-              <select id="topup-method" class="form-select" required>
-                <option value="">-- Choose Gateway --</option>
-              </select>
-            </div>
-
-            <div class="wallet-amount-grid">
-              <div class="form-group">
-                <label class="form-label" for="topup-amount">Amount Sent</label>
-                <input type="number" id="topup-amount" class="form-input" placeholder="e.g. 1000" min="1" step="any" required>
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+                <label class="form-label" for="topup-ref" style="margin-bottom: 0;">Transaction ID / Reference Number</label>
+                <span style="font-size: 0.72rem; color: var(--text-dim);">Optional</span>
               </div>
-
-              <div class="form-group">
-                <label class="form-label">Currency</label>
-                <input type="text" id="topup-currency-display" class="form-input" value="NPR" readonly style="font-family: var(--font-mono); color: var(--primary); font-weight: 700; text-align: center;">
-              </div>
-            </div>
-
-            <!-- Conversion estimation preview -->
-            <div id="conversion-preview" class="card-inner-box" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1.15rem; border-style: dashed !important;">
-              <span style="color: var(--text-muted);">Estimated Credit: </span>
-              <strong id="estimated-npr" style="color: var(--accent-emerald); font-family: var(--font-mono);">NPR 0</strong>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="topup-ref">Transaction ID / Reference</label>
-              <input type="text" id="topup-ref" class="form-input" placeholder="e.g. UPI Ref / Bank TxID" required>
+              <input type="text" id="topup-ref" class="form-input" placeholder="Optional — e.g. eSewa / UPI / Bank TxID">
             </div>
 
             <div class="form-group">
               <label class="form-label" for="topup-screenshot">Transaction Proof (Screenshot)</label>
               <input type="file" id="topup-screenshot" class="form-input" accept="image/jpeg,image/png,image/webp" required style="padding: 0.5rem;">
-              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.3rem;">
+              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">
                 Max file size: 5MB (JPG, PNG, WEBP).
               </div>
             </div>
 
-            <div id="screenshot-preview-box" style="display: none; margin-bottom: 1.15rem; text-align: center;">
-              <img id="screenshot-preview-img" src="" alt="Proof Preview" style="max-height: 160px; max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--bg-card-border);">
+            <div id="screenshot-preview-box" style="display: none; margin-bottom: 1rem; text-align: center;">
+              <img id="screenshot-preview-img" src="" alt="Proof Preview" style="max-height: 150px; max-width: 100%; border-radius: 10px; border: 1px solid var(--bg-card-border);">
             </div>
 
             <div id="captcha-slot"></div>
 
-            <button type="submit" id="btn-topup-submit" class="btn btn-primary btn-block btn-lg btn-glow">
-              Submit Deposit for Approval
+            <button type="submit" id="btn-topup-submit" class="btn btn-primary btn-block btn-lg btn-glow wx-payment-done-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Payment Done</span>
             </button>
           </form>
         </div>
 
-        <!-- Right: Active Gateway Details & QR Display -->
-        <div>
-          <div class="card" id="gateway-info-card" style="padding: 1.85rem;">
-            <span class="section-eyebrow">Gateway Instructions</span>
-            <h3 id="gw-title" style="margin-bottom: 1rem;">Select a Payment Method</h3>
-
-            <div id="gw-details" style="display: none;">
-              <div id="gw-qr-wrap" style="text-align: center; margin-bottom: 1.25rem; display: none;">
-                <img id="gw-qr-img" src="" alt="Payment QR Code" style="max-width: 200px; border-radius: var(--radius-md); border: 2px solid var(--primary); padding: 6px; background: #fff;">
-                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.4rem;">Scan with your banking app</div>
-              </div>
-
-              <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.1rem; margin-bottom: 1.15rem;">
-                <div style="margin-bottom: 0.7rem;">
-                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Account / Phone / UPI ID</span>
-                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
-                    <strong id="gw-acc-id" style="color: var(--text-main); font-size: 1.08rem; font-family: var(--font-mono); word-break: break-all;">...</strong>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="copyGatewayAccount()">Copy</button>
-                  </div>
-                </div>
-
-                <div>
-                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Account Holder</span>
-                  <div id="gw-acc-name" style="color: var(--text-main); font-weight: 600;">...</div>
-                </div>
-
-                <div style="margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--bg-card-border); display: flex; justify-content: space-between; align-items: center;">
-                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Minimum Deposit</span>
-                  <strong id="gw-min-amount" style="color: var(--primary); font-family: var(--font-mono); font-size: 0.92rem;">...</strong>
-                </div>
-              </div>
-
-              <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;" id="gw-instructions">...</div>
-            </div>
-
-            <div id="gw-placeholder" style="text-align: center; padding: 2rem 1rem; color: var(--text-dim);">
-              <p>Choose a payment gateway from the dropdown to inspect account details, QR code, and transfer instructions.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Transaction History Table -->
-      <div class="card" style="padding: 1.85rem; margin-top: 2rem;">
-        <span class="section-eyebrow">Ledger</span>
-        <h3 style="margin-bottom: 0.35rem;">Wallet Transaction History</h3>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.35rem;">
-          Real-time log of top-up submissions, approvals, and order deductions.
-        </p>
-
-        <div class="table-responsive">
-          <table class="table-custom">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Type</th>
-                <th>Amount</th>
-                <th>Gateway / Description</th>
-                <th>Status</th>
-                <th>Proof</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody id="tx-tbody">
-              <tr>
-                <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-                  Loading transactions...
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Secure Footer -->
+        <div class="wx-sc-footer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Secure checkout &middot; Verified safely &middot; Instant wallet credit</span>
         </div>
       </div>
 
@@ -231,8 +400,18 @@
   <script>
     let paymentMethods = [];
     let selectedMethod = null;
+    let currentUser = null;
+    let activeGatewayTab = 'mobile';
+    let checkoutStep = 0; // 0 = Add Money, 1 = Select Method, 2 = Sender Account Name, 3 = Payment Details & Done
+    let currentTrackingCode = 'DEP#000000';
+    let senderAccountName = '';
     let screenshotBase64 = null;
     let rates = { USD: 1, NPR: 134.50, INR: 84.00 };
+
+    function isCryptoMethod(m) {
+      const txt = `${m.method_name || ''} ${m.currency || ''}`.toLowerCase();
+      return txt.includes('usdt') || txt.includes('binance') || txt.includes('crypto') || txt.includes('btc') || txt.includes('trc') || (m.currency || '').toUpperCase() === 'USD';
+    }
 
     document.addEventListener('DOMContentLoaded', async () => {
       setupCaptcha('captcha-slot');
@@ -245,12 +424,21 @@
         return;
       }
 
+      currentUser = authData.user;
       document.body.classList.add('user-authenticated');
 
-      updateBalanceCards(authData.user.wallet_balance);
+      const nameEl = document.getElementById('sc-customer-name');
+      if (nameEl) nameEl.textContent = currentUser.name || currentUser.email || 'Member';
+
+      updateBalanceCards(currentUser.wallet_balance);
       await loadPaymentMethods();
       await loadTransactionHistory();
       initEvents();
+
+      if (window.location.hash === '#add-credit') {
+        const amtInput = document.getElementById('topup-amount');
+        if (amtInput) setTimeout(() => amtInput.focus(), 200);
+      }
     });
 
     function updateBalanceCards(nprBalance) {
@@ -276,7 +464,7 @@
           }
 
           const select = document.getElementById('topup-method');
-          select.innerHTML = '<option value="">-- Choose Gateway --</option>' +
+          select.innerHTML = '<option value="">All Payment Methods (Choose in Next Step)</option>' +
             paymentMethods.map(m => `<option value="${m.id}">${escapeHtml(m.method_name)} (${m.currency})</option>`).join('');
         }
       } catch (err) {
@@ -284,47 +472,247 @@
       }
     }
 
+    function setQuickAmount(val) {
+      const input = document.getElementById('topup-amount');
+      if (input) {
+        input.value = val;
+        updateEstimatedNpr();
+      }
+    }
+
+    function setCheckoutStep(step) {
+      checkoutStep = step;
+      const s1 = document.getElementById('sc-step-select');
+      const s2 = document.getElementById('sc-step-account');
+      const s3 = document.getElementById('sc-step-pay');
+      const seg1 = document.getElementById('sc-seg-1');
+      const seg2 = document.getElementById('sc-seg-2');
+      const seg3 = document.getElementById('sc-seg-3');
+
+      if (s1) s1.style.display = step === 1 ? 'block' : 'none';
+      if (s2) s2.style.display = step === 2 ? 'block' : 'none';
+      if (s3) s3.style.display = step === 3 ? 'block' : 'none';
+
+      if (seg1) seg1.classList.toggle('active', step >= 1);
+      if (seg2) seg2.classList.toggle('active', step >= 2);
+      if (seg3) seg3.classList.toggle('active', step >= 3);
+
+      const scSection = document.getElementById('secure-checkout-section');
+      if (scSection && step >= 1) {
+        scSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function handleCheckoutBack() {
+      if (checkoutStep === 3) {
+        setCheckoutStep(2);
+      } else if (checkoutStep === 2) {
+        setCheckoutStep(1);
+      } else {
+        closeSecureCheckout();
+      }
+    }
+
+    function getActiveCurrency() {
+      if (selectedMethod && selectedMethod.currency) return selectedMethod.currency;
+      const dropId = parseInt(document.getElementById('topup-method').value || 0, 10);
+      const m = paymentMethods.find(x => x.id === dropId);
+      return (m && m.currency) || (paymentMethods[0] && paymentMethods[0].currency) || 'NPR';
+    }
+
+    function formatDisplayAmount(amount, cur) {
+      const num = parseFloat(amount || 0);
+      return `${cur} ${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function openSecureCheckout() {
+      const amount = parseFloat(document.getElementById('topup-amount').value || 0);
+      if (!amount || amount <= 0) {
+        showToast('Please enter a deposit amount first.', 'warning');
+        document.getElementById('topup-amount').focus();
+        return;
+      }
+
+      if (paymentMethods.length === 0) {
+        showToast('No payment gateways configured yet.', 'error');
+        return;
+      }
+
+      currentTrackingCode = 'DEP#' + String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('sc-invoice-id').textContent = currentTrackingCode;
+      document.getElementById('sc-tracking-id').textContent = currentTrackingCode;
+
+      if (typeof Store !== 'undefined' && Store.whatsappNumber) {
+        const cleanWa = String(Store.whatsappNumber).replace(/[^0-9]/g, '');
+        if (cleanWa) {
+          document.getElementById('sc-support-link').href = `https://wa.me/${cleanWa}`;
+        }
+      }
+
+      const preId = parseInt(document.getElementById('topup-method').value || 0, 10);
+      const preMethod = paymentMethods.find(m => m.id === preId) || null;
+      selectedMethod = null; // Force explicit tap on payment method tile in Step 1
+
+      const displayCur = (preMethod && preMethod.currency) || getActiveCurrency();
+      document.getElementById('sc-total-amount').textContent = formatDisplayAmount(amount, displayCur);
+
+      activeGatewayTab = preMethod && isCryptoMethod(preMethod) ? 'crypto' : 'mobile';
+      switchGatewayTab(activeGatewayTab);
+
+      document.getElementById('add-credit-step-1').style.display = 'none';
+      document.getElementById('secure-checkout-section').style.display = 'block';
+      setCheckoutStep(1);
+    }
+
+    function closeSecureCheckout() {
+      checkoutStep = 0;
+      document.getElementById('secure-checkout-section').style.display = 'none';
+      document.getElementById('add-credit-step-1').style.display = 'block';
+    }
+
+    function switchGatewayTab(tab) {
+      activeGatewayTab = tab;
+      document.querySelectorAll('#sc-method-tabs .wx-sc-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      renderGatewayGrid();
+    }
+
+    function renderGatewayGrid() {
+      const grid = document.getElementById('sc-gateway-grid');
+      if (!grid) return;
+
+      const mobileList = paymentMethods.filter(m => !isCryptoMethod(m));
+      const cryptoList = paymentMethods.filter(m => isCryptoMethod(m));
+      let list = activeGatewayTab === 'crypto' ? cryptoList : mobileList;
+      if (list.length === 0) list = paymentMethods;
+
+      grid.innerHTML = list.map(m => `
+        <button type="button" class="wx-sc-gw-tile" onclick="choosePaymentMethod(${m.id})">
+          <span class="wx-sc-gw-tag">${escapeHtml(m.currency || 'LOCAL')}</span>
+          <div class="wx-sc-gw-name">${escapeHtml(m.method_name)}</div>
+          <div class="wx-sc-gw-holder">Tap to continue &rarr;</div>
+        </button>
+      `).join('');
+    }
+
+    // STEP 1 -> STEP 2: Client selected a payment method -> Ask for their eSewa / Bank Account Name
+    function choosePaymentMethod(id) {
+      const m = paymentMethods.find(x => x.id === parseInt(id, 10));
+      if (!m) return;
+
+      const amount = parseFloat(document.getElementById('topup-amount').value || 0);
+      const minAmt = parseFloat(m.min_amount) || 0;
+      if (minAmt > 0 && amount < minAmt) {
+        showToast(`Minimum deposit for ${m.method_name} is ${m.currency} ${minAmt.toLocaleString()}.`, 'warning');
+        return;
+      }
+
+      selectedMethod = m;
+      const cur = m.currency || 'NPR';
+
+      document.getElementById('sc-acc-gateway-name').textContent = m.method_name;
+      document.getElementById('sc-acc-invoice-no').textContent = currentTrackingCode;
+      document.getElementById('sc-acc-total-amount').textContent = `${cur} ${amount.toLocaleString()}`;
+      document.getElementById('sc-acc-charge').textContent = `${cur} 0`;
+
+      const labelEl = document.getElementById('sc-sender-label');
+      const inputEl = document.getElementById('sc-sender-account');
+      if (isCryptoMethod(m)) {
+        labelEl.textContent = `Your ${m.method_name} Account / Wallet Name`;
+        inputEl.placeholder = 'Enter your Binance / Wallet Account Name';
+      } else {
+        labelEl.textContent = `Your ${m.method_name} / Bank Account Name`;
+        inputEl.placeholder = 'Enter your eSewa / Bank Account Name';
+      }
+
+      setCheckoutStep(2);
+      setTimeout(() => inputEl.focus(), 180);
+    }
+
+    // STEP 2 -> STEP 3: Client entered account name and clicked Proceed -> Show QR, Account ID, Account Name & Notes
+    function proceedToPaymentDetails() {
+      if (!selectedMethod) {
+        setCheckoutStep(1);
+        return;
+      }
+
+      const inputEl = document.getElementById('sc-sender-account');
+      const val = (inputEl ? inputEl.value : '').trim();
+      if (!val || val.length < 2) {
+        showToast('Please enter your eSewa / Bank Account Name first.', 'warning');
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      senderAccountName = val;
+      const amount = parseFloat(document.getElementById('topup-amount').value || 0);
+      const cur = selectedMethod.currency || 'NPR';
+      const minAmt = parseFloat(selectedMethod.min_amount) || 100;
+
+      document.getElementById('gw-title').textContent = selectedMethod.method_name;
+      document.getElementById('sc-pay-sender-display').textContent = senderAccountName;
+      document.getElementById('sc-pay-amount-badge').textContent = formatDisplayAmount(amount, cur);
+      document.getElementById('gw-min-badge').textContent = `Min: ${cur} ${minAmt.toLocaleString()}`;
+
+      document.getElementById('gw-acc-id').textContent = selectedMethod.account_id || '-';
+      document.getElementById('gw-acc-name').textContent = selectedMethod.account_holder || '-';
+
+      const customNote = (selectedMethod.description || selectedMethod.instructions || '').trim();
+      const noteEl = document.getElementById('gw-instructions');
+      if (customNote) {
+        noteEl.textContent = customNote;
+        noteEl.style.display = 'block';
+      } else {
+        noteEl.style.display = 'none';
+      }
+
+      if (selectedMethod.qr_image) {
+        document.getElementById('gw-qr-img').src = selectedMethod.qr_image;
+        document.getElementById('gw-qr-wrap').style.display = 'block';
+      } else {
+        document.getElementById('gw-qr-wrap').style.display = 'none';
+      }
+
+      setCheckoutStep(3);
+    }
+
+    function copyPayableAmount() {
+      const amount = document.getElementById('topup-amount').value || '';
+      if (amount) {
+        copyToClipboard(String(amount), 'Amount copied!');
+      }
+    }
+
+    function copyGatewayAccount() {
+      if (selectedMethod && selectedMethod.account_id) {
+        copyToClipboard(selectedMethod.account_id, 'Account ID copied!');
+      }
+    }
+
+    function copyGatewayHolder() {
+      if (selectedMethod && selectedMethod.account_holder) {
+        copyToClipboard(selectedMethod.account_holder, 'Account Holder Name copied!');
+      }
+    }
+
     function initEvents() {
       const methodSelect = document.getElementById('topup-method');
       methodSelect.addEventListener('change', () => {
-        const id = parseInt(methodSelect.value, 10);
-        selectedMethod = paymentMethods.find(m => m.id === id);
-
-        if (!selectedMethod) {
-          document.getElementById('gw-details').style.display = 'none';
-          document.getElementById('gw-placeholder').style.display = 'block';
-          document.getElementById('gw-title').textContent = 'Select a Payment Method';
-          document.getElementById('topup-currency-display').value = 'NPR';
-          return;
-        }
-
-        document.getElementById('gw-title').textContent = selectedMethod.method_name;
-        document.getElementById('gw-acc-id').textContent = selectedMethod.account_id;
-        document.getElementById('gw-acc-name').textContent = selectedMethod.account_holder;
-
-        const displayText = selectedMethod.description || selectedMethod.instructions || 'No instructions available.';
-        document.getElementById('gw-instructions').textContent = displayText;
-
-        document.getElementById('topup-currency-display').value = selectedMethod.currency;
-        const minAmt = parseFloat(selectedMethod.min_amount) || 100;
-        document.getElementById('gw-min-amount').textContent = `${selectedMethod.currency} ${minAmt.toLocaleString()}`;
-        document.getElementById('topup-amount').placeholder = `e.g. ${minAmt}`;
-        document.getElementById('topup-amount').min = minAmt > 0 ? minAmt : 1;
-
-        if (selectedMethod.qr_image) {
-          document.getElementById('gw-qr-img').src = selectedMethod.qr_image;
-          document.getElementById('gw-qr-wrap').style.display = 'block';
-        } else {
-          document.getElementById('gw-qr-wrap').style.display = 'none';
-        }
-
-        document.getElementById('gw-placeholder').style.display = 'none';
-        document.getElementById('gw-details').style.display = 'block';
-
+        const id = parseInt(methodSelect.value || 0, 10);
+        const m = paymentMethods.find(x => x.id === id);
+        document.getElementById('topup-currency-pill').textContent = (m && m.currency) || 'NPR';
         updateEstimatedNpr();
       });
 
       document.getElementById('topup-amount').addEventListener('input', updateEstimatedNpr);
+
+      document.getElementById('sc-sender-account').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          proceedToPaymentDetails();
+        }
+      });
 
       document.getElementById('topup-screenshot').addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -355,16 +743,17 @@
     function updateEstimatedNpr() {
       const amount = parseFloat(document.getElementById('topup-amount').value || 0);
       const previewBox = document.getElementById('conversion-preview');
+      const cur = getActiveCurrency();
 
-      if (!selectedMethod || amount <= 0) {
+      if (amount <= 0) {
         previewBox.style.display = 'none';
         return;
       }
 
       let nprEquiv = amount;
-      if (selectedMethod.currency === 'USD') {
+      if (cur === 'USD') {
         nprEquiv = amount * (rates.NPR || 134.50);
-      } else if (selectedMethod.currency === 'INR') {
+      } else if (cur === 'INR') {
         nprEquiv = (amount / (rates.INR || 84.00)) * (rates.NPR || 134.50);
       }
 
@@ -382,11 +771,12 @@
 
       if (!selectedMethod) {
         showToast('Please select a payment method.', 'warning');
+        setCheckoutStep(1);
         return;
       }
 
       if (!screenshotBase64) {
-        showToast('Please upload transaction screenshot.', 'warning');
+        showToast('Please upload your payment screenshot.', 'warning');
         return;
       }
 
@@ -396,11 +786,15 @@
         showToast(`Minimum deposit amount for ${selectedMethod.method_name} is ${selectedMethod.currency} ${methodMin.toLocaleString()}.`, 'warning');
         return;
       }
-      const ref = document.getElementById('topup-ref').value.trim();
+
+      const rawRef = (document.getElementById('topup-ref').value || '').trim();
+      const combinedRef = rawRef && senderAccountName
+        ? `${rawRef} | Account: ${senderAccountName}`
+        : (rawRef || (senderAccountName ? `Account: ${senderAccountName}` : ''));
       const btn = document.getElementById('btn-topup-submit');
 
       btn.disabled = true;
-      btn.textContent = 'Submitting Request...';
+      btn.innerHTML = '<span>Submitting Payment...</span>';
 
       try {
         const res = await fetch('/api/wallet/submit', {
@@ -412,7 +806,7 @@
             currency: selectedMethod.currency,
             payment_method_id: selectedMethod.id,
             screenshot: screenshotBase64,
-            transaction_ref: ref
+            transaction_ref: combinedRef
           })
         });
 
@@ -421,23 +815,28 @@
         if (!res.ok || !data.success) {
           showToast(data.message || 'Deposit submission failed.', 'error');
           btn.disabled = false;
-          btn.textContent = 'Submit Deposit for Approval';
+          btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Payment Done</span>';
           return;
         }
 
-        showToast('Deposit request submitted! An admin will verify and credit your balance.', 'success');
+        showToast('Payment submitted! Admin will verify and credit your wallet shortly.', 'success');
         document.getElementById('topup-form').reset();
+        document.getElementById('topup-amount').value = '';
+        document.getElementById('sc-sender-account').value = '';
         document.getElementById('screenshot-preview-box').style.display = 'none';
+        document.getElementById('conversion-preview').style.display = 'none';
         screenshotBase64 = null;
+        senderAccountName = '';
         btn.disabled = false;
-        btn.textContent = 'Submit Deposit for Approval';
+        btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Payment Done</span>';
 
+        closeSecureCheckout();
         await loadTransactionHistory();
       } catch (err) {
         console.error('Submit error:', err);
         showToast('Server error while submitting request.', 'error');
         btn.disabled = false;
-        btn.textContent = 'Submit Deposit for Approval';
+        btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Payment Done</span>';
       }
     }
 
@@ -453,18 +852,18 @@
         }
 
         const tbody = document.getElementById('tx-tbody');
+        const emptyEl = document.getElementById('deposits-empty-state');
+        const wrapEl = document.getElementById('deposits-table-wrap');
         const transactions = data.transactions || [];
 
         if (transactions.length === 0) {
-          tbody.innerHTML = `
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-                No wallet transactions recorded yet.
-              </td>
-            </tr>
-          `;
+          if (emptyEl) emptyEl.style.display = 'block';
+          if (wrapEl) wrapEl.style.display = 'none';
           return;
         }
+
+        if (emptyEl) emptyEl.style.display = 'none';
+        if (wrapEl) wrapEl.style.display = 'block';
 
         tbody.innerHTML = transactions.map(t => {
           let statusBadge = '<span class="badge badge-warning">Pending</span>';
@@ -484,7 +883,7 @@
               <td style="font-family:var(--font-mono);">#${t.id}</td>
               <td>${typeTag}</td>
               <td style="font-family:var(--font-mono);"><strong>${parseFloat(t.amount).toLocaleString()} ${t.currency}</strong></td>
-              <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              <td style="max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 ${escapeHtml(t.description || t.method_name || 'Wallet Transfer')}
               </td>
               <td>${statusBadge}</td>
@@ -495,12 +894,6 @@
         }).join('');
       } catch (err) {
         console.error('History error:', err);
-      }
-    }
-
-    function copyGatewayAccount() {
-      if (selectedMethod) {
-        copyToClipboard(selectedMethod.account_id, 'Account details copied!');
       }
     }
   </script>

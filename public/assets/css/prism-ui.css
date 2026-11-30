@@ -681,6 +681,636 @@ body[data-theme="light"] {
 }
 
 /* ==============================================================
+   ADD MONEY & SECURE CHECKOUT FLOW (WALLET PAGE)
+   ============================================================== */
+.wx-add-money-card,
+.wx-deposits-card {
+  padding: 1.65rem;
+  border-radius: 20px;
+}
+.wx-add-money-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.wx-add-money-title {
+  font-size: 1.4rem;
+  margin: 0 0 0.25rem;
+}
+.wx-add-money-sub {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+.wx-currency-pill {
+  padding: 0.28rem 0.72rem;
+  border-radius: var(--radius-full);
+  background: var(--primary-soft);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: var(--primary-bright);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.wx-amount-input {
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.wx-quick-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+.wx-quick-amt-btn {
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.wx-quick-amt-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+  background: rgba(34, 211, 238, 0.08);
+}
+.wx-add-money-cta {
+  letter-spacing: 0.04em;
+  font-weight: 800;
+  min-height: 48px;
+}
+
+.wx-deposits-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 1rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--bg-card-border);
+}
+.wx-deposits-empty {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--text-dim);
+  font-size: 0.92rem;
+}
+
+/* Step 2: Secure Checkout Card */
+.wx-secure-checkout-card {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 22px;
+  border-color: rgba(139, 92, 246, 0.28);
+  box-shadow: var(--shadow-lg);
+}
+.wx-sc-steps-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  padding: 6px 10px 0;
+}
+.wx-sc-step-seg {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  transition: background 0.25s ease;
+}
+[data-theme="light"] .wx-sc-step-seg {
+  background: rgba(15, 23, 42, 0.1);
+}
+.wx-sc-step-seg.active {
+  background: var(--primary-gradient);
+}
+
+/* Step 2: Account Name Entry View (matches Pic 1) */
+.wx-sc-account-view {
+  padding: 1.5rem 1.4rem 1.6rem;
+}
+.wx-sc-gw-hero {
+  text-align: center;
+  margin-bottom: 1.3rem;
+}
+.wx-sc-gw-pill-title {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.01em;
+}
+.wx-sc-gw-sub {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-dim);
+  margin-top: 0.25rem;
+}
+
+.wx-sc-invoice-card {
+  padding: 1.15rem 1.2rem;
+  border-radius: 16px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  margin-bottom: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.wx-sc-inv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+.wx-sc-inv-amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+.wx-sc-inv-amt-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+.wx-sc-inv-amt-val {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--primary-bright);
+  line-height: 1.15;
+  margin-top: 2px;
+}
+[data-theme="light"] .wx-sc-inv-amt-val {
+  color: var(--primary);
+}
+.wx-sc-copy-amt-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--bg-card-border-strong);
+  color: var(--accent-cyan);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+.wx-sc-copy-amt-btn:hover {
+  border-color: var(--accent-cyan);
+  transform: scale(1.04);
+}
+
+.wx-sc-sender-label {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.55rem;
+}
+.wx-sc-sender-input {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  padding: 0.9rem 1rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(34, 211, 238, 0.38);
+}
+.wx-sc-terms-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+  line-height: 1.5;
+}
+.wx-sc-dual-btns {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 0.75rem;
+}
+.wx-sc-proceed-btn,
+.wx-sc-close-btn {
+  min-height: 48px;
+  border-radius: 13px;
+  font-weight: 700;
+}
+
+/* Step 3: Payment Details, QR, Important Notes & Payment Done */
+.wx-sc-pay-panel {
+  padding: 1.35rem 1.4rem 1.5rem;
+}
+.wx-sc-pay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--bg-card-border);
+}
+.wx-sc-pay-gw-name {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.wx-sc-pay-sender-line {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.wx-sc-pay-amt-badge {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--primary-bright);
+}
+[data-theme="light"] .wx-sc-pay-amt-badge {
+  color: var(--primary);
+}
+
+.wx-sc-qr-box {
+  text-align: center;
+  padding: 1.1rem;
+  border-radius: 16px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  margin-bottom: 1rem;
+}
+.wx-sc-qr-img {
+  max-width: 196px;
+  width: 100%;
+  border-radius: 12px;
+  border: 2px solid var(--primary);
+  padding: 6px;
+  background: #ffffff;
+  display: inline-block;
+}
+.wx-sc-qr-caption {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  margin-top: 0.45rem;
+}
+
+.wx-sc-account-details-card {
+  padding: 1rem 1.1rem;
+  border-radius: 15px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.wx-sc-detail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.wx-sc-detail-lbl {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.wx-sc-detail-val {
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 0.98rem;
+  margin-top: 2px;
+  word-break: break-all;
+}
+.wx-sc-detail-val.mono {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+}
+
+.wx-sc-notes-card {
+  padding: 1rem 1.1rem;
+  border-radius: 14px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  margin-bottom: 1.15rem;
+}
+.wx-sc-notes-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-heading);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fbbf24;
+  margin-bottom: 0.55rem;
+}
+[data-theme="light"] .wx-sc-notes-title {
+  color: #b45309;
+}
+.wx-sc-notes-list {
+  margin: 0 0 0 1.15rem;
+  padding: 0;
+  font-size: 0.81rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.wx-sc-custom-note {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed rgba(245, 158, 11, 0.3);
+  font-size: 0.8rem;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+.wx-payment-done-btn {
+  min-height: 50px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.wx-sc-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--bg-card-border);
+}
+.wx-sc-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  color: var(--text-main);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.wx-sc-icon-btn:hover {
+  border-color: var(--accent-cyan);
+}
+.wx-sc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-main);
+}
+.wx-sc-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.wx-sc-support-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 36px;
+  padding: 0 0.8rem;
+  border-radius: 10px;
+  background: rgba(34, 211, 238, 0.12);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  color: var(--accent-cyan);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.wx-sc-merchant-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 1.15rem 1.35rem;
+  border-bottom: 1px solid var(--bg-card-border);
+}
+.wx-sc-merchant-left {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.wx-sc-merchant-name {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.wx-sc-invoice-text {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+.wx-sc-details-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.32rem 0.75rem;
+  border-radius: 10px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.wx-sc-summary-box {
+  padding: 1.25rem 1.35rem;
+  background: var(--bg-card-inner);
+  border-bottom: 1px solid var(--bg-card-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+}
+.wx-sc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.88rem;
+}
+.wx-sc-label {
+  color: var(--text-muted);
+}
+.wx-sc-val {
+  color: var(--text-main);
+  text-align: right;
+}
+.wx-sc-val.wx-sc-accent {
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+}
+.wx-sc-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.85rem;
+  margin-top: 0.25rem;
+  border-top: 1px dashed var(--bg-card-border-strong);
+}
+.wx-sc-total-label {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-main);
+}
+.wx-sc-total-val {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--primary-bright);
+}
+[data-theme="light"] .wx-sc-total-val {
+  color: var(--primary);
+}
+
+.wx-sc-methods-block {
+  padding: 1.3rem 1.35rem 1rem;
+}
+.wx-sc-section-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.85rem;
+  color: var(--text-main);
+}
+.wx-sc-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  margin-bottom: 1rem;
+}
+.wx-sc-tab {
+  padding: 0.58rem 0.75rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.wx-sc-tab.active {
+  background: var(--bg-elevated);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: var(--primary-bright);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+[data-theme="light"] .wx-sc-tab.active {
+  background: #ffffff;
+  color: var(--primary);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+}
+
+.wx-sc-gateway-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.wx-sc-gw-tile {
+  position: relative;
+  text-align: left;
+  padding: 1.1rem 0.95rem 0.9rem;
+  border-radius: 14px;
+  background: var(--bg-card-inner);
+  border: 1.5px solid var(--bg-card-border);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.wx-sc-gw-tile:hover {
+  border-color: var(--bg-card-border-strong);
+  transform: translateY(-1px);
+}
+.wx-sc-gw-tile.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 1px var(--primary), 0 8px 20px rgba(244, 63, 94, 0.16);
+}
+.wx-sc-gw-tag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.32);
+  color: #34d399;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+}
+[data-theme="light"] .wx-sc-gw-tag {
+  color: #059669;
+}
+.wx-sc-gw-name {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  padding-right: 3rem;
+}
+.wx-sc-gw-holder {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wx-sc-pay-panel {
+  padding: 0 1.35rem 1.35rem;
+}
+.wx-sc-gw-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+.wx-sc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.9rem 1.25rem;
+  border-top: 1px solid var(--bg-card-border);
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+/* ==============================================================
    MOBILE-FIRST RESPONSIVENESS & FLOATING PILL DOCK
    ============================================================== */
 @media (max-width: 992px) {
