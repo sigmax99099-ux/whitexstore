@@ -23,6 +23,9 @@ import ordersMyOrders from '../server/orders/my-orders.js';
 import walletMethods from '../server/wallet/methods.js';
 import walletSubmit from '../server/wallet/submit.js';
 import walletHistory from '../server/wallet/history.js';
+import walletAutopayInit from '../server/wallet/autopay-init.js';
+import walletAutopayStatus from '../server/wallet/autopay-status.js';
+import walletAutopayWebhook from '../server/wallet/autopay-webhook.js';
 
 // Notifications
 import notifyHandler from '../server/notify.js';
@@ -129,6 +132,9 @@ const routes = {
   '/api/wallet/methods': walletMethods,
   '/api/wallet/submit': walletSubmit,
   '/api/wallet/history': walletHistory,
+  '/api/wallet/autopay-init': walletAutopayInit,
+  '/api/wallet/autopay-status': walletAutopayStatus,
+  '/api/wallet/autopay-webhook': walletAutopayWebhook,
 
   // Notify
   '/api/notify': notifyHandler,
@@ -241,6 +247,7 @@ export default async function handler(req, res) {
 
   // Parse body if it came as a raw string
   if (typeof req.body === 'string' && req.body.trim()) {
+    req.rawBody = req.body;
     try {
       req.body = JSON.parse(req.body);
     } catch (e) {}

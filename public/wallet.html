@@ -329,6 +329,20 @@
             </div>
           </div>
 
+          <!-- Auto-Verify Status & Currency Conversion Banner -->
+          <div id="sc-autopay-banner" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;">
+            <div style="display: flex; align-items: center; gap: 0.55rem;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <div>
+                <div style="font-size: 0.82rem; font-weight: 700; color: #34d399;">Auto-Verification Active</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);" id="sc-autopay-credit-note">Instant wallet credit after payment</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyTrackingCode()" title="Copy Tracking ID for Remarks" style="font-family: var(--font-mono); font-size: 0.75rem;">
+              Ref: <span id="sc-pay-tracking-code">WXS000000</span>
+            </button>
+          </div>
+
           <!-- Process & Important Notes -->
           <div class="wx-sc-notes-card">
             <div class="wx-sc-notes-title">
@@ -337,8 +351,8 @@
             </div>
             <ol class="wx-sc-notes-list">
               <li>Send the <strong>exact payable amount</strong> shown above using the QR code or Account ID.</li>
-              <li>Upload a clear <strong>payment screenshot</strong> below (Transaction ID is optional).</li>
-              <li>Complete the security check and click <strong>Payment Done</strong> for fast verification.</li>
+              <li>Put <strong id="sc-note-tracking-ref" style="font-family: var(--font-mono); color: var(--accent-cyan);">WXS000000</strong> in remarks (or pay from your entered account name) for instant match.</li>
+              <li>Click <strong>Payment Done</strong> below &mdash; our system verifies and credits your wallet in your selected currency rate automatically.</li>
             </ol>
             <div class="wx-sc-custom-note" id="gw-instructions"></div>
           </div>
@@ -354,10 +368,13 @@
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="topup-screenshot">Transaction Proof (Screenshot)</label>
-              <input type="file" id="topup-screenshot" class="form-input" accept="image/jpeg,image/png,image/webp" required style="padding: 0.5rem;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
+                <label class="form-label" for="topup-screenshot" style="margin-bottom: 0;">Transaction Proof (Screenshot)</label>
+                <span style="font-size: 0.72rem; color: var(--text-dim);">Optional (Fallback)</span>
+              </div>
+              <input type="file" id="topup-screenshot" class="form-input" accept="image/jpeg,image/png,image/webp" style="padding: 0.5rem;">
               <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">
-                Max file size: 5MB (JPG, PNG, WEBP).
+                Not required for instant Auto-Verify. Max 5MB (JPG, PNG, WEBP) if uploading manually.
               </div>
             </div>
 
@@ -372,6 +389,48 @@
               <span>Payment Done</span>
             </button>
           </form>
+        </div>
+
+        <!-- =======================================================
+             STEP 4: LIVE AUTO-VERIFICATION MONITOR
+             ======================================================= -->
+        <div id="sc-step-verifying" style="display: none; padding: 1.5rem 0.4rem; text-align: center;">
+          <div id="av-status-icon-wrap" style="width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%; background: rgba(16, 185, 129, 0.14); border: 2px solid rgba(16, 185, 129, 0.45); display: flex; align-items: center; justify-content: center; color: #34d399;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <h3 id="av-status-title" style="margin: 0 0 0.4rem; font-size: 1.25rem;">Auto-Verifying Payment...</h3>
+          <p id="av-status-desc" style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1.2rem; line-height: 1.5;">
+            Checking incoming confirmation from your payment gateway. Your wallet will be credited automatically within seconds.
+          </p>
+
+          <div class="wx-sc-summary-box" style="text-align: left; max-width: 460px; margin: 0 auto 1.25rem;">
+            <div class="wx-sc-row">
+              <span class="wx-sc-label">Tracking ID:</span>
+              <strong class="wx-sc-val wx-sc-accent" style="font-family: var(--font-mono);" id="av-track-id">WXS000000</strong>
+            </div>
+            <div class="wx-sc-row">
+              <span class="wx-sc-label">Paid Amount:</span>
+              <strong class="wx-sc-val" style="font-family: var(--font-mono);" id="av-paid-amt">NPR 0</strong>
+            </div>
+            <div class="wx-sc-row">
+              <span class="wx-sc-label">Wallet Credit (NPR):</span>
+              <strong class="wx-sc-val" style="color: var(--accent-emerald); font-family: var(--font-mono);" id="av-credit-npr">NPR 0</strong>
+            </div>
+            <div class="wx-sc-row">
+              <span class="wx-sc-label">Verification Status:</span>
+              <strong class="wx-sc-val" id="av-live-badge" style="color: #fbbf24;">Waiting for Confirmation...</strong>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
+            <button type="button" id="av-check-now-btn" class="btn btn-primary" onclick="pollAutopayOnce(true)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Check Now</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="finishAutopayView()">
+              Back to Wallet &amp; Deposits
+            </button>
+          </div>
         </div>
 
         <!-- Secure Footer -->
@@ -403,10 +462,13 @@
     let currentUser = null;
     let activeGatewayTab = 'mobile';
     let checkoutStep = 0; // 0 = Add Money, 1 = Select Method, 2 = Sender Account Name, 3 = Payment Details & Done
-    let currentTrackingCode = 'DEP#000000';
+    let currentTrackingCode = 'WXS000000';
     let senderAccountName = '';
     let screenshotBase64 = null;
     let rates = { USD: 1, NPR: 134.50, INR: 84.00 };
+    let autopayPollTimer = null;
+    let activeAutopayTxId = null;
+    let autopayPollDeadline = 0;
 
     function isCryptoMethod(m) {
       const txt = `${m.method_name || ''} ${m.currency || ''}`.toLowerCase();
@@ -485,6 +547,7 @@
       const s1 = document.getElementById('sc-step-select');
       const s2 = document.getElementById('sc-step-account');
       const s3 = document.getElementById('sc-step-pay');
+      const s4 = document.getElementById('sc-step-verifying');
       const seg1 = document.getElementById('sc-seg-1');
       const seg2 = document.getElementById('sc-seg-2');
       const seg3 = document.getElementById('sc-seg-3');
@@ -492,6 +555,7 @@
       if (s1) s1.style.display = step === 1 ? 'block' : 'none';
       if (s2) s2.style.display = step === 2 ? 'block' : 'none';
       if (s3) s3.style.display = step === 3 ? 'block' : 'none';
+      if (s4) s4.style.display = step === 4 ? 'block' : 'none';
 
       if (seg1) seg1.classList.toggle('active', step >= 1);
       if (seg2) seg2.classList.toggle('active', step >= 2);
@@ -504,7 +568,9 @@
     }
 
     function handleCheckoutBack() {
-      if (checkoutStep === 3) {
+      if (checkoutStep === 4) {
+        finishAutopayView();
+      } else if (checkoutStep === 3) {
         setCheckoutStep(2);
       } else if (checkoutStep === 2) {
         setCheckoutStep(1);
@@ -538,7 +604,7 @@
         return;
       }
 
-      currentTrackingCode = 'DEP#' + String(Math.floor(100000 + Math.random() * 900000));
+      currentTrackingCode = 'WXS' + String(Math.floor(100000 + Math.random() * 900000));
       document.getElementById('sc-invoice-id').textContent = currentTrackingCode;
       document.getElementById('sc-tracking-id').textContent = currentTrackingCode;
 
@@ -565,6 +631,7 @@
     }
 
     function closeSecureCheckout() {
+      stopAutopayPolling();
       checkoutStep = 0;
       document.getElementById('secure-checkout-section').style.display = 'none';
       document.getElementById('add-credit-step-1').style.display = 'block';
@@ -674,7 +741,56 @@
         document.getElementById('gw-qr-wrap').style.display = 'none';
       }
 
+      const estNpr = computeClientNprCredit(amount, cur);
+      const trackCodeEl = document.getElementById('sc-pay-tracking-code');
+      const noteRefEl = document.getElementById('sc-note-tracking-ref');
+      const creditNoteEl = document.getElementById('sc-autopay-credit-note');
+      if (trackCodeEl) trackCodeEl.textContent = currentTrackingCode;
+      if (noteRefEl) noteRefEl.textContent = currentTrackingCode;
+      if (creditNoteEl) {
+        creditNoteEl.textContent = cur === 'NPR'
+          ? `Credits NPR ${estNpr.toLocaleString()} instantly after payment`
+          : `${amount} ${cur} converts & credits NPR ${estNpr.toLocaleString()} instantly`;
+      }
+
       setCheckoutStep(3);
+      initAutopaySession(currentTrackingCode, amount, cur, selectedMethod.id, senderAccountName);
+    }
+
+    function computeClientNprCredit(amount, cur) {
+      const amt = parseFloat(amount || 0);
+      const upper = String(cur || 'NPR').toUpperCase();
+      const nprRate = parseFloat(rates.NPR || 134.50);
+      const inrRate = parseFloat(rates.INR || 84.00);
+      let out = amt;
+      if (upper === 'USD' || upper === 'USDT') out = amt * nprRate;
+      else if (upper === 'INR') out = (amt / inrRate) * nprRate;
+      return parseFloat(out.toFixed(2));
+    }
+
+    async function initAutopaySession(trackingCode, amount, currency, methodId, senderName) {
+      try {
+        await fetch('/api/wallet/autopay-init', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tracking_code: trackingCode,
+            amount,
+            currency,
+            payment_method_id: methodId,
+            sender_name: senderName
+          })
+        });
+      } catch (err) {
+        console.warn('AutoPay pre-init notice:', err);
+      }
+    }
+
+    function copyTrackingCode() {
+      if (currentTrackingCode) {
+        copyToClipboard(currentTrackingCode, 'Tracking Ref copied!');
+      }
     }
 
     function copyPayableAmount() {
@@ -761,6 +877,143 @@
       previewBox.style.display = 'block';
     }
 
+    const PAYMENT_DONE_BTN_HTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Payment Done</span>';
+
+    function resetTopupFormFields() {
+      const form = document.getElementById('topup-form');
+      if (form) form.reset();
+      document.getElementById('topup-amount').value = '';
+      document.getElementById('sc-sender-account').value = '';
+      document.getElementById('screenshot-preview-box').style.display = 'none';
+      document.getElementById('conversion-preview').style.display = 'none';
+      screenshotBase64 = null;
+      senderAccountName = '';
+      const btn = document.getElementById('btn-topup-submit');
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = PAYMENT_DONE_BTN_HTML;
+      }
+    }
+
+    function stopAutopayPolling() {
+      if (autopayPollTimer) {
+        clearInterval(autopayPollTimer);
+        autopayPollTimer = null;
+      }
+      activeAutopayTxId = null;
+    }
+
+    function finishAutopayView() {
+      stopAutopayPolling();
+      resetTopupFormFields();
+      closeSecureCheckout();
+      loadTransactionHistory();
+    }
+
+    function setAutopayMonitorUI({ verified, amountLabel, creditNpr, trackCode, statusText, descText }) {
+      const iconWrap = document.getElementById('av-status-icon-wrap');
+      const titleEl = document.getElementById('av-status-title');
+      const descEl = document.getElementById('av-status-desc');
+      const trackEl = document.getElementById('av-track-id');
+      const paidEl = document.getElementById('av-paid-amt');
+      const creditEl = document.getElementById('av-credit-npr');
+      const badgeEl = document.getElementById('av-live-badge');
+      const checkBtn = document.getElementById('av-check-now-btn');
+
+      if (trackEl && trackCode) trackEl.textContent = trackCode;
+      if (paidEl && amountLabel) paidEl.textContent = amountLabel;
+      if (creditEl && creditNpr !== undefined) creditEl.textContent = `NPR ${Number(creditNpr).toLocaleString()}`;
+
+      if (verified) {
+        if (iconWrap) {
+          iconWrap.style.background = 'rgba(16, 185, 129, 0.2)';
+          iconWrap.style.borderColor = '#10b981';
+          iconWrap.style.color = '#34d399';
+          iconWrap.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+        }
+        if (titleEl) titleEl.textContent = 'Payment Auto-Verified & Credited!';
+        if (descEl) descEl.textContent = descText || 'Your payment has been confirmed and converted to NPR wallet credit automatically.';
+        if (badgeEl) {
+          badgeEl.textContent = statusText || 'Approved & Credited';
+          badgeEl.style.color = '#34d399';
+        }
+        if (checkBtn) checkBtn.style.display = 'none';
+      } else {
+        if (iconWrap) {
+          iconWrap.style.background = 'rgba(251, 191, 36, 0.14)';
+          iconWrap.style.borderColor = 'rgba(251, 191, 36, 0.45)';
+          iconWrap.style.color = '#fbbf24';
+          iconWrap.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+        }
+        if (titleEl) titleEl.textContent = 'Auto-Verifying Payment...';
+        if (descEl) descEl.textContent = descText || 'Listening for your payment confirmation. Your wallet balance updates automatically once detected.';
+        if (badgeEl) {
+          badgeEl.textContent = statusText || 'Checking every 3s...';
+          badgeEl.style.color = '#fbbf24';
+        }
+        if (checkBtn) checkBtn.style.display = 'inline-flex';
+      }
+    }
+
+    async function pollAutopayOnce(isManual = false) {
+      if (!activeAutopayTxId) return;
+      const badgeEl = document.getElementById('av-live-badge');
+      if (isManual && badgeEl) badgeEl.textContent = 'Checking gateway now...';
+
+      try {
+        const res = await fetch(`/api/wallet/autopay-status?tx_id=${encodeURIComponent(activeAutopayTxId)}`, {
+          credentials: 'include'
+        });
+        const data = await res.json();
+
+        if (data.success && data.status === 'approved') {
+          stopAutopayPolling();
+          if (data.new_balance_npr !== undefined) {
+            updateBalanceCards(data.new_balance_npr);
+          }
+          setAutopayMonitorUI({
+            verified: true,
+            creditNpr: data.credited_npr,
+            statusText: `Credited NPR ${Number(data.credited_npr || 0).toLocaleString()}`,
+            descText: `Payment confirmed! NPR ${Number(data.credited_npr || 0).toLocaleString()} has been added to your wallet balance.`
+          });
+          showToast(`Payment verified! NPR ${Number(data.credited_npr || 0).toLocaleString()} credited to wallet.`, 'success');
+          await loadTransactionHistory();
+          return;
+        }
+
+        if (data.success && data.status === 'rejected') {
+          stopAutopayPolling();
+          if (badgeEl) {
+            badgeEl.textContent = 'Rejected';
+            badgeEl.style.color = '#ef4444';
+          }
+          await loadTransactionHistory();
+          return;
+        }
+
+        if (Date.now() > autopayPollDeadline) {
+          stopAutopayPolling();
+          if (badgeEl) {
+            badgeEl.textContent = 'Pending — Click Check Now or Admin Fallback';
+            badgeEl.style.color = '#94a3b8';
+          }
+        } else if (badgeEl && isManual) {
+          badgeEl.textContent = 'Still waiting... Checking every 3s';
+          showToast('Confirmation not received yet — still checking automatically.', 'info');
+        }
+      } catch (err) {
+        console.warn('AutoPay poll error:', err);
+      }
+    }
+
+    function startAutopayPolling(txId) {
+      stopAutopayPolling();
+      activeAutopayTxId = txId;
+      autopayPollDeadline = Date.now() + 5 * 60 * 1000;
+      autopayPollTimer = setInterval(() => pollAutopayOnce(false), 3000);
+    }
+
     async function handleTopupSubmit(e) {
       e.preventDefault();
 
@@ -772,11 +1025,6 @@
       if (!selectedMethod) {
         showToast('Please select a payment method.', 'warning');
         setCheckoutStep(1);
-        return;
-      }
-
-      if (!screenshotBase64) {
-        showToast('Please upload your payment screenshot.', 'warning');
         return;
       }
 
@@ -792,9 +1040,14 @@
         ? `${rawRef} | Account: ${senderAccountName}`
         : (rawRef || (senderAccountName ? `Account: ${senderAccountName}` : ''));
       const btn = document.getElementById('btn-topup-submit');
+      const activeCur = selectedMethod.currency || 'NPR';
+      const paidLabel = `${amount} ${activeCur}`;
+      const estCreditNpr = computeClientNprCredit(amount, activeCur);
+      const trackCodeUsed = currentTrackingCode;
+      const senderUsed = senderAccountName;
 
       btn.disabled = true;
-      btn.innerHTML = '<span>Submitting Payment...</span>';
+      btn.innerHTML = '<span>Verifying Payment...</span>';
 
       try {
         const res = await fetch('/api/wallet/submit', {
@@ -803,10 +1056,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             amount,
-            currency: selectedMethod.currency,
+            currency: activeCur,
             payment_method_id: selectedMethod.id,
             screenshot: screenshotBase64,
-            transaction_ref: combinedRef
+            transaction_ref: combinedRef,
+            tracking_code: trackCodeUsed,
+            sender_account_name: senderUsed
           })
         });
 
@@ -815,28 +1070,49 @@
         if (!res.ok || !data.success) {
           showToast(data.message || 'Deposit submission failed.', 'error');
           btn.disabled = false;
-          btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Payment Done</span>';
+          btn.innerHTML = PAYMENT_DONE_BTN_HTML;
           return;
         }
 
-        showToast('Payment submitted! Admin will verify and credit your wallet shortly.', 'success');
-        document.getElementById('topup-form').reset();
-        document.getElementById('topup-amount').value = '';
-        document.getElementById('sc-sender-account').value = '';
-        document.getElementById('screenshot-preview-box').style.display = 'none';
-        document.getElementById('conversion-preview').style.display = 'none';
-        screenshotBase64 = null;
-        senderAccountName = '';
-        btn.disabled = false;
-        btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Payment Done</span>';
+        if (data.auto_verified) {
+          if (data.new_balance_npr !== undefined) {
+            updateBalanceCards(data.new_balance_npr);
+          }
+          setAutopayMonitorUI({
+            verified: true,
+            amountLabel: paidLabel,
+            creditNpr: data.credited_npr || estCreditNpr,
+            trackCode: data.autopay_ref || trackCodeUsed,
+            statusText: `Credited NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()}`,
+            descText: `Instant payment match found! NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()} added to your wallet.`
+          });
+          setCheckoutStep(4);
+          showToast(`Payment Auto-Verified! NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()} credited!`, 'success');
+          resetTopupFormFields();
+          await loadTransactionHistory();
+          return;
+        }
 
-        closeSecureCheckout();
+        const txId = data.transaction?.id;
+        setAutopayMonitorUI({
+          verified: false,
+          amountLabel: paidLabel,
+          creditNpr: data.estimated_npr || estCreditNpr,
+          trackCode: data.autopay_ref || trackCodeUsed,
+          statusText: 'Checking gateway every 3s...'
+        });
+        setCheckoutStep(4);
+        showToast('Checking your payment automatically...', 'info');
+        resetTopupFormFields();
         await loadTransactionHistory();
+        if (txId) {
+          startAutopayPolling(txId);
+        }
       } catch (err) {
         console.error('Submit error:', err);
         showToast('Server error while submitting request.', 'error');
         btn.disabled = false;
-        btn.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span>Payment Done</span>';
+        btn.innerHTML = PAYMENT_DONE_BTN_HTML;
       }
     }
 

@@ -63,6 +63,7 @@ const server = http.createServer(async (req, res) => {
           rawBodyBuffers = buffers;
         } else {
           const rawBody = Buffer.concat(buffers).toString('utf-8');
+          req.rawBody = rawBody;
           
           if (rawBody) {
             try {
