@@ -148,14 +148,19 @@ WHERE id = 2;
 
 ---
 
-## Redeploy
+## Redeploy (Auto-Deploy System)
 
-After making changes:
+The repository includes an automated verification and deployment pipeline ([.github/workflows/auto-deploy.yml](.github/workflows/auto-deploy.yml)) plus a local Windows launcher ([scripts/auto-deploy.ps1](scripts/auto-deploy.ps1)):
 
-```bash
-git add .
-git commit -m "feat: fix data persistence with Neon PostgreSQL on Vercel"
-git push origin main
-```
+1. **One-Command Local Push & Auto-Deploy** (preserves all Neon PostgreSQL client data):
+   ```powershell
+   npm run deploy
+   ```
+   This verifies JS syntax and checks for unsafe database statements (`npm run verify`), blocks `.env` leaks, commits changes cleanly, and pushes to `origin/main`.
 
-Vercel will auto-deploy. Remember to set `DATABASE_URL` in Vercel Dashboard before the deploy completes!
+2. **GitHub Actions + Vercel Auto-Deploy**:
+   - Every push to `main` automatically runs `npm run verify` in GitHub Actions.
+   - If using **Vercel GitHub Integration**, Vercel auto-deploys `main` using your Production `DATABASE_URL`.
+   - Or, to deploy directly from GitHub Actions CLI, add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` (or `VERCEL_DEPLOY_HOOK_URL`) under **GitHub Repo → Settings → Secrets and variables → Actions**.
+
+Remember: Production client data lives in Neon PostgreSQL (`DATABASE_URL`), so code deployments never erase users, balances, orders, or keys.

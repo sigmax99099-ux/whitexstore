@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "node dev-server.js",
-    "start": "node dev-server.js"
+    "start": "node dev-server.js",
+    "verify": "node scripts/verify-build.js",
+    "deploy": "powershell -ExecutionPolicy Bypass -File scripts/auto-deploy.ps1"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
