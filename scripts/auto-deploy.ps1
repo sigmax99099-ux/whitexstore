@@ -1,4 +1,4 @@
-﻿param(
+param(
   [string]$Message = ""
 )
 
@@ -6,10 +6,11 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $RepoRoot
 
-Write-Host "`n=== White X Store — Safe Auto-Deploy ===" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "=== White X Store - Safe Auto-Deploy ===" -ForegroundColor Cyan
 
-# 1. Verify syntax & ensure no destructive DB calls
-Write-Host "[1/4] Running syntax & database safety checks..." -ForegroundColor Yellow
+# 1. Verify syntax and ensure no destructive DB calls
+Write-Host "[1/4] Running syntax and database safety checks..." -ForegroundColor Yellow
 node scripts/verify-build.js
 if ($LASTEXITCODE -ne 0) {
   Write-Error "Build verification failed. Aborting deploy."
@@ -23,7 +24,7 @@ if ($envTracked) {
   exit 1
 }
 
-# 3. Stage & commit clean changes if working tree is dirty
+# 3. Stage and commit clean changes if working tree is dirty
 Write-Host "[2/4] Checking git working tree..." -ForegroundColor Yellow
 $dirty = git status --porcelain -- api lib public server services scripts package.json vercel.json .github DEPLOYMENT.md
 if ($dirty) {
@@ -46,4 +47,5 @@ if ($LASTEXITCODE -ne 0) {
   exit 1
 }
 
-Write-Host "`nPush complete! GitHub Actions & Vercel will now deploy automatically without affecting Neon PostgreSQL client data." -ForegroundColor Green
+Write-Host ""
+Write-Host "Push complete! GitHub Actions and Vercel will now deploy automatically without affecting Neon PostgreSQL client data." -ForegroundColor Green
