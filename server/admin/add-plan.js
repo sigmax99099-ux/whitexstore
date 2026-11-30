@@ -34,12 +34,16 @@ export default async function handler(req, res) {
 
     const plan = insertRes.rows[0];
 
-    // Optional KeyLicense supplier variant link
+    // Optional supplier variant link (atomic upsert)
     if (supplier_variant_id && String(supplier_variant_id).trim()) {
       await query(
-        `INSERT INTO supplier_variants (product_id, plan_id, supplier_variant_id)
-         VALUES ($1, $2, $3)`,
-        [plan.product_id, plan.id, String(supplier_variant_id).trim()]
+        `INSERT INTO supplier_variants (product_id, plan_id, supplier_variant_id, supplier_product_id, supplier_product_name, supplier_plan_days, supplier_plan_label)
+         VALUES ($1, $2, $3, 0, $4, $5, $4)
+         ON CONFLICT (product_id, plan_id) DO UPDATE SET
+           supplier_variant_id = EXCLUDED.supplier_variant_id,
+           is_active = true,
+           updated_at = NOW()`,
+        [plan.product_id, plan.id, String(supplier_variant_id).trim(), plan.plan_name || `${plan.days} Days`, parseInt(plan.days, 10) || 1]
       );
     }
 

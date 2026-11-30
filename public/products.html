@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>All Gaming Cheats & VIP Software — White X Store</title>
-  <meta name="description" content="Explore our catalog of undetected game cheats, aimbot hacks, ESP radar, and private slots for Apex Legends, Valorant, PUBG, Call of Duty, and Fortnite.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>Panels &amp; VIP Keys — White X Store</title>
+  <meta name="description" content="Explore our panels of undetected gaming software, precision aim tools, ESP radar, and private slots at White X Store.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
 </head>
@@ -25,8 +26,8 @@
 
       <ul class="nav-links">
         <li><a href="/index.html" class="nav-link">Home</a></li>
-        <li><a href="/products.html" class="nav-link active">Cheats & Keys</a></li>
-        <li><a href="/wallet.html" class="nav-link">Wallet Topup</a></li>
+        <li><a href="/products.html" class="nav-link active">Panels</a></li>
+        <li><a href="/wallet.html" class="nav-link">Wallet</a></li>
         <li><a href="/dashboard.html" class="nav-link">Dashboard</a></li>
       </ul>
 
@@ -37,9 +38,9 @@
   </nav>
 
   <!-- Main Products Store Area -->
-  <main class="section" style="padding-top: 1.5rem;">
+  <main class="section" style="padding-top: 1.75rem;">
     <div class="container">
-      <!-- 7S DYNAMIC ADVERTISED BOARD (HERO BANNER SLIDER) -->
+      <!-- Dynamic Promotional Slider -->
       <div class="hero-slider-wrap" id="heroSliderWrap">
         <div class="hero-slider-viewport" id="heroSliderViewport"></div>
         <button type="button" class="hero-slider-arrow hero-arrow-prev" id="heroSliderPrevBtn" onclick="heroSliderPrev()" title="Previous slide" aria-label="Previous slide">
@@ -51,15 +52,13 @@
         <div class="hero-slider-dots" id="heroSliderDots"></div>
       </div>
 
-      <!-- 7S PRODUCT CATEGORIES FILTER BAR -->
+      <!-- Category & Search Filter Bar -->
       <div class="store-category-wrapper">
         <div class="category-header-row">
           <div class="category-title-group">
-            <span class="category-bar-label">
-              PRODUCT CATEGORIES
-            </span>
+            <span class="category-bar-label">Panels Filter</span>
             <div class="category-search-wrap">
-              <input type="text" id="product-search-input" class="form-input" placeholder="🔍 Search game or cheat..." autocomplete="off">
+              <input type="text" id="product-search-input" class="form-input" placeholder="Search game, build, or platform..." autocomplete="off">
             </div>
           </div>
           <span class="category-count-badge" id="category-items-count">
@@ -71,10 +70,10 @@
         </div>
       </div>
 
-      <!-- 7S PRODUCTS GRID -->
+      <!-- Products Grid -->
       <div class="store-grid" id="products-grid">
         <div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--text-dim);">
-          Loading game software catalog...
+          Loading panels...
         </div>
       </div>
     </div>
@@ -84,28 +83,26 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border: none; padding: 0; justify-content: space-between;">
-        <div>&copy; 2025 White X Store. Elite Undetected Software.</div>
-        <div>Support: WhatsApp & Discord Active 24/7</div>
+        <div>&copy; 2026 White X Store. Elite Undetected Software.</div>
+        <div>Support: WhatsApp &amp; Discord Active 24/7</div>
       </div>
     </div>
   </footer>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js"></script>
-  <script src="/assets/js/vanta.globe.min.js"></script>
-  <script src="/assets/js/3d-scene.js"></script>
+  <script src="/assets/js/three.r134.min.js" defer></script>
+  <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let allProducts = [];
     let currentCategory = 'All';
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Check query param for initial category filter
       const urlParams = new URLSearchParams(window.location.search);
       const catParam = urlParams.get('cat');
       if (catParam) {
         currentCategory = catParam;
       }
-      
+
       if (typeof renderHeroSlider === 'function') {
         renderHeroSlider();
       }
@@ -186,15 +183,12 @@
         }
 
         grid.innerHTML = `
-          <div style="grid-column:1/-1; text-align:center; padding: 3rem 1rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; margin: 2rem 0;">
-            <div style="font-size: 2.5rem; margin-bottom: 1rem;">⚠️</div>
-            <h3 style="color: var(--danger); margin-bottom: 0.5rem; font-size: 1.25rem;">Unable to load products</h3>
-            <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 500px; margin: 0 auto 1.5rem;">
-              ${err.message || 'Failed to connect to backend server.'}
+          <div class="card" style="grid-column:1/-1; text-align:center; padding: 3rem 1.5rem; margin: 1.5rem 0;">
+            <h3 style="color: var(--danger); margin-bottom: 0.5rem;">Unable to Load Panels</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 480px; margin: 0 auto 1.5rem;">
+              ${escapeHtml(err.message || 'Failed to connect to backend server.')}
             </p>
-            <button class="btn btn-primary" onclick="fetchProducts(0)" style="display:inline-flex; align-items:center; gap:0.5rem;">
-              <span>Retry Now</span> 🔄
-            </button>
+            <button class="btn btn-primary" onclick="fetchProducts(0)">Retry Connection</button>
           </div>
         `;
       }
@@ -213,8 +207,8 @@
       }
 
       if (query) {
-        filtered = filtered.filter(p => 
-          (p.name || '').toLowerCase().includes(query) || 
+        filtered = filtered.filter(p =>
+          (p.name || '').toLowerCase().includes(query) ||
           (p.category || '').toLowerCase().includes(query) ||
           (p.description || '').toLowerCase().includes(query)
         );
@@ -226,9 +220,9 @@
 
       if (filtered.length === 0) {
         grid.innerHTML = `
-          <div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--text-dim);">
-            <h3>No products found matching your filter.</h3>
-            <p style="margin-top: 0.5rem;">Try selecting "ALL PRODUCTS" or clear your search term.</p>
+          <div class="card" style="grid-column: 1/-1; text-align: center; padding: 3.5rem 1.5rem;">
+            <h3>No software matches your filter</h3>
+            <p style="margin-top: 0.5rem;">Try selecting "ALL PRODUCTS" or clearing your search query.</p>
           </div>
         `;
         return;

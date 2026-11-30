@@ -1,17 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login — White X Store</title>
-  <meta name="description" content="Sign in to your White X Store account to manage your gaming cheat licenses and top up your wallet.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>Sign In — White X Store</title>
+  <meta name="description" content="Sign in to your White X Store account to manage your license keys and wallet.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
 </head>
+
 <body>
   <div id="vanta-3d-bg" aria-hidden="true"></div>
 
@@ -24,7 +29,7 @@
       </a>
       <ul class="nav-links">
         <li><a href="/index.html" class="nav-link">Home</a></li>
-        <li><a href="/products.html" class="nav-link">Cheats & Keys</a></li>
+        <li><a href="/products.html" class="nav-link">Panels</a></li>
       </ul>
       <div class="nav-actions">
         <a href="/register.html" class="btn btn-primary btn-sm">Create Account</a>
@@ -33,53 +38,57 @@
   </nav>
 
   <!-- Login Form Main -->
-  <main class="section" style="min-height: calc(100vh - 180px); display: flex; align-items: center;">
+  <main class="section" style="min-height: calc(100vh - 120px); display: flex; align-items: center;">
     <div class="container" style="max-width: 440px;">
-      
-      <div class="product-card" style="padding: 2.2rem;">
-        <div style="text-align: center; margin-bottom: 2rem;">
-          <img src="/assets/images/white-x-logo.png" alt="White X Logo" style="margin: 0 auto 1rem; width: 48px; height: 48px; font-size: 1.8rem; object-fit: contain; filter: drop-shadow(0 0 14px rgba(255,0,85,0.7));">
-          <h2 style="font-size: 1.8rem; color: #fff;">CLIENT LOGIN</h2>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">Sign in to access your keys & wallet</p>
+      <div class="card auth-card-shell">
+        <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--primary-gradient);">
+        </div>
+
+        <div style="text-align: center; margin-bottom: 1.85rem;">
+          <img src="/assets/images/white-x-logo.png" alt="White X Logo"
+            style="margin: 0 auto 0.9rem; width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(244,63,94,0.45));">
+          <h2 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Client Sign In</h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">Access your license keys, loader files, and wallet
+          </p>
         </div>
 
         <form id="login-form">
           <div class="form-group">
             <label class="form-label" for="login-email">Email Address</label>
-            <input type="email" id="login-email" class="form-input" placeholder="player@domain.com" required autocomplete="email">
+            <input type="email" id="login-email" class="form-input" placeholder="player@domain.com" required
+              autocomplete="email">
           </div>
 
           <div class="form-group">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.42rem;">
               <label class="form-label" for="login-password" style="margin-bottom: 0;">Password</label>
-              <a href="/forgot-password.html" style="font-size: 0.78rem; color: var(--primary);">Forgot Password?</a>
+              <a href="/forgot-password.html"
+                style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: 600;">Forgot Password?</a>
             </div>
-            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+            <input type="password" id="login-password" class="form-input" placeholder="••••••••" required
+              autocomplete="current-password">
           </div>
 
-          <!-- Fake Captcha Widget -->
           <div id="captcha-slot"></div>
 
           <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block btn-lg btn-glow">
-            Sign In to Account ⚡
+            Sign In to Account
           </button>
         </form>
 
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: var(--text-muted);">
-          Don't have an account? <a href="/register.html" style="color: var(--primary); font-weight: 600;">Register Here</a>
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.86rem; color: var(--text-muted);">
+          Don't have an account? <a href="/register.html" style="color: var(--primary); font-weight: 600;">Create
+            one</a>
         </div>
       </div>
-
     </div>
   </main>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js"></script>
-  <script src="/assets/js/vanta.globe.min.js"></script>
-  <script src="/assets/js/3d-scene.js"></script>
+  <script src="/assets/js/three.r134.min.js" defer></script>
+  <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      // Setup Fake Captcha Widget
       setupCaptcha('captcha-slot');
 
       const form = document.getElementById('login-form');
@@ -87,7 +96,7 @@
         e.preventDefault();
 
         if (!Store.isCaptchaPassed) {
-          showToast('Please verify that you are human by clicking the shield checkbox.', 'warning');
+          showToast('Please complete the White X Security verification.', 'warning');
           return;
         }
 
@@ -111,7 +120,7 @@
           if (!res.ok || !data.success) {
             showToast(data.message || 'Login failed. Please check credentials.', 'error');
             btn.disabled = false;
-            btn.textContent = 'Sign In to Account ⚡';
+            btn.textContent = 'Sign In to Account';
             return;
           }
 
@@ -121,22 +130,21 @@
 
           showToast('Login successful! Redirecting...', 'success');
 
-          // Check if there was a redirect URL
           const urlParams = new URLSearchParams(window.location.search);
           const redirect = urlParams.get('redirect') || '/dashboard.html';
 
           setTimeout(() => {
             window.location.href = redirect;
           }, 600);
-
         } catch (err) {
           console.error('Login error:', err);
           showToast('Server connection error. Please try again.', 'error');
           btn.disabled = false;
-          btn.textContent = 'Sign In to Account ⚡';
+          btn.textContent = 'Sign In to Account';
         }
       });
     });
   </script>
 </body>
+
 </html>

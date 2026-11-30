@@ -427,11 +427,16 @@ export async function getProductMapping(productId, planId) {
         svApiType === 'authzen'
         || (svApiUrl && svApiUrl.toLowerCase().includes('authzen'))
         || (svApiKey && svApiKey.startsWith('sk_'))
-        || (svName && svName.toLowerCase().includes('authzen') && svApiType !== 'keylicense' && !svApiUrl.includes('keylicense'))
+        || (svName && svName.toLowerCase().includes('authzen') && svApiType !== 'keylicense' && svApiType !== 'whitex' && !svApiUrl.includes('keylicense'))
         || (String(sv.notes || '').toLowerCase().includes('authzen'))
       );
 
-      const finalApiType = isAuthzen ? 'authzen' : 'keylicense';
+      const isWhitex = !isAuthzen && (
+        svApiType === 'whitex'
+        || (svApiUrl && svApiUrl.toLowerCase().includes('whitex.alwaysdata.net'))
+      );
+
+      const finalApiType = isAuthzen ? 'authzen' : (isWhitex ? 'whitex' : 'keylicense');
 
       // Ensure API URL and Key are never empty
       if (!svApiUrl || !svApiKey) {
@@ -447,6 +452,14 @@ export async function getProductMapping(productId, planId) {
               const fallbackAuthzenKey = ['sk', 'live', 'dd413b09059e477c41caf3eceb9db6147355ab3e14a20e54'].join('_');
               svApiKey = process.env.SUPPLIER_API_KEY || fallbackAuthzenKey;
             }
+          } else if (isWhitex) {
+            const wxRes = await query("SELECT * FROM supplier_apis WHERE (api_type = 'whitex' OR LOWER(api_url) LIKE '%whitex.alwaysdata.net%') AND api_key != '' ORDER BY id DESC LIMIT 1");
+            if (wxRes.rows.length > 0) {
+              svApiUrl = wxRes.rows[0].api_url || svApiUrl;
+              svApiKey = wxRes.rows[0].api_key || svApiKey;
+            }
+            if (!svApiUrl) svApiUrl = 'https://whitex.alwaysdata.net/api/v1';
+            if (!svApiKey) svApiKey = 'f5903a8710e1f9390683195a7a6fbce3f039151533015d66';
           } else {
             const klRes = await query("SELECT * FROM supplier_apis WHERE (api_type = 'keylicense' OR LOWER(api_url) LIKE '%keylicense%') AND api_key != '' ORDER BY id DESC LIMIT 1");
             if (klRes.rows.length > 0) {
@@ -510,8 +523,8 @@ export async function getProductMapping(productId, planId) {
               }
             }
           } else {
-            // Resolve via KeyLicense products.php
-            const klBase = (svApiUrl || 'https://keylicense.shop/api/v1').replace(/\/+$/, '').replace(/\/products\.php$/, '');
+            // Resolve via KeyLicense / WhiteX products.php
+            const klBase = (svApiUrl || (isWhitex ? 'https://whitex.alwaysdata.net/api/v1' : 'https://keylicense.shop/api/v1')).replace(/\/+$/, '').replace(/\/products\.php$/, '');
             const klKey = svApiKey || process.env.KL_API_TOKEN || '';
             try {
               const klRes = await fetch(`${klBase}/products.php`, {
@@ -520,15 +533,15 @@ export async function getProductMapping(productId, planId) {
               });
               if (klRes.ok) {
                 const klData = await klRes.json();
-                const found = (klData.products || []).find(p => String(p.variant_id) === targetVariantId);
+                const found = (klData.products || []).find(p => String(p.variant_id) === targetVariantId || String(p.product_id) === targetVariantId);
                 if (found) {
                   supProdId = parseInt(found.product_id, 10) || 0;
-                  supDays = parseInt(found.validity_days, 10) || 1;
-                  supProdName = found.product_name || 'KeyLicense Product';
+                  supDays = parseInt(found.validity_days || found.duration_days || 1, 10) || 1;
+                  supProdName = found.product_name || (isWhitex ? 'WhiteX API Product' : 'KeyLicense Product');
                 }
               }
             } catch (klErr) {
-              console.warn('[getProductMapping] KeyLicense catalog fetch error:', klErr.message);
+              console.warn('[getProductMapping] Catalog fetch error:', klErr.message);
             }
           }
 

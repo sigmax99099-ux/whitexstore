@@ -133,3 +133,11 @@ server.listen(PORT, () => {
   console.log(`💾 PostgreSQL Neon:   ${process.env.DATABASE_URL ? 'Configured in .env' : '⚠️ Need DATABASE_URL in .env'}`);
   console.log(`======================================================\n`);
 });
+
+// Guard against unhandled crashes to ensure continuous server uptime
+process.on('uncaughtException', (err) => {
+  console.error('[dev-server] Uncaught exception:', err);
+});
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[dev-server] Unhandled rejection at:', promise, 'reason:', reason);
+});

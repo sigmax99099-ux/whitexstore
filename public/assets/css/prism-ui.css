@@ -1,0 +1,838 @@
+/* ==============================================================
+   WHITE X STORE — AETHER-PRISM CYBER DESIGN SYSTEM (V2)
+   Unique Holographic Glassmorphism · Kinetic Violet/Rose/Cyan
+   Mobile-First Responsive Architecture (360px -> 1440px+)
+   ============================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap');
+
+:root {
+  --bg-main: #04060d;
+  --bg-secondary: #080c18;
+  --bg-elevated: #0b1020;
+  --bg-card: rgba(11, 16, 30, 0.78);
+  --bg-card-solid: rgba(11, 16, 30, 0.88);
+  --bg-card-hover: rgba(16, 23, 44, 0.94);
+  --bg-card-inner: rgba(255, 255, 255, 0.035);
+  --bg-input: rgba(7, 10, 20, 0.9);
+
+  --bg-card-border: rgba(255, 255, 255, 0.09);
+  --bg-card-border-strong: rgba(255, 255, 255, 0.17);
+  --bg-card-border-glow: rgba(244, 63, 94, 0.5);
+
+  --primary: #f43f5e;
+  --primary-bright: #fb7185;
+  --primary-dark: #e11d48;
+  --primary-soft: rgba(244, 63, 94, 0.14);
+  --primary-glow: 0 8px 28px rgba(244, 63, 94, 0.34);
+  --primary-gradient: linear-gradient(135deg, #f43f5e 0%, #c026d3 52%, #7c3aed 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #fb7185 0%, #d946ef 52%, #8b5cf6 100%);
+
+  --accent-cyan: #22d3ee;
+  --accent-purple: #8b5cf6;
+  --font-heading: 'Chakra Petch', 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+
+  --shadow-md: 0 14px 36px rgba(2, 4, 12, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-lg: 0 24px 60px rgba(2, 4, 12, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] {
+  --bg-main: #f1f5fb;
+  --bg-secondary: #e6ecf7;
+  --bg-elevated: rgba(255, 255, 255, 0.95);
+  --bg-card: rgba(255, 255, 255, 0.9);
+  --bg-card-solid: rgba(255, 255, 255, 0.95);
+  --bg-card-hover: #ffffff;
+  --bg-card-inner: rgba(15, 23, 42, 0.03);
+  --bg-input: #ffffff;
+
+  --bg-card-border: rgba(15, 23, 42, 0.09);
+  --bg-card-border-strong: rgba(15, 23, 42, 0.16);
+
+  --primary: #e11d48;
+  --primary-gradient: linear-gradient(135deg, #e11d48 0%, #9333ea 55%, #6d28d9 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #be123c 0%, #7e22ce 55%, #5b21b6 100%);
+
+  --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-lg: 0 22px 48px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Safe Sticky Overflow Containment */
+html, body {
+  overflow-x: clip;
+}
+
+/* Architectural Cyber-Mesh Backdrop (CSS-only, 0 FPS overhead) */
+body {
+  background-color: var(--bg-main);
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(244, 63, 94, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(139, 92, 246, 0.13), transparent 68%),
+    radial-gradient(ellipse 50% 42% at 10% 78%, rgba(34, 211, 238, 0.08), transparent 68%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 52px 52px, 52px 52px;
+  background-position: 0 0, 0 0, 0 0, center top, center top;
+}
+
+[data-theme="light"] body,
+body[data-theme="light"] {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(225, 29, 72, 0.08), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 88% 12%, rgba(124, 58, 237, 0.08), transparent 68%),
+    radial-gradient(ellipse 50% 42% at 10% 78%, rgba(2, 132, 199, 0.06), transparent 68%),
+    linear-gradient(rgba(15, 23, 42, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 52px 52px, 52px 52px;
+}
+
+/* ==============================================================
+   FLOATING FROSTED NAVIGATION BAR
+   ============================================================== */
+.navbar {
+  height: 66px;
+  background: rgba(5, 8, 18, 0.78);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(2, 4, 12, 0.45);
+}
+[data-theme="light"] .navbar {
+  background: rgba(255, 255, 255, 0.84);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+}
+
+.brand-logo-img {
+  border-radius: 10px;
+  padding: 2px;
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.2), rgba(139, 92, 246, 0.2));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+[data-theme="light"] .brand-logo-img {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+.nav-links {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--bg-card-border);
+  border-radius: var(--radius-full);
+  padding: 4px;
+  gap: 2px;
+}
+[data-theme="light"] .nav-links {
+  background: rgba(15, 23, 42, 0.035);
+}
+.nav-link {
+  border-radius: var(--radius-full);
+  padding: 0.42rem 0.95rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.01em;
+}
+.nav-link.active {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(139, 92, 246, 0.18));
+  color: #ffffff;
+  border: 1px solid rgba(244, 63, 94, 0.32);
+  box-shadow: 0 2px 12px rgba(244, 63, 94, 0.18);
+}
+[data-theme="light"] .nav-link.active {
+  color: var(--primary-dark);
+  background: #ffffff;
+  border-color: rgba(225, 29, 72, 0.25);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+.nav-link.active::after {
+  display: none;
+}
+
+/* ==============================================================
+   HOLOGRAPHIC GLASS CARDS & TELEMETRY PANELS
+   ============================================================== */
+.card, .product-card, .stats-card, .dashboard-card, .wallet-card {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.hero {
+  padding: 3.75rem 0 3rem;
+}
+
+.hero-tag {
+  background: rgba(11, 16, 30, 0.78);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+[data-theme="light"] .hero-tag {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(124, 58, 237, 0.22);
+}
+
+.hero-title {
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.hero-title .text-gradient {
+  background: linear-gradient(115deg, #fb7185 0%, #c084fc 48%, #22d3ee 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: wxPrismShift 6s ease infinite;
+}
+@keyframes wxPrismShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.hero-telemetry-panel {
+  background: linear-gradient(155deg, rgba(13, 19, 36, 0.9), rgba(8, 12, 24, 0.85));
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.6), 0 0 40px rgba(139, 92, 246, 0.1);
+}
+[data-theme="light"] .hero-telemetry-panel {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(124, 58, 237, 0.2);
+  box-shadow: var(--shadow-lg);
+}
+.hero-telemetry-panel::before {
+  height: 3px;
+  background: linear-gradient(90deg, #f43f5e, #8b5cf6, #22d3ee, #10b981);
+}
+.telemetry-row {
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+.telemetry-row:hover {
+  transform: translateX(3px);
+  border-color: rgba(34, 211, 238, 0.32);
+}
+
+/* Bento Hero Stats Ribbon */
+.hero-stats {
+  background: linear-gradient(135deg, rgba(13, 19, 36, 0.86), rgba(9, 13, 25, 0.9));
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+}
+[data-theme="light"] .hero-stats {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: var(--bg-card-border);
+}
+.stat-val {
+  font-size: 1.9rem;
+  letter-spacing: -0.02em;
+}
+
+/* VIP Vault Promo Card */
+.cyber-trial-vault-card {
+  background: linear-gradient(135deg, rgba(15, 21, 42, 0.92) 0%, rgba(28, 17, 46, 0.85) 55%, rgba(10, 22, 38, 0.9) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.32);
+  backdrop-filter: blur(18px);
+}
+[data-theme="light"] .cyber-trial-vault-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 65%, #eff6ff 100%);
+  border-color: rgba(124, 58, 237, 0.22);
+}
+.cyber-trial-vault-card::after {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.2), transparent 70%);
+  pointer-events: none;
+}
+
+/* ==============================================================
+   SIGNATURE PRISM-HUD PRODUCT CARDS & RESPONSIVE GRIDS
+   ============================================================== */
+.store-grid, .cards-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 1.4rem;
+}
+
+.card.product-card.wx-prism-card {
+  border-radius: 20px;
+  background: linear-gradient(168deg, rgba(16, 23, 44, 0.92) 0%, rgba(8, 12, 23, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 14px 34px rgba(2, 4, 12, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+[data-theme="light"] .card.product-card.wx-prism-card {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.card.product-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 58%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.65s ease;
+  pointer-events: none;
+  z-index: 4;
+}
+.card.product-card:hover::before {
+  left: 145%;
+}
+.card.product-card.wx-prism-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(139, 92, 246, 0.5);
+  box-shadow: 0 24px 52px rgba(2, 4, 12, 0.7), 0 0 32px rgba(244, 63, 94, 0.18);
+}
+[data-theme="light"] .card.product-card.wx-prism-card:hover {
+  border-color: rgba(124, 58, 237, 0.38);
+  box-shadow: 0 22px 44px rgba(15, 23, 42, 0.13);
+}
+
+/* Inset Framed Cover Media */
+.wx-prism-card .card-cover-wrap {
+  margin: 10px 10px 0;
+  height: 178px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #060913;
+}
+[data-theme="light"] .wx-prism-card .card-cover-wrap {
+  border-color: rgba(15, 23, 42, 0.08);
+}
+.wx-prism-card .card-cover-wrap::after {
+  display: none;
+}
+.card-cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(4, 6, 13, 0.18) 0%, rgba(4, 6, 13, 0.05) 45%, rgba(4, 6, 13, 0.88) 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wx-prism-card .stock-pill {
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.25rem 0.65rem;
+  background: rgba(6, 9, 19, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+.wx-prism-card .stock-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+.wx-prism-card .stock-pill.out-of-stock .stock-dot {
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+.wx-prism-card .card-discount-pill {
+  top: 10px;
+  left: 10px;
+  background: var(--primary-gradient);
+  border-radius: 8px;
+  padding: 0.25rem 0.6rem;
+  box-shadow: 0 4px 14px rgba(244, 63, 94, 0.45);
+  letter-spacing: 0.04em;
+}
+
+/* Bottom Overlaid Category + Rating Chips on Cover */
+.card-cover-meta {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+.card-cover-meta .card-cat-tag.cat-glow {
+  background: rgba(6, 9, 19, 0.78);
+  backdrop-filter: blur(10px);
+  border-color: rgba(34, 211, 238, 0.35);
+  color: #67e8f9;
+}
+.card-rating-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.22rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: rgba(6, 9, 19, 0.78);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: #fbbf24;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+/* Card Body & Header */
+.wx-prism-card .card-body {
+  padding: 1rem 1.15rem 1.15rem;
+  gap: 0.85rem;
+}
+.card-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.card-head-row .card-title {
+  font-size: 1.12rem;
+  margin: 0;
+  flex: 1;
+}
+.card-sales-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--bg-card-inner);
+  border: 1px solid var(--bg-card-border);
+  color: var(--accent-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* Duration Pills */
+.wx-prism-card .duration-chip {
+  border-radius: 8px;
+  padding: 0.26rem 0.58rem;
+  font-size: 0.7rem;
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+[data-theme="light"] .wx-prism-card .duration-chip {
+  background: #f8fafc;
+}
+.wx-prism-card:hover .duration-chip {
+  border-color: rgba(139, 92, 246, 0.28);
+}
+.chip-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Bottom Pricing + Action Dock */
+.card-dock {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--bg-card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.card-price-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.card-price-stack .price-box-val {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.card-price-stack .price-amount {
+  font-size: 1.38rem;
+  line-height: 1.1;
+}
+.price-orig-amount {
+  text-decoration: line-through;
+  opacity: 0.55;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+}
+
+.wx-prism-card .card-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+.wx-prism-card .card-details-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.wx-prism-card .card-details-btn:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+.wx-prism-card .card-buy-btn {
+  height: 40px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  background: var(--primary-gradient);
+  white-space: nowrap;
+}
+.wx-prism-card .card-buy-btn:hover {
+  background: var(--primary-gradient-hover);
+  box-shadow: 0 8px 22px rgba(244, 63, 94, 0.42);
+  transform: translateY(-1px);
+}
+.wx-prism-card .card-buy-btn.is-disabled {
+  background: var(--danger-soft);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--danger);
+  box-shadow: none;
+  opacity: 0.78;
+}
+
+/* ==============================================================
+   FAQ ACCORDION CARDS (CLEAN INTERACTIVE UI)
+   ============================================================== */
+.faq-accordion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.faq-item-card {
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+.faq-trigger-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.4rem;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 1.04rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+.faq-trigger-btn:hover {
+  background: var(--bg-card-inner);
+}
+.faq-chevron {
+  flex-shrink: 0;
+  color: var(--accent-cyan);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.faq-item-card.open .faq-chevron {
+  transform: rotate(180deg);
+  color: var(--primary);
+}
+.faq-body-panel {
+  display: none;
+  padding: 0 1.4rem 1.25rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  border-top: 1px solid var(--bg-card-border);
+  padding-top: 0.9rem;
+}
+.faq-item-card.open .faq-body-panel {
+  display: block;
+}
+
+/* ==============================================================
+   AUTH CARDS & RESPONSIVE HELPER GRIDS
+   ============================================================== */
+.auth-card-shell {
+  padding: 2.25rem;
+  position: relative;
+  overflow: hidden;
+  border-color: rgba(139, 92, 246, 0.26);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.65), 0 0 40px rgba(139, 92, 246, 0.12);
+}
+[data-theme="light"] .auth-card-shell {
+  box-shadow: var(--shadow-lg);
+}
+.auth-card-shell::after {
+  content: '';
+  position: absolute;
+  top: -70px;
+  right: -70px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.16), transparent 70%);
+  pointer-events: none;
+}
+
+.compat-spec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+  font-size: 0.9rem;
+}
+.wallet-amount-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 0.9rem;
+}
+
+/* ==============================================================
+   MOBILE-FIRST RESPONSIVENESS & FLOATING PILL DOCK
+   ============================================================== */
+@media (max-width: 992px) {
+  .product-purchase-column .card {
+    position: static !important;
+  }
+  .section {
+    padding: 2.5rem 0;
+  }
+  .hero-telemetry-panel {
+    padding: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Prevent iOS Safari zoom on form inputs */
+  input, select, textarea, .form-input, .form-select, .form-textarea {
+    font-size: 16px !important;
+  }
+
+  .container {
+    padding: 0 0.95rem;
+  }
+
+  .navbar {
+    height: 60px;
+  }
+  .brand-text {
+    font-size: 1rem;
+  }
+  .brand-logo-img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hero {
+    padding: 2rem 0 1.75rem;
+  }
+  .hero-btns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-btns .btn {
+    width: 100%;
+    min-height: 48px;
+  }
+  .telemetry-row {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.8rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .cyber-trial-vault-card {
+    padding: 1.4rem 1.2rem;
+    gap: 1.2rem;
+  }
+  .cyber-vault-actions {
+    width: 100%;
+  }
+  .cyber-btn-claim, .cyber-btn-watch {
+    flex: 1;
+    justify-content: center;
+    min-height: 46px;
+  }
+
+  .store-category-wrapper {
+    padding: 1rem;
+  }
+  .category-search-wrap {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+  .category-title-group {
+    width: 100%;
+    gap: 0.6rem;
+  }
+
+  #detail-img {
+    height: 225px !important;
+  }
+
+  .plans-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  .card-details-btn, .card-buy-btn {
+    min-height: 44px;
+  }
+  .wx-prism-card .card-details-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .wx-prism-card .card-buy-btn {
+    height: 44px;
+    padding: 0 0.9rem;
+  }
+  .wx-prism-card .card-cover-wrap {
+    height: 164px;
+  }
+
+  .wallet-card {
+    padding: 1.25rem;
+  }
+  .wallet-amount-grid {
+    grid-template-columns: 1fr 110px;
+    gap: 0.65rem;
+  }
+
+  /* Floating Frosted Pill Bottom Navigation Dock */
+  body {
+    padding-bottom: 88px;
+  }
+  .bottom-nav-bar {
+    bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+    height: 62px;
+    border-radius: 20px;
+    background: rgba(8, 12, 24, 0.9);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  [data-theme="light"] .bottom-nav-bar {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: rgba(15, 23, 42, 0.11);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+  }
+  .bottom-nav-item {
+    min-height: 46px;
+    border-radius: 14px;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+  .bottom-nav-item:active {
+    transform: scale(0.95);
+  }
+  .bottom-nav-item.active {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(139, 92, 246, 0.16));
+    color: var(--primary-bright);
+  }
+  [data-theme="light"] .bottom-nav-item.active {
+    color: var(--primary);
+  }
+
+  .whatsapp-float {
+    bottom: 84px;
+    right: 14px;
+  }
+  .whatsapp-circle {
+    width: 46px;
+    height: 46px;
+  }
+
+  .admin-modal-grid {
+    grid-template-columns: 1fr;
+  }
+  .modal-box, .wx-modal-box {
+    padding: 1.35rem;
+    border-radius: 18px;
+  }
+  .vip-profile-main-card {
+    padding: 1.25rem;
+    gap: 1.1rem;
+  }
+  .vip-tactile-action-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .vip-tactile-btn {
+    min-height: 44px;
+  }
+  .dash-cat-tab-btn {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-text {
+    font-size: 0.92rem;
+    letter-spacing: 0.02em;
+  }
+  .wallet-pill-btn {
+    padding: 0 0.55rem;
+    font-size: 0.72rem;
+    height: 32px;
+  }
+  .btn-theme-toggle, .drawer-hamburger-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .compat-spec-grid,
+  .wallet-amount-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #redeem-input-area {
+    flex-direction: column;
+  }
+  #btn-apply-redeem {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .auth-card-shell {
+    padding: 1.5rem 1.2rem;
+  }
+
+  .hero-slider-arrow {
+    width: 30px;
+    height: 30px;
+  }
+  .hero-arrow-prev { left: 0.45rem; }
+  .hero-arrow-next { right: 0.45rem; }
+
+  #toast-container {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+  }
+  .toast {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}

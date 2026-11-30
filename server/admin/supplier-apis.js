@@ -89,10 +89,12 @@ export default async function handler(req, res) {
       const keyVal = String(api_key || '');
       const nameLower = String(name || '').toLowerCase();
 
-      // Auto-detect api_type if not explicitly provided or if AuthZen signals exist
+      // Auto-detect api_type if not explicitly provided or if AuthZen / WhiteX signals exist
       let detectedType = api_type || 'keylicense';
       if (api_type === 'authzen' || urlLower.includes('authzen') || nameLower.includes('authzen') || keyVal.startsWith('sk_')) {
         detectedType = 'authzen';
+      } else if (api_type === 'whitex' || urlLower.includes('whitex.alwaysdata.net')) {
+        detectedType = 'whitex';
       }
 
       const rawStatus = String(status || '').toLowerCase().trim();
@@ -141,10 +143,12 @@ export default async function handler(req, res) {
       const keyVal = String(api_key || '');
       const nameLower = String(name || '').toLowerCase();
 
-      // Resolve api_type with AuthZen detection
+      // Resolve api_type with AuthZen and WhiteX detection
       let resolvedType = api_type;
       if (api_type === 'authzen' || urlLower.includes('authzen') || nameLower.includes('authzen') || keyVal.startsWith('sk_')) {
         resolvedType = 'authzen';
+      } else if (api_type === 'whitex' || urlLower.includes('whitex.alwaysdata.net')) {
+        resolvedType = 'whitex';
       } else if (!resolvedType) {
         resolvedType = 'keylicense';
       }

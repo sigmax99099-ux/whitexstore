@@ -1,14 +1,29 @@
 // Client Security Console Warning
 try {
-  console.log('%c🛡️ WHITE X STORE SECURITY PROTOCOL', 'color: #ff2a85; font-size: 18px; font-weight: 800;');
+  console.log('%cWHITE X STORE SECURITY PROTOCOL', 'color: #f43f5e; font-size: 16px; font-weight: 800;');
   console.log('%cClient session protected. Never share authentication tokens or execute untrusted scripts in this console.', 'color: #94a3b8; font-size: 12px;');
-} catch (e) {}
+} catch (e) { }
 
 // Bulletproof client fetch interceptor: injects Authorization Bearer and handles unauthorized redirects
 if (!window._wxFetchWrapped) {
   window._wxFetchWrapped = true;
   const _clientOriginalFetch = window.fetch;
-  window.fetch = async function(input, init) {
+  const setReqHeader = (headersObj, name, value) => {
+    if (headersObj instanceof Headers) {
+      if (!headersObj.has(name)) headersObj.set(name, value);
+    } else if (Array.isArray(headersObj)) {
+      if (!headersObj.some(pair => String(pair[0]).toLowerCase() === name.toLowerCase())) {
+        headersObj.push([name, value]);
+      }
+    } else {
+      const lower = name.toLowerCase();
+      if (!headersObj[name] && !headersObj[lower]) {
+        headersObj[name] = value;
+      }
+    }
+  };
+
+  window.fetch = async function (input, init) {
     init = init || {};
     init.credentials = init.credentials || 'include';
     const userToken = localStorage.getItem('wx_token');
@@ -16,15 +31,13 @@ if (!window._wxFetchWrapped) {
 
     if (userToken && urlStr.includes('/api/') && !urlStr.includes('/api/admin/')) {
       init.headers = init.headers || {};
-      if (init.headers instanceof Headers) {
-        if (!init.headers.has('Authorization')) init.headers.set('Authorization', 'Bearer ' + userToken);
-      } else if (Array.isArray(init.headers)) {
-        init.headers.push(['Authorization', 'Bearer ' + userToken]);
-      } else {
-        if (!init.headers['Authorization'] && !init.headers['authorization']) {
-          init.headers['Authorization'] = 'Bearer ' + userToken;
-        }
-      }
+      setReqHeader(init.headers, 'Authorization', 'Bearer ' + userToken);
+    }
+
+    // Inject White X Security session token when available
+    if (typeof Store !== 'undefined' && Store.wxSessionToken && urlStr.includes('/api/')) {
+      init.headers = init.headers || {};
+      setReqHeader(init.headers, 'X-WX-Verify', Store.wxSessionToken);
     }
 
     const response = await _clientOriginalFetch.call(this, input, init);
@@ -48,6 +61,8 @@ const Store = {
   rates: { USD: 1, NPR: 134.50, INR: 84.00, PKR: 278.00, BDT: 119.50 },
   user: null,
   isCaptchaPassed: false,
+  wxVerifyToken: null,
+  wxSessionToken: null,
   siteSettings: {
     whatsapp_number: '+9779800000000',
     site_notice: '',
@@ -115,16 +130,23 @@ function toggleTheme() {
   setThemeMode(next);
 }
 
+function getThemeIconSvg(theme) {
+  if (theme === 'light') {
+    return `<svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  }
+  return `<svg class="theme-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>`;
+}
+
 function updateThemeToggleUI(btn) {
   if (!btn) return;
   if (Store.theme === 'light') {
-    btn.innerHTML = `<span class="theme-icon-3d">🌙</span>`;
-    btn.title = 'Switch to Night Mode (Dark)';
-    btn.setAttribute('aria-label', 'Switch to Night Mode (Dark)');
+    btn.innerHTML = getThemeIconSvg('light');
+    btn.title = 'Switch to Dark Mode';
+    btn.setAttribute('aria-label', 'Switch to Dark Mode');
   } else {
-    btn.innerHTML = `<span class="theme-icon-3d">☀️</span>`;
-    btn.title = 'Switch to Day Mode (Light)';
-    btn.setAttribute('aria-label', 'Switch to Day Mode (Light)');
+    btn.innerHTML = getThemeIconSvg('dark');
+    btn.title = 'Switch to Light Mode';
+    btn.setAttribute('aria-label', 'Switch to Light Mode');
   }
 }
 
@@ -149,8 +171,8 @@ function initIntroScreen() {
     sessionStorage.setItem('wx_intro_seen', 'true');
     setTimeout(() => {
       intro.style.display = 'none';
-    }, 600);
-  }, 1400);
+    }, 220);
+  }, 150);
 }
 
 /* ==============================================================
@@ -372,7 +394,7 @@ function startMaintenanceCountdown(targetDateStr) {
       }
       container.innerHTML = `
         <div class="countdown-finished-badge">
-          <span>⚡</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span>UPGRADES COMPLETE — REOPENING MOMENTARILY...</span>
         </div>
       `;
@@ -481,7 +503,7 @@ function handleMaintenanceMode(maint) {
     const etaEl = existingOverlay.querySelector('.maint-eta-tag');
     if (titleEl) titleEl.textContent = maint.title || 'White X Store — Scheduled Maintenance';
     if (msgEl) msgEl.textContent = maint.message || 'We are currently performing scheduled maintenance to upgrade security and server performance.';
-    if (etaEl && maint.eta) etaEl.innerHTML = `<span class="maint-eta-icon">⏱️</span> <span>Estimated Return: <strong>${escapeHtml(maint.eta)}</strong></span>`;
+    if (etaEl && maint.eta) etaEl.innerHTML = `<span class="maint-eta-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span> <span>Estimated Return: <strong>${escapeHtml(maint.eta)}</strong></span>`;
     if (targetDate) startMaintenanceCountdown(targetDate);
     return;
   }
@@ -496,7 +518,7 @@ function handleMaintenanceMode(maint) {
       <div class="cyber-maint-rings-wrapper">
         <div class="maint-ring-pulse"></div>
         <div class="maint-ring-orbit"></div>
-        <div class="maint-icon-badge">⚡</div>
+        <div class="maint-icon-badge"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
       </div>
       
       <div class="maint-status-pill">
@@ -510,10 +532,9 @@ function handleMaintenanceMode(maint) {
         ${escapeHtml(maint.message || 'We are currently performing scheduled maintenance to upgrade security and server performance. Store orders and instant key deliveries will resume shortly.')}
       </p>
 
-      <!-- LIVE COUNTDOWN TIMER HUD -->
       <div id="white-x-maintenance-countdown-wrap"></div>
 
-      ${maint.eta ? `<div class="maint-eta-tag"><span class="maint-eta-icon">⏱️</span> <span>Target Window: <strong>${escapeHtml(maint.eta)}</strong></span></div>` : ''}
+      ${maint.eta ? `<div class="maint-eta-tag"><span class="maint-eta-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span> <span>Target Window: <strong>${escapeHtml(maint.eta)}</strong></span></div>` : ''}
 
       <div class="maint-actions">
         ${maint.discord_url ? `
@@ -524,7 +545,8 @@ function handleMaintenanceMode(maint) {
         ` : ''}
         ${maint.whatsapp ? `
           <a href="https://wa.me/${maint.whatsapp.replace(/[^0-9]/g, '')}" target="_blank" rel="noopener noreferrer" class="maint-btn maint-btn-wa">
-            💬 WhatsApp Support
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>WhatsApp Support</span>
           </a>
         ` : ''}
       </div>
@@ -656,25 +678,21 @@ function renderLoggedInNav(user) {
 
   container.innerHTML = `
     <div class="nav-pill-group">
-      <!-- Simple 3-Currency Changer (NPR | INR | USD) -->
       <div class="nav-simple-cur-toggle" id="nav-simple-cur-toggle" role="group" aria-label="Select Currency">
         <button type="button" class="cur-tab-btn ${Store.currency === 'NPR' ? 'active' : ''}" data-cur="NPR" onclick="setCurrency('NPR')">NPR</button>
         <button type="button" class="cur-tab-btn ${Store.currency === 'INR' ? 'active' : ''}" data-cur="INR" onclick="setCurrency('INR')">INR</button>
         <button type="button" class="cur-tab-btn ${Store.currency === 'USD' ? 'active' : ''}" data-cur="USD" onclick="setCurrency('USD')">USD</button>
       </div>
 
-      <!-- Day / Night 3D Theme Toggle Icon Button -->
-      <button type="button" class="btn-theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="${Store.theme === 'light' ? 'Switch to Night Mode (Dark)' : 'Switch to Day Mode (Light)'}" aria-label="Toggle Day/Night Mode">
-        <span class="theme-icon-3d">${Store.theme === 'light' ? '🌙' : '☀️'}</span>
+      <button type="button" class="btn-theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="${Store.theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}" aria-label="Toggle Theme">
+        ${getThemeIconSvg(Store.theme)}
       </button>
 
-      <!-- Live Wallet Balance Pill (Direct replacement for Login / Register) -->
       <a href="/wallet.html" class="wallet-pill-btn" id="nav-wallet-pill" title="Topup / View Wallet Balance">
-        <span class="wallet-pill-icon">💳</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <span id="hdr-wallet-bal">${walletFormatted}</span>
       </a>
 
-      <!-- Client Profile Badge: Avatar Ring + Name -->
       <a href="${location.pathname.includes('dashboard') ? 'javascript:void(0)' : '/dashboard.html'}" onclick="${location.pathname.includes('dashboard') ? "switchDashTab('profile')" : ''}" class="nav-user-profile-badge" id="nav-avatar-btn" title="Dashboard & Profile: ${escapeHtml(user.name)}">
         <div class="nav-user-avatar-ring">
           <span>${escapeHtml(initials)}</span>
@@ -694,20 +712,18 @@ function renderGuestNav() {
 
   container.innerHTML = `
     <div class="nav-pill-group">
-      <!-- Simple 3-Currency Changer (NPR | INR | USD) -->
       <div class="nav-simple-cur-toggle" id="nav-simple-cur-toggle" role="group" aria-label="Select Currency">
         <button type="button" class="cur-tab-btn ${Store.currency === 'NPR' ? 'active' : ''}" data-cur="NPR" onclick="setCurrency('NPR')">NPR</button>
         <button type="button" class="cur-tab-btn ${Store.currency === 'INR' ? 'active' : ''}" data-cur="INR" onclick="setCurrency('INR')">INR</button>
         <button type="button" class="cur-tab-btn ${Store.currency === 'USD' ? 'active' : ''}" data-cur="USD" onclick="setCurrency('USD')">USD</button>
       </div>
 
-      <!-- Day / Night 3D Theme Toggle Icon Button -->
-      <button type="button" class="btn-theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="${Store.theme === 'light' ? 'Switch to Night Mode (Dark)' : 'Switch to Day Mode (Light)'}" aria-label="Toggle Day/Night Mode">
-        <span class="theme-icon-3d">${Store.theme === 'light' ? '🌙' : '☀️'}</span>
+      <button type="button" class="btn-theme-toggle" id="theme-toggle-btn" onclick="toggleTheme()" title="${Store.theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}" aria-label="Toggle Theme">
+        ${getThemeIconSvg(Store.theme)}
       </button>
 
-      <div style="display: flex; align-items: center; gap: 0.5rem;">
-        <a href="/login.html" class="btn btn-outline btn-sm">Login</a>
+      <div style="display: flex; align-items: center; gap: 0.45rem;">
+        <a href="/login.html" class="btn btn-outline btn-sm">Sign In</a>
         <a href="/register.html" class="btn btn-primary btn-sm">Register</a>
       </div>
     </div>
@@ -747,14 +763,14 @@ function showToast(message, type = 'info') {
   toast.className = `toast toast-${type}`;
 
   const icons = {
-    success: '✓',
-    error: '✕',
-    warning: '⚠',
-    info: 'ℹ'
+    success: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+    warning: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
   };
 
   toast.innerHTML = `
-    <span class="toast-icon">${icons[type] || 'ℹ'}</span>
+    <span class="toast-icon" style="display:inline-flex;align-items:center;margin-top:2px;">${icons[type] || icons.info}</span>
     <div class="toast-msg">${escapeHtml(message)}</div>
   `;
 
@@ -769,38 +785,225 @@ function showToast(message, type = 'info') {
 }
 
 /* ==============================================================
-   CAPTCHA VERIFICATION COMPONENT
+   WHITE X SECURITY — 1-CLICK VERIFICATION COMPONENT
+   Replaces legacy math captcha with a sleek shield-click widget.
+   Sets Store.isCaptchaPassed = true and generates a verification
+   token (Store.wxVerifyToken) for server-side validation.
    ============================================================== */
+let _wxVerifyCounter = 0;
+
+function ensureWxSecurityStyles() {
+  if (document.getElementById('wx-security-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'wx-security-styles';
+  style.textContent = `
+    @keyframes wxScanLine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+    @keyframes wxShieldPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.3); }
+      50% { box-shadow: 0 0 12px 4px rgba(16,185,129,0.16); }
+    }
+    @keyframes wxCheckDraw {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes wxSpinner {
+      to { transform: rotate(360deg); }
+    }
+    .wx-verify-widget {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      background: linear-gradient(135deg, rgba(15,23,42,0.85), rgba(30,41,59,0.75));
+      border: 1px solid rgba(56,189,248,0.22);
+      padding: 0.7rem 1rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease, background 0.25s ease;
+      position: relative;
+      overflow: hidden;
+      text-align: left;
+    }
+    .wx-verify-widget:hover:not(.wx-verified) {
+      border-color: rgba(56,189,248,0.45);
+      background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(30,41,59,0.88));
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(56,189,248,0.12);
+    }
+    .wx-verify-widget.wx-verified {
+      border-color: rgba(16,185,129,0.4);
+      background: linear-gradient(135deg, rgba(5,46,22,0.52), rgba(15,23,42,0.88));
+      cursor: default;
+    }
+    .wx-verify-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wx-verify-sub {
+      font-size: 0.68rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 1px;
+      letter-spacing: 0.35px;
+    }
+    [data-theme="light"] .wx-verify-widget {
+      background: linear-gradient(135deg, rgba(248,250,252,0.96), rgba(241,245,249,0.92));
+      border-color: rgba(14,165,233,0.28);
+    }
+    [data-theme="light"] .wx-verify-widget:hover:not(.wx-verified) {
+      background: linear-gradient(135deg, #ffffff, #f0f9ff);
+      border-color: rgba(14,165,233,0.5);
+    }
+    [data-theme="light"] .wx-verify-widget.wx-verified {
+      background: linear-gradient(135deg, rgba(236,253,245,0.95), rgba(240,253,250,0.95));
+      border-color: rgba(16,185,129,0.45);
+    }
+    [data-theme="light"] .wx-verify-title {
+      color: #0f172a;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
 function setupCaptcha(containerId, onSuccess) {
   const container = document.getElementById(containerId);
   if (!container) return;
 
-  const n1 = Math.floor(Math.random() * 8) + 1;
-  const n2 = Math.floor(Math.random() * 8) + 1;
-  const correct = n1 + n2;
+  // Reset verification state whenever widget is (re)initialized
+  Store.isCaptchaPassed = false;
+  Store.wxVerifyToken = null;
+  Store.wxSessionToken = null;
+
+  ensureWxSecurityStyles();
+
+  _wxVerifyCounter++;
+  const uid = 'wxv-' + _wxVerifyCounter;
 
   container.innerHTML = `
-    <div class="captcha-box" style="display:flex; align-items:center; gap:0.75rem; background:var(--bg-card); border:1px solid var(--bg-card-border); padding:0.6rem 0.85rem; border-radius:var(--radius-md); margin-bottom:1rem;">
-      <div style="font-size:0.9rem; font-weight:600; color:var(--text-main);">
-        Security Check: <span style="color:var(--primary); font-family:var(--font-heading); font-size:1.1rem;">${n1} + ${n2} = ?</span>
+    <div id="${uid}" class="wx-verify-widget" role="button" tabindex="0" aria-label="Verify with White X Security">
+      <!-- Animated scanner line -->
+      <div class="wx-scanner-line" style="
+        position:absolute; top:0; left:0; width:100%; height:100%;
+        background:linear-gradient(90deg, transparent, rgba(56,189,248,0.08), transparent);
+        animation: wxScanLine 3s linear infinite;
+        pointer-events:none; will-change: transform;
+      "></div>
+
+      <!-- Shield icon -->
+      <div id="${uid}-shield" style="
+        width:38px; height:38px; min-width:38px;
+        border-radius:10px;
+        background:linear-gradient(135deg, rgba(56,189,248,0.12), rgba(99,102,241,0.12));
+        border:1.5px solid rgba(56,189,248,0.28);
+        display:flex; align-items:center; justify-content:center;
+        transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        position:relative; z-index:1;
+      ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
       </div>
-      <input type="number" id="captcha-input" class="form-input" style="width:70px; padding:0.4rem; text-align:center;" placeholder="Ans" required>
-      <span id="captcha-status" style="font-size:0.85rem;"></span>
+
+      <!-- Text content -->
+      <div style="flex:1; position:relative; z-index:1;">
+        <div id="${uid}-label" class="wx-verify-title">
+          <span>Click to verify</span>
+        </div>
+        <div class="wx-verify-sub">
+          WHITE X SECURITY
+        </div>
+      </div>
+
+      <!-- Status icon area -->
+      <div id="${uid}-status" style="position:relative; z-index:1; min-width:22px; display:flex; align-items:center; justify-content:center;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </div>
     </div>
   `;
 
-  const input = document.getElementById('captcha-input');
-  input.addEventListener('input', () => {
-    const val = parseInt(input.value, 10);
-    const status = document.getElementById('captcha-status');
-    if (val === correct) {
-      Store.isCaptchaPassed = true;
-      status.innerHTML = '<span style="color:var(--success)">✓ Verified</span>';
-      input.disabled = true;
-      if (typeof onSuccess === 'function') onSuccess();
-    } else {
-      Store.isCaptchaPassed = false;
-      status.innerHTML = '';
+  const widget = document.getElementById(uid);
+  const shield = document.getElementById(uid + '-shield');
+  const label  = document.getElementById(uid + '-label');
+  const status = document.getElementById(uid + '-status');
+
+  async function wxVerifyClick() {
+    if (widget.classList.contains('wx-verified') || widget.classList.contains('wx-verifying')) return;
+    widget.classList.add('wx-verifying');
+
+    // Phase 1: Show scanning spinner
+    shield.style.borderColor = 'rgba(56,189,248,0.6)';
+    shield.innerHTML = '<div style="width:18px;height:18px;border:2px solid rgba(56,189,248,0.3);border-top-color:#38bdf8;border-radius:50%;animation:wxSpinner 0.6s linear infinite;"></div>';
+    label.innerHTML = '<span style="color:#94a3b8;">Verifying...</span>';
+    status.innerHTML = '';
+
+    // Generate client verification token immediately and run server handshake in parallel with visual scan
+    const ts = Date.now();
+    const rnd = Math.random().toString(36).substring(2, 10);
+    const token = btoa(ts + ':wxsec:' + rnd).replace(/=/g, '');
+    Store.wxVerifyToken = token;
+
+    const minScanDelay = new Promise(resolve => setTimeout(resolve, 480 + Math.random() * 240));
+    const serverExchange = fetch('/api/security/verify', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    })
+      .then(r => r.json())
+      .then(srvData => {
+        if (srvData?.success && srvData?.session_token) {
+          Store.wxSessionToken = srvData.session_token;
+        }
+      })
+      .catch(e => {
+        console.warn('[WX Security] Server token exchange note:', e.message);
+      });
+
+    await Promise.all([minScanDelay, serverExchange]);
+
+    Store.isCaptchaPassed = true;
+
+    // Phase 2: Update shield to emerald checkmark
+    shield.style.background = 'linear-gradient(135deg, rgba(16,185,129,0.2), rgba(5,150,105,0.15))';
+    shield.style.borderColor = 'rgba(16,185,129,0.5)';
+    shield.style.animation = 'wxShieldPulse 2s ease-in-out infinite';
+    shield.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12" style="stroke-dasharray:24;stroke-dashoffset:24;animation:wxCheckDraw 0.35s ease forwards;"/>
+    </svg>`;
+
+    label.innerHTML = '<span style="color:#10b981; font-weight:700;">Verified</span>';
+    status.innerHTML = `<div style="
+      background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35);
+      border-radius:20px; padding:2px 10px; font-size:0.65rem; font-weight:700;
+      color:#10b981; letter-spacing:0.5px; white-space:nowrap;
+    ">SECURE</div>`;
+
+    widget.classList.remove('wx-verifying');
+    widget.classList.add('wx-verified');
+    widget.setAttribute('aria-checked', 'true');
+
+    const scanner = widget.querySelector('.wx-scanner-line');
+    if (scanner) scanner.style.display = 'none';
+
+    if (typeof onSuccess === 'function') onSuccess();
+  }
+
+  widget.addEventListener('click', wxVerifyClick);
+  widget.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      wxVerifyClick();
     }
   });
 }
@@ -861,11 +1064,7 @@ function updateWhatsAppLinks(phoneNumber) {
    3D CARD TILT EFFECT (60FPS SMOOTH PARALLAX)
    ============================================================== */
 function init3DTilt() {
-  const cards = document.querySelectorAll('.product-card, .feature-card, .tilt-card');
-  cards.forEach(card => {
-    card.addEventListener('mousemove', handleCardTilt);
-    card.addEventListener('mouseleave', resetCardTilt);
-  });
+  // Intentionally light-weight CSS hover transitions are used for crisp text rendering
 }
 
 function handleCardTilt(e) {
@@ -935,18 +1134,16 @@ function mountDrawerAndBars() {
   sidebar.setAttribute('aria-label', 'Navigation Sidebar');
 
   sidebar.innerHTML = `
-    <!-- Top Header (Screenshot 3 Style: Close + Store Name + Wallet Pill + Avatar) -->
     <div class="drawer-header">
       <div style="display: flex; align-items: center; gap: 0.6rem;">
-        <button type="button" class="drawer-close-btn" id="drawer-close-top-btn" title="Close Drawer" style="background:transparent; border:none; color:var(--text-main); font-size:1.2rem; cursor:pointer; padding:2px 6px;">✕</button>
+        <button type="button" class="drawer-close-btn" id="drawer-close-top-btn" title="Close Drawer" aria-label="Close Drawer" style="background:transparent; border:none; color:var(--text-main); cursor:pointer; padding:4px 6px; display:inline-flex; align-items:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
         <a href="/index.html" class="drawer-brand" onclick="closeDrawer()" style="display:flex; align-items:center; gap:0.45rem; text-decoration:none;">
           <img src="/assets/images/white-x-logo.png" alt="White X Logo" class="drawer-brand-img" style="width:26px; height:26px; object-fit:contain;">
-          <span class="drawer-brand-name" style="font-family:var(--font-heading); font-weight:800; font-size:1.02rem; letter-spacing:0.5px;">WHITE <span style="color:#00f0ff;">X</span> STORE</span>
+          <span class="drawer-brand-name" style="font-family:var(--font-heading); font-weight:700; font-size:1rem; letter-spacing:0.04em;">WHITE <span style="color:var(--primary);">X</span> STORE</span>
         </a>
       </div>
       <div style="display: flex; align-items: center; gap: 0.4rem;">
-        <a href="/wallet.html" class="wallet-pill-btn drawer-hdr-wallet" id="drawer-hdr-wallet-bal" onclick="closeDrawer()" title="Wallet Balance">
-          <span class="wallet-pill-icon">💳</span>
+        <a href="/wallet.html" class="wallet-pill-btn drawer-hdr-wallet" id="drawer-hdr-wallet-bal" onclick="closeDrawer()" title="Wallet Balance" style="height:30px; padding:0 0.6rem; font-size:0.74rem;">
           <span id="drawer-wallet-val">NPR 0</span>
         </a>
         <div class="user-avatar-badge-btn drawer-hdr-avatar" id="drawer-hdr-avatar-initials" onclick="openProfileModal()" title="Profile">
@@ -956,14 +1153,9 @@ function mountDrawerAndBars() {
       </div>
     </div>
 
-    <!-- Scrollable Drawer Body -->
     <div class="drawer-content">
-      <!-- Profile Ring HUD (Ring Design - Square Card Removed) -->
       <div class="drawer-profile-card drawer-ring-design" id="drawer-profile-card">
         <div class="drawer-ring-assembly">
-          <div class="drawer-ring-halo"></div>
-          <div class="drawer-ring-orbit"></div>
-          <div class="drawer-ring-glow"></div>
           <div class="drawer-avatar-ring">
             <span id="drawer-user-initials">WX</span>
             <span class="drawer-avatar-online"></span>
@@ -976,38 +1168,42 @@ function mountDrawerAndBars() {
         <div class="drawer-user-email" id="drawer-user-email">Login to view license keys</div>
         <div class="drawer-level-wrap">
           <div class="drawer-level-header">
-            <span class="drawer-level-badge">⚡ VIP STATUS</span>
+            <span class="drawer-level-badge">VIP STATUS</span>
             <span class="drawer-xp-text" id="drawer-xp-text">ACTIVE</span>
           </div>
         </div>
       </div>
 
-      <!-- Navigation Menu (Screenshot 3 Structure) -->
       <ul class="drawer-nav-list">
         <li class="drawer-nav-item">
           <a href="/dashboard.html" class="drawer-nav-link" id="drawer-link-dash" onclick="closeDrawer()">
-            <span class="drawer-nav-left"><span class="drawer-nav-icon">🏠</span> Dashboard</span>
+            <span class="drawer-nav-left">Dashboard</span>
+          </a>
+        </li>
+        <li class="drawer-nav-item">
+          <a href="/products.html" class="drawer-nav-link" onclick="closeDrawer()">
+            <span class="drawer-nav-left">Panels</span>
           </a>
         </li>
         <li class="drawer-nav-item">
           <a href="/wallet.html" class="drawer-nav-link" onclick="closeDrawer()">
-            <span class="drawer-nav-left"><span class="drawer-nav-icon">⊕</span> Add Funds</span>
+            <span class="drawer-nav-left">Add Funds</span>
           </a>
         </li>
         <li class="drawer-nav-item">
           <a href="/dashboard.html#keys" class="drawer-nav-link" id="drawer-link-licenses" onclick="closeDrawer()">
-            <span class="drawer-nav-left"><span class="drawer-nav-icon">🔑</span> My Keys & Files</span>
+            <span class="drawer-nav-left">My Keys &amp; Files</span>
             <span class="drawer-nav-badge" id="drawer-count-licenses">0</span>
           </a>
         </li>
         <li class="drawer-nav-item">
           <button type="button" onclick="openProfileModal()" class="drawer-nav-link">
-            <span class="drawer-nav-left"><span class="drawer-nav-icon">👤</span> Profile</span>
+            <span class="drawer-nav-left">Profile Settings</span>
           </button>
         </li>
         <li class="drawer-nav-item">
           <button type="button" class="drawer-nav-link" id="drawer-history-accordion-btn">
-            <span class="drawer-nav-left"><span class="drawer-nav-icon">🕒</span> Active Subscriptions & History</span>
+            <span class="drawer-nav-left">Subscriptions &amp; History</span>
             <div style="display:flex; align-items:center; gap:6px;">
               <span class="drawer-nav-badge" id="drawer-count-history">0</span>
               <span id="drawer-history-caret" style="font-size:0.75rem; transition:transform 0.25s;">▾</span>
@@ -1015,79 +1211,72 @@ function mountDrawerAndBars() {
           </button>
           <div class="drawer-accordion-content" id="drawer-history-accordion-content">
             <a href="/wallet.html" class="drawer-sub-link" onclick="closeDrawer()">
-              <span>💳 Payment History</span>
+              <span>Payment History</span>
               <span class="drawer-nav-badge" id="drawer-count-pay-history">0</span>
             </a>
             <a href="/dashboard.html#history" class="drawer-sub-link" onclick="closeDrawer()">
-              <span>🛍️ Purchase History</span>
+              <span>Purchase History</span>
               <span class="drawer-nav-badge" id="drawer-count-purchase-history">0</span>
             </a>
           </div>
         </li>
         <li class="drawer-nav-item">
           <a href="/dashboard.html#referrals" class="drawer-nav-link" id="drawer-link-refer" onclick="closeDrawer()">
-            <span class="drawer-nav-left"><span class="drawer-nav-icon">🎁</span> Refer & Earn</span>
-            <span class="drawer-nav-badge free" style="background:rgba(52,211,153,0.18); border-color:#34d399; color:#34d399;">BONUS</span>
+            <span class="drawer-nav-left">Refer &amp; Earn</span>
+            <span class="drawer-nav-badge free" style="background:var(--success-soft); border-color:rgba(16,185,129,0.35); color:var(--accent-emerald);">BONUS</span>
           </a>
         </li>
         <li class="drawer-nav-item">
           <a href="https://wa.me/9779800000000" target="_blank" rel="noopener noreferrer" class="drawer-nav-link whatsapp-link">
-            <span class="drawer-nav-left"><span class="drawer-nav-icon">🎧</span> Customer Support</span>
+            <span class="drawer-nav-left">Customer Support</span>
           </a>
         </li>
         <li class="drawer-nav-item">
           <button type="button" onclick="openNotificationsModal()" class="drawer-nav-link">
-            <span class="drawer-nav-left">
-              <span class="drawer-nav-icon" style="position:relative;">🔔<span class="nav-notif-dot"></span></span> Notifications
-            </span>
-            <span class="drawer-nav-badge" style="background:rgba(255,0,85,0.18); border-color:#ff0055; color:#ff0055;">ALERTS</span>
+            <span class="drawer-nav-left" style="position:relative;">Notifications</span>
+            <span class="drawer-nav-badge" style="background:var(--primary-soft); border-color:rgba(244,63,94,0.35); color:var(--primary-bright);">ALERTS</span>
           </button>
         </li>
       </ul>
 
-      <!-- Currency Change Row (Simple NPR, INR, USD) -->
       <div class="drawer-currency-row">
-        <span class="drawer-row-lbl">💱 Currency</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <span class="drawer-row-lbl">Currency</span>
+        <div style="display:flex; gap:4px; flex-wrap:wrap;">
           <button type="button" class="drawer-cur-btn ${Store.currency === 'NPR' ? 'active' : ''}" data-cur="NPR" onclick="setCurrency('NPR')">NPR</button>
           <button type="button" class="drawer-cur-btn ${Store.currency === 'INR' ? 'active' : ''}" data-cur="INR" onclick="setCurrency('INR')">INR</button>
           <button type="button" class="drawer-cur-btn ${Store.currency === 'USD' ? 'active' : ''}" data-cur="USD" onclick="setCurrency('USD')">USD</button>
         </div>
       </div>
 
-      <!-- Day / Night Theme Switcher Row -->
       <div class="drawer-theme-row">
-        <span class="drawer-row-lbl">🎨 Theme</span>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="drawer-theme-btn ${Store.theme === 'light' ? 'active' : ''}" data-theme-val="light" onclick="setThemeMode('light')">☀️ Day</button>
-          <button type="button" class="drawer-theme-btn ${Store.theme === 'dark' ? 'active' : ''}" data-theme-val="dark" onclick="setThemeMode('dark')">🌙 Night</button>
+        <span class="drawer-row-lbl">Theme</span>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="drawer-theme-btn ${Store.theme === 'light' ? 'active' : ''}" data-theme-val="light" onclick="setThemeMode('light')">Light</button>
+          <button type="button" class="drawer-theme-btn ${Store.theme === 'dark' ? 'active' : ''}" data-theme-val="dark" onclick="setThemeMode('dark')">Dark</button>
         </div>
       </div>
 
-      <!-- Logout Button (Figure 1: Red Outlined Button) -->
       <button type="button" class="drawer-logout-btn" id="drawer-logout-btn" onclick="handleLogout()">
-        <span>↪</span> <span>LOG OUT</span>
+        <span>Sign Out</span>
       </button>
 
-      <!-- Social Links Strip (WhatsApp, Discord, Telegram) -->
       <div class="drawer-social-strip">
         <a href="https://chat.whatsapp.com" target="_blank" rel="noopener noreferrer" class="drawer-social-link" id="drawer-social-wa">
-          <span class="drawer-social-left"><span style="color:#25d366; font-size:1.1rem;">💬</span> WHATSAPP GROUP</span>
-          <span style="color:#f97316;">→</span>
+          <span class="drawer-social-left">WhatsApp Group</span>
+          <span style="color:var(--accent-emerald);">&rarr;</span>
         </a>
         <a href="https://discord.gg" target="_blank" rel="noopener noreferrer" class="drawer-social-link" id="drawer-social-dc">
-          <span class="drawer-social-left"><span style="color:#5865f2; font-size:1.1rem;">🎮</span> DISCORD SERVER</span>
-          <span style="color:#f97316;">→</span>
+          <span class="drawer-social-left">Discord Server</span>
+          <span style="color:var(--accent-cyan);">&rarr;</span>
         </a>
         <a href="https://t.me" target="_blank" rel="noopener noreferrer" class="drawer-social-link" id="drawer-social-tg">
-          <span class="drawer-social-left"><span style="color:#0088cc; font-size:1.1rem;">✈️</span> TELEGRAM CHANNEL</span>
-          <span style="color:#f97316;">→</span>
+          <span class="drawer-social-left">Telegram Channel</span>
+          <span style="color:var(--info);">&rarr;</span>
         </a>
       </div>
 
-      <!-- Bottom Hide Sidebar Button -->
       <button type="button" class="drawer-bottom-hide-btn" id="drawer-bottom-hide-btn" title="Hide Sidebar">
-        <span>←</span> <span>HIDE SIDEBAR</span>
+        Close Menu
       </button>
     </div>
   `;
@@ -1095,7 +1284,6 @@ function mountDrawerAndBars() {
   document.body.appendChild(overlay);
   document.body.appendChild(sidebar);
 
-  // --- B. FIXED BOTTOM NAVIGATION BAR (FIGURE 3 WITH NOTIFICATIONS) ---
   const bottomNav = document.createElement('nav');
   bottomNav.id = 'wx-bottom-bar';
   bottomNav.className = 'bottom-nav-bar';
@@ -1103,26 +1291,26 @@ function mountDrawerAndBars() {
 
   bottomNav.innerHTML = `
     <a href="/products.html" class="bottom-nav-item" id="bnav-store">
-      <span class="b-icon">🏠</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       <span>Store</span>
     </a>
     <button type="button" class="bottom-nav-item" id="bnav-notifications" onclick="openNotificationsModal()">
-      <span class="b-icon" style="position:relative;">
-        🔔
+      <span style="position:relative; display:inline-flex;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="nav-notif-dot"></span>
       </span>
       <span>Alerts</span>
     </button>
     <a href="/dashboard.html#keys" class="bottom-nav-item" id="bnav-licenses">
-      <span class="b-icon">🔑</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
       <span>My Keys</span>
     </a>
     <a href="/wallet.html" class="bottom-nav-item" id="bnav-deposit">
-      <span class="b-icon">💳</span>
-      <span>Credit</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Wallet</span>
     </a>
     <button type="button" class="bottom-nav-item" id="bnav-profile" onclick="openProfileModal()">
-      <span class="b-icon">👤</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span>Profile</span>
     </button>
   `;
@@ -1131,7 +1319,6 @@ function mountDrawerAndBars() {
     document.body.appendChild(bottomNav);
   }
 
-  // --- C. USER & RESELLER PROFILE EDIT MODAL ---
   const profileModal = document.createElement('div');
   profileModal.id = 'wx-profile-modal';
   profileModal.className = 'wx-modal-backdrop';
@@ -1140,53 +1327,48 @@ function mountDrawerAndBars() {
   profileModal.innerHTML = `
     <div class="wx-modal-box">
       <div class="wx-modal-header">
-        <div class="wx-modal-title">
-          <span>✏️</span> <span>Edit Account Profile</span>
-        </div>
-        <button type="button" class="wx-modal-close" onclick="closeProfileModal()" title="Close">✕</button>
+        <div class="wx-modal-title">Edit Account Profile</div>
+        <button type="button" class="wx-modal-close" onclick="closeProfileModal()" title="Close" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <form id="wx-profile-form" onsubmit="handleProfileSubmit(event)">
-        <div style="margin-bottom: 1.1rem;">
-          <label style="display:block; font-size:0.75rem; font-weight:700; color:#94a3b8; margin-bottom:0.35rem; text-transform:uppercase;">Account Status</label>
-          <div id="modal-user-role-badge" class="badge badge-undetected" style="font-size:0.85rem; padding:0.35rem 0.85rem;">Standard Customer</div>
+        <div class="form-group">
+          <label class="form-label">Account Status</label>
+          <div id="modal-user-role-badge" class="badge badge-undetected">Standard Customer</div>
         </div>
-        <div style="margin-bottom: 1.1rem;">
-          <label style="display:block; font-size:0.78rem; font-weight:700; color:#cbd5e1; margin-bottom:0.35rem;">Full Name / Reseller Alias</label>
-          <input type="text" id="modal-user-name-input" class="form-input" required minlength="2" placeholder="Your Name" style="width:100%;">
+        <div class="form-group">
+          <label class="form-label">Full Name / Alias</label>
+          <input type="text" id="modal-user-name-input" class="form-input" required minlength="2" placeholder="Your Name">
         </div>
-        <div style="margin-bottom: 1.1rem;">
-          <label style="display:block; font-size:0.78rem; font-weight:700; color:#cbd5e1; margin-bottom:0.35rem;">Phone / WhatsApp Contact</label>
-          <input type="text" id="modal-user-phone-input" class="form-input" placeholder="+977 98XXXXXXXX" style="width:100%;">
+        <div class="form-group">
+          <label class="form-label">Phone / WhatsApp Contact</label>
+          <input type="text" id="modal-user-phone-input" class="form-input" placeholder="+977 98XXXXXXXX">
         </div>
-        <div style="margin-bottom: 1.3rem;">
-          <label style="display:block; font-size:0.78rem; font-weight:700; color:#cbd5e1; margin-bottom:0.35rem;">Registered Email (Secure)</label>
-          <input type="email" id="modal-user-email-input" class="form-input" readonly disabled style="width:100%; opacity:0.65; cursor:not-allowed;">
+        <div class="form-group">
+          <label class="form-label">Registered Email</label>
+          <input type="email" id="modal-user-email-input" class="form-input" readonly disabled style="opacity:0.65; cursor:not-allowed;">
         </div>
 
-        <!-- Change Password Box -->
-        <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:1.1rem; margin-bottom:1.5rem;">
-          <div style="font-family:var(--font-heading); font-size:0.92rem; font-weight:800; color:#00f0ff; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.4rem;">
-            <span>🔒</span> <span>Change Password (Optional)</span>
+        <div class="card-inner-box" style="border-radius:var(--radius-md); padding:1.1rem; margin-bottom:1.35rem;">
+          <div style="font-family:var(--font-heading); font-size:0.9rem; font-weight:700; color:var(--accent-cyan); margin-bottom:0.75rem;">
+            Change Password (Optional)
           </div>
-          <div style="margin-bottom:0.75rem;">
-            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:0.25rem;">Current Password</label>
-            <input type="password" id="modal-current-pass-input" class="form-input" placeholder="Enter current password" style="width:100%;">
+          <div class="form-group">
+            <label class="form-label">Current Password</label>
+            <input type="password" id="modal-current-pass-input" class="form-input" placeholder="Enter current password">
           </div>
-          <div style="margin-bottom:0.75rem;">
-            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:0.25rem;">New Password</label>
-            <input type="password" id="modal-new-pass-input" class="form-input" placeholder="At least 6 characters" minlength="6" style="width:100%;">
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input type="password" id="modal-new-pass-input" class="form-input" placeholder="At least 6 characters" minlength="6">
           </div>
-          <div>
-            <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:0.25rem;">Confirm New Password</label>
-            <input type="password" id="modal-confirm-pass-input" class="form-input" placeholder="Re-type new password" minlength="6" style="width:100%;">
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Confirm New Password</label>
+            <input type="password" id="modal-confirm-pass-input" class="form-input" placeholder="Re-type new password" minlength="6">
           </div>
         </div>
 
         <div style="display:flex; justify-content:flex-end; gap:0.75rem;">
           <button type="button" class="btn btn-outline btn-sm" onclick="closeProfileModal()">Cancel</button>
-          <button type="submit" id="modal-profile-submit-btn" class="btn btn-primary btn-sm btn-glow">
-            Save Changes 💾
-          </button>
+          <button type="submit" id="modal-profile-submit-btn" class="btn btn-primary btn-sm btn-glow">Save Changes</button>
         </div>
       </form>
     </div>
@@ -1194,7 +1376,6 @@ function mountDrawerAndBars() {
 
   document.body.appendChild(profileModal);
 
-  // --- D. LIVE NOTIFICATIONS & ALERTS MODAL ---
   const notifModal = document.createElement('div');
   notifModal.id = 'wx-notifications-modal';
   notifModal.className = 'wx-modal-backdrop';
@@ -1203,39 +1384,37 @@ function mountDrawerAndBars() {
   notifModal.innerHTML = `
     <div class="wx-modal-box" style="max-width: 440px;">
       <div class="wx-modal-header">
-        <div class="wx-modal-title">
-          <span>🔔</span> <span>Live Alerts & Updates</span>
-        </div>
-        <button type="button" class="wx-modal-close" onclick="closeNotificationsModal()" title="Close">✕</button>
+        <div class="wx-modal-title">Live Alerts &amp; Updates</div>
+        <button type="button" class="wx-modal-close" onclick="closeNotificationsModal()" title="Close" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <div class="notifications-list" style="display:flex; flex-direction:column; gap:0.85rem;">
-        <div class="notification-item" style="background:#050814; border:1px solid rgba(0, 240, 255, 0.25); border-radius:10px; padding:0.95rem;">
+        <div class="card-inner-box" style="border-radius:var(--radius-md); padding:0.95rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-            <span class="badge badge-undetected" style="font-size:0.7rem; padding:2px 7px;">UNDETECTED 🟢</span>
+            <span class="badge badge-undetected" style="font-size:0.68rem;">UNDETECTED</span>
             <span style="font-size:0.72rem; color:var(--text-dim);">Live Status</span>
           </div>
-          <div style="font-size:0.88rem; font-weight:700; color:#fff; margin-bottom:0.25rem;">Kernel Bypasses Active</div>
-          <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">All game cheat loaders & mobile panels are updated and 100% undetected on the current season patches.</div>
+          <div style="font-size:0.88rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;">Kernel Bypasses Active</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">All desktop loaders &amp; mobile panels are updated for current patches.</div>
         </div>
 
-        <div class="notification-item" style="background:#050814; border:1px solid rgba(52, 211, 153, 0.25); border-radius:10px; padding:0.95rem;">
+        <div class="card-inner-box" style="border-radius:var(--radius-md); padding:0.95rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-            <span class="badge" style="background:rgba(52, 211, 153, 0.15); color:#34d399; font-size:0.7rem; padding:2px 7px;">SPECIAL OFFER 🎁</span>
-            <span style="font-size:0.72rem; color:var(--text-dim);">Referral Bonus</span>
+            <span class="badge badge-undetected" style="font-size:0.68rem;">REFERRAL BONUS</span>
+            <span style="font-size:0.72rem; color:var(--text-dim);">Active</span>
           </div>
-          <div style="font-size:0.88rem; font-weight:700; color:#fff; margin-bottom:0.25rem;">Double Referral Rewards Active!</div>
-          <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">Invite your friends using your referral link/code. Both of you receive instant free NPR wallet bonus on their first purchase!</div>
-          <a href="/dashboard.html#referrals" onclick="closeNotificationsModal()" style="display:inline-block; font-size:0.75rem; color:#34d399; font-weight:700; margin-top:0.4rem; text-decoration:none;">View Referral Offer →</a>
+          <div style="font-size:0.88rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;">Double Referral Rewards</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">Invite friends with your referral link. Both accounts earn instant wallet bonus on their first purchase.</div>
+          <a href="/dashboard.html#referrals" onclick="closeNotificationsModal()" style="display:inline-block; font-size:0.75rem; color:var(--accent-emerald); font-weight:700; margin-top:0.4rem;">View Referral Offer &rarr;</a>
         </div>
 
-        <div class="notification-item" style="background:#050814; border:1px solid rgba(255, 0, 85, 0.25); border-radius:10px; padding:0.95rem;">
+        <div class="card-inner-box" style="border-radius:var(--radius-md); padding:0.95rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
-            <span class="badge" style="background:rgba(255, 0, 85, 0.15); color:#ff0055; font-size:0.7rem; padding:2px 7px;">LOADER UPDATE 💾</span>
-            <span style="font-size:0.72rem; color:var(--text-dim);">v4.8.2</span>
+            <span class="badge" style="color:var(--primary); border-color:rgba(244,63,94,0.35); font-size:0.68rem;">LOADER v4.8.2</span>
+            <span style="font-size:0.72rem; color:var(--text-dim);">Release</span>
           </div>
-          <div style="font-size:0.88rem; font-weight:700; color:#fff; margin-bottom:0.25rem;">Universal Bypass Loader v4.8.2 Live</div>
-          <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">Automated HWID spoofing and one-click key activation is ready. Download it from your Keys & Files section.</div>
-          <a href="/dashboard.html#keys" onclick="closeNotificationsModal()" style="display:inline-block; font-size:0.75rem; color:#ff0055; font-weight:700; margin-top:0.4rem; text-decoration:none;">Download Loader & Keys →</a>
+          <div style="font-size:0.88rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;">Universal Bypass Loader Live</div>
+          <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.4;">Automated HWID spoofing and one-click key activation ready in your Keys &amp; Files tab.</div>
+          <a href="/dashboard.html#keys" onclick="closeNotificationsModal()" style="display:inline-block; font-size:0.75rem; color:var(--primary); font-weight:700; margin-top:0.4rem;">Open Keys &amp; Files &rarr;</a>
         </div>
       </div>
     </div>
@@ -1386,30 +1565,29 @@ function updateDrawerWithUser(user) {
     if (nameEl) nameEl.textContent = user.name;
     if (badgeEl) {
       if (user.user_type === 'reseller') {
-        badgeEl.textContent = '👑 VERIFIED RESELLER';
+        badgeEl.textContent = 'VERIFIED RESELLER';
         badgeEl.style.borderColor = '#fbbf24';
         badgeEl.style.color = '#fbbf24';
-        badgeEl.style.background = 'rgba(251, 191, 36, 0.16)';
-        badgeEl.style.boxShadow = '0 0 10px rgba(251, 191, 36, 0.35)';
+        badgeEl.style.background = 'rgba(251, 191, 36, 0.14)';
+        badgeEl.style.boxShadow = 'none';
       } else {
-        badgeEl.textContent = '✓ VERIFIED CLIENT';
-        badgeEl.style.borderColor = '#00f0ff';
-        badgeEl.style.color = '#00f0ff';
-        badgeEl.style.background = 'rgba(0, 240, 255, 0.16)';
-        badgeEl.style.boxShadow = '0 0 10px rgba(0, 240, 255, 0.35)';
+        badgeEl.textContent = 'VERIFIED CLIENT';
+        badgeEl.style.borderColor = 'var(--accent-cyan)';
+        badgeEl.style.color = 'var(--accent-cyan)';
+        badgeEl.style.background = 'var(--accent-cyan-soft)';
+        badgeEl.style.boxShadow = 'none';
       }
     }
     if (emailEl) emailEl.textContent = user.email;
     if (logoutBtn) logoutBtn.style.display = 'flex';
 
     if (levelBadge) {
-      levelBadge.textContent = user.user_type === 'reseller' ? '👑 RESELLER PRO' : '⚡ CLIENT ACCOUNT';
+      levelBadge.textContent = user.user_type === 'reseller' ? 'RESELLER PRO' : 'CLIENT ACCOUNT';
     }
     if (xpText) {
       xpText.textContent = user.user_type === 'reseller' ? `${user.reseller_discount || 15}% VIP DISCOUNT` : 'VIP ACTIVE';
     }
 
-    // Populate Drawer Header Wallet & Avatar
     const drwBal = document.getElementById('drawer-wallet-val');
     if (drwBal) drwBal.textContent = formatWalletBalance(user.wallet_balance, Store.currency);
     const drwAvatar = document.querySelector('#drawer-hdr-avatar-initials span');
@@ -1427,7 +1605,7 @@ function updateDrawerWithUser(user) {
     if (emailEl) emailEl.textContent = 'Login to view license keys';
     if (logoutBtn) logoutBtn.style.display = 'none';
 
-    if (levelBadge) levelBadge.textContent = '⚡ VIP STATUS';
+    if (levelBadge) levelBadge.textContent = 'VIP STATUS';
     if (xpText) xpText.textContent = 'ACTIVE';
 
     const drwBal = document.getElementById('drawer-wallet-val');
@@ -1459,7 +1637,7 @@ async function updateDrawerBadgeCounts() {
         const ordData = await ordRes.json();
         const orders = ordData.orders || [];
         const delivered = orders.filter(o => o.license_keys && o.license_keys.length > 0);
-        
+
         const licEl = document.getElementById('drawer-count-licenses');
         if (licEl) licEl.textContent = delivered.length;
 
@@ -1612,7 +1790,7 @@ async function handleProfileSubmit(e) {
         Store.user.name = data.user.name;
         Store.user.phone = data.user.phone;
       }
-      showToast('Profile updated successfully! ✨', 'success');
+      showToast('Profile updated successfully!', 'success');
       closeProfileModal();
 
       // Update UI components across the page
@@ -1632,7 +1810,7 @@ async function handleProfileSubmit(e) {
   } finally {
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Save Changes 💾';
+      submitBtn.textContent = 'Save Changes';
     }
   }
 }
@@ -1732,7 +1910,7 @@ const DEFAULT_HERO_BANNERS_CONFIG = {
   slides: [
     {
       id: "slide_1",
-      badge: "⚡ 100% SAFE AIMBOT PANEL",
+      badge: "100% SAFE AIMBOT PANEL",
       title: "",
       description: "",
       bgImage: "/assets/images/store-hero-reference.png",
@@ -1742,7 +1920,7 @@ const DEFAULT_HERO_BANNERS_CONFIG = {
     },
     {
       id: "slide_2",
-      badge: "⚡ ZERO BAN MEMORY INJECTION",
+      badge: "ZERO BAN MEMORY INJECTION",
       title: "BR MODS VIP BYPASS",
       highlight: "VIP BYPASS",
       description: "Dominate with precision aimbot, ESP radar, and high FPS optimization for all emulators.",
@@ -1754,7 +1932,7 @@ const DEFAULT_HERO_BANNERS_CONFIG = {
     },
     {
       id: "slide_3",
-      badge: "🛡️ INSTANT KEY DISPATCH",
+      badge: "INSTANT KEY DISPATCH",
       title: "WHITE X EXCLUSIVE ACCESS",
       highlight: "EXCLUSIVE ACCESS",
       description: "24/7 automated instant key activation with continuous anti-cheat kernel updates.",
@@ -1817,7 +1995,7 @@ function renderHeroSlider() {
 
     const buyBtnHtml = (slide.showBuyBtn !== false && slide.buyBtnText) ? `
       <a href="${escapeHtml(slide.buyUrl || '/products.html')}" class="hero-btn hero-btn-buy" title="Order Now">
-        <span class="buy-icon">⚡</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
         <span>${escapeHtml(slide.buyBtnText || "BUY NOW")}</span>
       </a>
     ` : "";
@@ -1986,12 +2164,27 @@ function attachHeroSliderHoverEvents() {
 
 function getCategoryIcon(cat) {
   const c = String(cat || '').toUpperCase();
-  if (c.includes('IOS') || c.includes('APPLE')) return '🍏';
-  if (c.includes('ANDROID') || c.includes('MOBILE') || c.includes('APK')) return '📱';
-  if (c.includes('VIP') || c.includes('EXCLUSIVE')) return '👑';
-  if (c.includes('BYPASS')) return '🛡️';
-  return '🔥';
+  if (c.includes('IOS') || c.includes('APPLE')) return 'iOS';
+  if (c.includes('ANDROID') || c.includes('MOBILE') || c.includes('APK')) return 'APK';
+  if (c.includes('VIP') || c.includes('EXCLUSIVE')) return 'VIP';
+  if (c.includes('BYPASS')) return 'SEC';
+  return 'PRO';
 }
+
+function getCategorySvg(cat) {
+  const c = String(cat || '').toUpperCase();
+  if (c.includes('IOS') || c.includes('APPLE')) {
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+  }
+  if (c.includes('ANDROID') || c.includes('MOBILE') || c.includes('APK')) {
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>';
+  }
+  if (c.includes('BYPASS')) {
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>';
+  }
+  return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+}
+window.getCategorySvg = getCategorySvg;
 
 function formatCompactNumber(num) {
   const n = Number(num) || 0;
@@ -2004,7 +2197,7 @@ function getProductSocialProof(productOrId) {
   let id = typeof productOrId === 'object' && productOrId !== null
     ? (productOrId.id || productOrId.name || '1')
     : (productOrId || '1');
-  
+
   let hash = 0;
   const str = String(id);
   for (let i = 0; i < str.length; i++) {
@@ -2014,12 +2207,12 @@ function getProductSocialProof(productOrId) {
 
   const ratingPresets = ['4.9', '4.8', '5.0', '4.9', '4.8', '5.0', '4.7', '4.9', '4.8', '5.0', '4.8', '4.9'];
   const purchaseBases = [15840, 12410, 21350, 9640, 14910, 8320, 18240, 11750, 23100, 7890, 16450, 13200, 19800, 10560, 24800, 17300];
-  
+
   const rating = (typeof productOrId === 'object' && productOrId?.rating) || ratingPresets[seed % ratingPresets.length];
   const purchasesBase = purchaseBases[seed % purchaseBases.length];
   const purchases = (typeof productOrId === 'object' && productOrId?.purchases_count)
     || (purchasesBase + ((seed % 34) * 10) + (seed % 9));
-  
+
   const reviewRatio = 0.88 + ((seed % 8) * 0.012);
   const reviews = (typeof productOrId === 'object' && productOrId?.reviews_count)
     || Math.round(purchases * reviewRatio);
@@ -2064,58 +2257,59 @@ function render7SProductCardHtml(p) {
   const durationChips = `
     <div class="card-duration-row">
       ${durationList.slice(0, 4).map(d => `
-        <span class="duration-chip"><span class="chip-icon">■</span> ${escapeHtml(d.replace(' Access', '').replace(' Pass', '').replace(' Key', '').replace(' VIP', ''))}</span>
+        <span class="duration-chip"><span class="chip-dot"></span>${escapeHtml(d.replace(' Access', '').replace(' Pass', '').replace(' Key', '').replace(' VIP', ''))}</span>
       `).join('')}
     </div>
   `;
 
   return `
-    <article class="card product-card" id="product-${p.id}">
-      <div class="card-cover-wrap" onclick="window.location.href='/product.html?id=${p.id}'" title="Click to view ${escapeHtml(pName)}">
+    <article class="card product-card wx-prism-card" id="product-${p.id}">
+      <div class="card-cover-wrap" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">
         <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" loading="lazy" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
-        ${hasDiscount ? `<span style="position: absolute; top: 8px; left: 8px; background: linear-gradient(135deg, #ff0055, #ff3366); color: #fff; font-size: 0.72rem; font-weight: 800; padding: 2px 7px; border-radius: 4px; box-shadow: 0 0 10px rgba(255,0,85,0.6); z-index: 2; letter-spacing: 0.5px;">-${Math.round(maxDiscount)}% OFF</span>` : ''}
-        <span class="stock-pill ${isOutOfStock ? 'out-of-stock' : ''}">${stockText}</span>
-      </div>
-      <div class="card-body">
-        <h3 class="card-title" onclick="window.location.href='/product.html?id=${p.id}'" title="Click to view ${escapeHtml(pName)}">${escapeHtml(pName)}</h3>
-        
-        <div class="card-tags-row">
-          <span class="card-cat-tag cat-glow" title="Category"><span class="cat-glow-icon">${getCategoryIcon(pCat)}</span> ${escapeHtml(pCat)}</span>
-          <span class="card-cat-tag glow-vip"><span class="cat-glow-icon">⚡</span> VIP</span>
+        <div class="card-cover-scrim"></div>
+        ${hasDiscount ? `<span class="card-discount-pill">-${Math.round(maxDiscount)}% OFF</span>` : ''}
+        <span class="stock-pill ${isOutOfStock ? 'out-of-stock' : ''}">
+          <span class="stock-dot"></span>
+          <span>${stockText}</span>
+        </span>
+        <div class="card-cover-meta">
+          <span class="card-cat-tag cat-glow" title="Category">${getCategorySvg(pCat)} <span>${escapeHtml(pCat)}</span></span>
+          <span class="card-rating-chip" title="${proof.reviewsCompact} verified reviews">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>${proof.rating}</span>
+          </span>
         </div>
+      </div>
 
-        <div class="card-proof-row">
-          <div style="display: flex; align-items: center; gap: 4px; color: #fbbf24; font-weight: 800;">
-            <span style="font-size: 12px; filter: drop-shadow(0 0 4px rgba(251,191,36,0.7));">★</span>
-            <span style="color: #fff; font-family: var(--font-cyber); font-size: 11px;">${proof.rating}</span>
-            <span style="color: #8fa0b5; font-weight: 500; font-size: 10.5px;">(${proof.reviewsCompact})</span>
-          </div>
-          <div style="display: inline-flex; align-items: center; gap: 4px; color: #00f0ff; font-weight: 700; font-size: 10.5px; font-family: var(--font-cyber);">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 4px #00f0ff);"><circle cx="12" cy="8" r="6"/><polyline points="8.21 13.89 7 22 12 19 17 22 15.79 13.88"/></svg>
-            <span>${proof.purchasesCompact} bought</span>
-          </div>
+      <div class="card-body">
+        <div class="card-head-row">
+          <h3 class="card-title" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">${escapeHtml(pName)}</h3>
+          <span class="card-sales-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>${proof.purchasesCompact}</span>
+          </span>
         </div>
 
         ${durationChips}
 
-        <div class="card-price-box">
-          <span class="price-box-label">STARTING AT</span>
-          <div class="price-box-val" style="display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px;">
-            ${hasDiscount ? `<span class="price-orig-amount" data-usd-price="${origPriceUsd}" style="text-decoration: line-through; opacity: 0.55; font-size: 0.85em; color: var(--text-dim);">${formatPrice(origPriceUsd)}</span>` : ''}
-            <span class="price-amount" data-usd-price="${lowestPriceUsd}" style="color: var(--primary); font-weight: 800;">
-              ${formatPrice(lowestPriceUsd)}
-            </span>
-            ${hasDiscount ? `<span style="font-size: 0.68rem; font-weight: 800; background: rgba(255, 42, 133, 0.2); color: var(--primary); padding: 1px 5px; border-radius: 3px;">-${Math.round(maxDiscount)}%</span>` : ''}
+        <div class="card-dock">
+          <div class="card-price-stack">
+            <span class="price-box-label">STARTING AT</span>
+            <div class="price-box-val">
+              <span class="price-amount" data-usd-price="${lowestPriceUsd}">${formatPrice(lowestPriceUsd)}</span>
+              ${hasDiscount ? `<span class="price-orig-amount" data-usd-price="${origPriceUsd}">${formatPrice(origPriceUsd)}</span>` : ''}
+            </div>
           </div>
-        </div>
 
-        <div class="card-actions-row">
-          <a href="/product.html?id=${p.id}" class="card-details-btn" title="View Details">
-            <span>DETAILS</span> <span class="info-icon">ⓘ</span>
-          </a>
-          <a href="/product.html?id=${p.id}" class="card-buy-btn" title="${isOutOfStock ? 'Currently Out of Stock' : 'Buy Product'}" style="${isOutOfStock ? 'opacity: 0.75; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #f87171;' : ''}">
-            <span>${isOutOfStock ? 'OUT OF STOCK' : 'BUY PRODUCT'}</span> <span class="arrow-icon">${isOutOfStock ? '🔒' : '↗'}</span>
-          </a>
+          <div class="card-actions-row">
+            <a href="/product.html?id=${p.id}" class="card-details-btn" title="View Specifications" aria-label="View ${escapeHtml(pName)} details">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </a>
+            <a href="/product.html?id=${p.id}" class="card-buy-btn ${isOutOfStock ? 'is-disabled' : ''}" title="${isOutOfStock ? 'Currently Out of Stock' : 'Purchase Key'}">
+              <span>${isOutOfStock ? 'Out of Stock' : 'Buy Key'}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
         </div>
       </div>
     </article>
@@ -2127,10 +2321,10 @@ function togglePassVisibility(inputId, btnEl) {
   if (!input) return;
   if (input.type === 'password') {
     input.type = 'text';
-    if (btnEl) btnEl.textContent = '🙈';
+    if (btnEl) btnEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
   } else {
     input.type = 'password';
-    if (btnEl) btnEl.textContent = '👁';
+    if (btnEl) btnEl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   }
 }
 

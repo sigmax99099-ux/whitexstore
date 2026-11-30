@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product Details — White X Store</title>
-  <meta name="description" content="View cheat features, plan durations, compatibility specs, and instant key purchase options on White X Store.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta name="description" content="View software features, plan durations, compatibility specs, and instant key purchase options on White X Store.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
 </head>
@@ -25,8 +26,8 @@
 
       <ul class="nav-links">
         <li><a href="/index.html" class="nav-link">Home</a></li>
-        <li><a href="/products.html" class="nav-link active">Cheats & Keys</a></li>
-        <li><a href="/wallet.html" class="nav-link">Wallet Topup</a></li>
+        <li><a href="/products.html" class="nav-link active">Panels</a></li>
+        <li><a href="/wallet.html" class="nav-link">Wallet</a></li>
         <li><a href="/dashboard.html" class="nav-link">Dashboard</a></li>
       </ul>
 
@@ -37,118 +38,107 @@
   </nav>
 
   <!-- Product Main Content -->
-  <main class="section" id="product-details-container">
+  <main class="section" id="product-details-container" style="padding-top: 2rem;">
     <div class="container">
       <div id="loading-state" style="text-align: center; padding: 4rem;">
-        <h2>Loading Product Details...</h2>
+        <h2>Loading Software Specifications...</h2>
       </div>
 
       <div id="product-view" style="display: none;">
         <!-- Breadcrumb -->
-        <div style="font-size: 0.85rem; color: var(--text-dim); margin-bottom: 1.5rem;">
-          <a href="/index.html">Home</a> / <a href="/products.html">Products</a> / <span id="bread-product-name" style="color: var(--text-main);">Product</span>
-        </div>
+        <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--text-dim); margin-bottom: 1.5rem;">
+          <a href="/index.html">Home</a>
+          <span>/</span>
+          <a href="/products.html">Panels</a>
+          <span>/</span>
+          <span id="bread-product-name" style="color: var(--text-main); font-weight: 600;">Product</span>
+        </nav>
 
-        <div style="display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: start;" class="product-layout-grid">
-          
+        <div class="product-layout-grid">
           <!-- Left Column: Media & Specifications -->
           <div class="product-left-column">
-            <!-- Product Media Preview (Shown First on Mobile & Top Left on Desktop) -->
-            <div class="product-media-column" style="position: relative; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--bg-card-border); box-shadow: 0 0 25px rgba(255, 42, 133, 0.15); margin-bottom: 2rem;">
-              <img id="detail-img" src="" alt="Cheat Preview" style="width: 100%; height: 380px; object-fit: cover; display: block;">
-              <div style="position: absolute; top: 15px; left: 15px; display: flex; gap: 0.5rem; z-index: 2;">
-                <span class="badge badge-undetected"><span class="pulse-dot"></span> 100% Undetected</span>
-                <span class="badge" id="detail-cat-badge" style="background: rgba(0,0,0,0.85); border: 1.5px solid rgba(255,106,0,0.7); box-shadow: 0 0 14px rgba(255,80,0,0.45); color: #ff8800; font-weight: 800; letter-spacing: 0.8px;">FPS</span>
+            <div class="card" style="position: relative; overflow: hidden; margin-bottom: 1.5rem;">
+              <img id="detail-img" src="" alt="Software Preview" style="width: 100%; height: 360px; object-fit: cover; display: block;">
+              <div style="position: absolute; top: 14px; left: 14px; display: flex; gap: 0.5rem; z-index: 2;">
+                <span class="badge badge-undetected"><span class="pulse-dot"></span> Undetected</span>
+                <span class="badge" id="detail-cat-badge" style="background: rgba(7, 9, 15, 0.84); border-color: rgba(255,255,255,0.18); color: #f8fafc;">FPS</span>
               </div>
             </div>
 
-            <!-- Features & System Compatibility Cards -->
-            <div class="product-specs-column">
-              <!-- Features Card -->
-              <div class="product-card" style="padding: 1.8rem; margin-bottom: 2rem;">
-                <h3 style="margin-bottom: 1rem; color: #fff; font-family: var(--font-heading);">// INCLUDED FEATURES & CAPABILITIES</h3>
-                <ul id="detail-features-list" style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem;">
-                  <!-- Populated dynamically -->
-                </ul>
-              </div>
+            <!-- Features Card -->
+            <div class="card" style="padding: 1.65rem; margin-bottom: 1.5rem;">
+              <span class="section-eyebrow">Capabilities</span>
+              <h3 style="margin-bottom: 1rem;">Included Features</h3>
+              <ul id="detail-features-list" style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem;"></ul>
+            </div>
 
-              <!-- System Requirements / Compatibility -->
-              <div class="product-card" style="padding: 1.8rem;">
-                <h3 style="margin-bottom: 1rem; color: #fff; font-family: var(--font-heading);">// SYSTEM COMPATIBILITY</h3>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; font-size: 0.9rem;">
-                  <div>
-                    <span style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">Operating System</span>
-                    <div style="color: #fff; font-weight: 600;">Windows 10 & 11 (All Builds)</div>
-                  </div>
-                  <div>
-                    <span style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">Processor</span>
-                    <div style="color: #fff; font-weight: 600;">Intel & AMD Supported</div>
-                  </div>
-                  <div>
-                    <span style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">Overlay Mode</span>
-                    <div style="color: #fff; font-weight: 600;">Borderless / Windowed</div>
-                  </div>
-                  <div>
-                    <span style="color: var(--text-dim); font-size: 0.75rem; text-transform: uppercase;">Stream Proof</span>
-                    <div style="color: #10b981; font-weight: 600;">Yes (OBS, Discord, ShadowPlay)</div>
-                  </div>
+            <!-- System Compatibility -->
+            <div class="card" style="padding: 1.65rem;">
+              <span class="section-eyebrow">Environment</span>
+              <h3 style="margin-bottom: 1rem;">System Compatibility</h3>
+              <div class="compat-spec-grid">
+                <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
+                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Operating System</span>
+                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Windows 10 &amp; 11 (All Builds)</div>
+                </div>
+                <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
+                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Processor</span>
+                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Intel &amp; AMD Supported</div>
+                </div>
+                <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
+                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Overlay Mode</span>
+                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Borderless / Windowed</div>
+                </div>
+                <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
+                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Stream Proof</span>
+                  <div style="color: var(--accent-emerald); font-weight: 600; margin-top: 0.2rem;">OBS, Discord &amp; ShadowPlay</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Right Column: Purchasing & Plan Selection (Shown directly below Image on Mobile) -->
+          <!-- Right Column: Purchasing & Plan Selection -->
           <div class="product-purchase-column">
-            <div class="product-card" style="padding: 2rem; position: sticky; top: 90px;">
-              
-              <!-- Category Badge with Glowing Icon -->
+            <div class="card" style="padding: 1.85rem; position: sticky; top: 88px;">
               <div class="product-cat cat-glow" id="detail-cat-wrap">
-                <span class="cat-glow-icon" id="detail-cat-icon">🎯</span>
+                <span class="cat-glow-icon" id="detail-cat-icon"></span>
                 <span id="detail-cat">Category</span>
               </div>
 
-              <!-- Product Title & Description -->
-              <h1 id="detail-title" style="font-size: 2rem; margin-bottom: 0.8rem; font-family: var(--font-heading); color: #fff;">Game Title</h1>
-              <p id="detail-desc" style="font-size: 0.95rem; margin-bottom: 1.25rem; color: var(--text-dim); line-height: 1.5;">Description</p>
+              <h1 id="detail-title" style="font-size: 1.85rem; margin-bottom: 0.6rem;">Software Title</h1>
+              <p id="detail-desc" style="font-size: 0.94rem; margin-bottom: 1.15rem; color: var(--text-muted); line-height: 1.55;">Description</p>
 
-              <!-- Rating & Trust Metrics Row (Exact Match from Photo 1) -->
+              <!-- Rating & Trust Metrics Row -->
               <div class="product-trust-rating-row">
-                <div class="rating-stars" id="detail-rating-stars" style="color: #fbbf24; font-size: 1.15rem; letter-spacing: 2px; filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));">
-                  ★★★★★
-                </div>
-                <span id="detail-rating-score" style="color: #ffffff; font-weight: 800; font-size: 1rem; font-family: var(--font-cyber);">4.9</span>
-                <span id="detail-reviews-count" style="color: #94a3b8; font-size: 0.88rem;">(15,456 reviews)</span>
-                <span style="color: #475569; font-size: 0.9rem;">·</span>
-                <div style="display: inline-flex; align-items: center; gap: 4px; color: #00f0ff; font-weight: 700; font-size: 0.88rem;">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 5px #00f0ff);"><circle cx="12" cy="8" r="6"/><polyline points="8.21 13.89 7 22 12 19 17 22 15.79 13.88"/></svg>
+                <div class="rating-stars" id="detail-rating-stars" style="color: #f59e0b; display:inline-flex; align-items:center; gap:2px;"></div>
+                <span id="detail-rating-score" style="color: var(--text-main); font-weight: 700; font-family: var(--font-mono);">4.9</span>
+                <span id="detail-reviews-count" style="color: var(--text-muted); font-size: 0.84rem;">(15,456 reviews)</span>
+                <span style="color: var(--text-dim);">&middot;</span>
+                <div style="display: inline-flex; align-items: center; gap: 5px; color: var(--accent-cyan); font-weight: 600; font-size: 0.84rem;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><polyline points="8.21 13.89 7 22 12 19 17 22 15.79 13.88"/></svg>
                   <span id="detail-purchases-count">15,847 purchases</span>
                 </div>
               </div>
 
-              <!-- Three Glowing Figure Cards (Exact Match from Photo 1) -->
+              <!-- 3 Telemetry Cards -->
               <div class="product-figures-grid">
-                <!-- Figure 1: Security -->
                 <div class="figure-card cyan-glow">
                   <div class="figure-icon-wrap">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px #00f0ff);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                   </div>
                   <div class="figure-label">SECURITY</div>
-                  <div class="figure-val">UNDETECTABLE</div>
+                  <div class="figure-val">UNDETECTED</div>
                 </div>
-
-                <!-- Figure 2: Updates -->
                 <div class="figure-card cyan-glow">
                   <div class="figure-icon-wrap">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px #00f0ff);"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
                   </div>
                   <div class="figure-label">UPDATES</div>
                   <div class="figure-val">DAILY SYNC</div>
                 </div>
-
-                <!-- Figure 3: Support -->
                 <div class="figure-card purple-glow">
                   <div class="figure-icon-wrap">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="filter: drop-shadow(0 0 8px #c084fc);"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
                   </div>
                   <div class="figure-label">SUPPORT</div>
                   <div class="figure-val">24/7 VIP</div>
@@ -156,46 +146,42 @@
               </div>
 
               <!-- Stock Alert -->
-              <div id="stock-status-alert-box" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); margin-bottom: 1.5rem;">
-                <div id="stock-delivery-text" style="display: flex; align-items: center; gap: 0.5rem; color: #34d399; font-weight: 600; font-size: 0.88rem;">
-                  <span>⚡</span> Instant Delivery Active
+              <div id="stock-status-alert-box" style="display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: var(--radius-md); margin-bottom: 1.35rem;">
+                <div id="stock-delivery-text" style="display: flex; align-items: center; gap: 0.5rem; color: var(--accent-emerald); font-weight: 600; font-size: 0.86rem;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <span>Instant Delivery Active</span>
                 </div>
                 <div style="font-size: 0.82rem; color: var(--text-muted);">
-                  Stock: <strong id="detail-stock-count" style="color: #fff;">In Stock</strong>
+                  Stock: <strong id="detail-stock-count" style="color: var(--text-main);">In Stock</strong>
                 </div>
               </div>
 
               <!-- Plan Selector -->
-              <label class="form-label" style="font-size: 0.95rem; font-weight: 700; color: #fff;">SELECT DURATION / SUBSCRIPTION PLAN:</label>
-              <div class="plans-grid" id="plans-container" style="margin-top: 0.5rem; margin-bottom: 1.5rem;">
-                <!-- Dynamically rendered plans -->
-              </div>
+              <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: var(--text-main);">Select License Duration</label>
+              <div class="plans-grid" id="plans-container"></div>
 
-              <!-- Selected Plan Summary Card -->
-              <div style="background: #0d0d15; border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+              <!-- Selected Plan Summary -->
+              <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.35rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <span style="color: var(--text-muted); font-size: 0.9rem;">Selected Plan:</span>
-                  <strong id="summary-plan-name" style="color: #fff;">1 Day Access</strong>
+                  <span style="color: var(--text-muted); font-size: 0.88rem;">Selected Plan</span>
+                  <strong id="summary-plan-name" style="color: var(--text-main);">1 Day Access</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                  <span style="color: var(--text-muted); font-size: 0.9rem;">Total Due:</span>
-                  <span id="summary-plan-price" class="price-amount" style="font-size: 1.7rem; color: var(--primary);">
-                    $0.00
-                  </span>
+                  <span style="color: var(--text-muted); font-size: 0.88rem;">Total Due</span>
+                  <span id="summary-plan-price" class="price-amount" style="font-size: 1.6rem;">$0.00</span>
                 </div>
               </div>
 
-              <!-- Action Buttons -->
-              <button id="btn-proceed-checkout" class="btn btn-primary btn-block btn-lg btn-glow" style="margin-bottom: 0.8rem; font-weight: 900; letter-spacing: 1px; font-size: 1.08rem;">
-                BUY NOW ⚡
+              <button id="btn-proceed-checkout" class="btn btn-primary btn-block btn-lg btn-glow" style="margin-bottom: 0.75rem;">
+                <span>Proceed to Checkout</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
               </button>
 
-              <div style="text-align: center; font-size: 0.78rem; color: var(--text-dim);">
-                🔒 Payment is debited from your NPR wallet balance. Keys are provided immediately.
+              <div style="text-align: center; font-size: 0.76rem; color: var(--text-dim);">
+                Payment is debited securely from your wallet balance. Keys are allocated immediately.
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -205,16 +191,15 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border: none; padding: 0; justify-content: space-between;">
-        <div>&copy; 2025 White X Store. Elite Undetected Software.</div>
-        <div>24/7 Discord & WhatsApp Customer Support</div>
+        <div>&copy; 2026 White X Store. Elite Undetected Software.</div>
+        <div>24/7 Discord &amp; WhatsApp Customer Support</div>
       </div>
     </div>
   </footer>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js"></script>
-  <script src="/assets/js/vanta.globe.min.js"></script>
-  <script src="/assets/js/3d-scene.js"></script>
+  <script src="/assets/js/three.r134.min.js" defer></script>
+  <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let currentProduct = null;
     let selectedPlan = null;
@@ -278,15 +263,6 @@
       };
     }
 
-    function getCategoryIcon(cat) {
-      const c = String(cat || '').toUpperCase();
-      if (c.includes('IOS') || c.includes('APPLE')) return '🍏';
-      if (c.includes('ANDROID') || c.includes('MOBILE') || c.includes('APK')) return '📱';
-      if (c.includes('VIP') || c.includes('EXCLUSIVE')) return '👑';
-      if (c.includes('BYPASS')) return '🛡️';
-      return '🔥';
-    }
-
     async function loadProduct(id) {
       try {
         const res = await fetch(`/api/products/${id}`, { credentials: 'include' });
@@ -295,7 +271,7 @@
         if (!data.success || !data.product) {
           document.getElementById('loading-state').innerHTML = `
             <h2>Product Not Found</h2>
-            <p style="margin-top: 1rem;"><a href="/products.html" class="btn btn-primary">Browse All Cheats</a></p>
+            <p style="margin-top: 1rem;"><a href="/products.html" class="btn btn-primary">Browse Panels</a></p>
           `;
           return;
         }
@@ -303,18 +279,17 @@
         currentProduct = data.product;
         currentProduct.plans = data.plans || [];
 
-        // Update DOM
         document.title = `${currentProduct.name} — White X Store`;
         document.getElementById('bread-product-name').textContent = currentProduct.name;
         document.getElementById('detail-title').textContent = currentProduct.name;
         document.getElementById('detail-cat').textContent = currentProduct.category;
         document.getElementById('detail-cat-badge').textContent = currentProduct.category;
-        
-        const catIcon = getCategoryIcon(currentProduct.category);
-        const catIconEl = document.getElementById('detail-cat-icon');
-        if (catIconEl) catIconEl.textContent = catIcon;
 
-        // Dynamic Unique Product Social Proof (Rating, Reviews & Purchases)
+        const catIconEl = document.getElementById('detail-cat-icon');
+        if (catIconEl) {
+          catIconEl.innerHTML = typeof getCategorySvg === 'function' ? getCategorySvg(currentProduct.category) : '';
+        }
+
         const proof = getProductSocialProof(currentProduct);
         const scoreEl = document.getElementById('detail-rating-score');
         if (scoreEl) scoreEl.textContent = proof.rating;
@@ -328,18 +303,14 @@
         const starsEl = document.getElementById('detail-rating-stars');
         if (starsEl) {
           const r = parseFloat(proof.rating) || 5.0;
-          if (r >= 4.95) {
-            starsEl.innerHTML = '★★★★★';
-          } else if (r >= 4.75) {
-            starsEl.innerHTML = '★★★★<span style="opacity: 0.85;">★</span>';
-          } else {
-            starsEl.innerHTML = '★★★★<span style="opacity: 0.55;">★</span>';
-          }
+          const starFull = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+          const starHalf = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.55;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+          starsEl.innerHTML = r >= 4.95 ? starFull.repeat(5) : (starFull.repeat(4) + starHalf);
         }
 
         document.getElementById('detail-desc').textContent = currentProduct.description;
         document.getElementById('detail-img').src = currentProduct.image;
-        
+
         const isInStock = currentProduct.is_in_stock !== false;
         const stockCountEl = document.getElementById('detail-stock-count');
         const alertBox = document.getElementById('stock-status-alert-box');
@@ -350,40 +321,32 @@
           stockCountEl.textContent = 'Out of Stock';
           stockCountEl.style.color = '#f87171';
           if (alertBox) {
-            alertBox.style.background = 'rgba(239, 68, 68, 0.12)';
+            alertBox.style.background = 'var(--danger-soft)';
             alertBox.style.borderColor = 'rgba(239, 68, 68, 0.35)';
           }
           if (deliveryText) {
-            deliveryText.innerHTML = `<span>🔒</span> Restocking Soon — Orders Paused`;
+            deliveryText.textContent = 'Restocking Soon — Orders Paused';
             deliveryText.style.color = '#f87171';
           }
           if (checkoutBtn) {
             checkoutBtn.disabled = true;
-            checkoutBtn.style.opacity = '0.65';
-            checkoutBtn.style.cursor = 'not-allowed';
-            checkoutBtn.style.background = '#334155';
-            checkoutBtn.textContent = 'Out of Stock 🔒';
+            checkoutBtn.textContent = 'Out of Stock';
           }
         } else {
           stockCountEl.textContent = `${data.available_stock || 'Instant'} Available`;
           if (checkoutBtn) {
             checkoutBtn.disabled = false;
-            checkoutBtn.style.opacity = '1';
-            checkoutBtn.style.cursor = 'pointer';
-            checkoutBtn.style.background = '';
-            checkoutBtn.textContent = 'BUY NOW ⚡';
           }
         }
 
-        // Render Features
         const featList = document.getElementById('detail-features-list');
         featList.innerHTML = (currentProduct.features_list || []).map(f => `
           <li style="display: flex; align-items: center; gap: 0.65rem; color: var(--text-main); font-size: 0.92rem;">
-            <span style="color: var(--primary); font-weight: bold;">✔</span> ${escapeHtml(f)}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>${escapeHtml(f)}</span>
           </li>
         `).join('');
 
-        // Select first plan by default
         if (currentProduct.plans.length > 0) {
           selectedPlan = currentProduct.plans[0];
         }
@@ -392,7 +355,6 @@
 
         document.getElementById('loading-state').style.display = 'none';
         document.getElementById('product-view').style.display = 'block';
-
       } catch (err) {
         console.error('Failed to load product:', err);
         document.getElementById('loading-state').innerHTML = `<p style="color:var(--danger)">Failed to load product details.</p>`;
@@ -403,8 +365,8 @@
       if (!p) return '';
       const durCount = parseInt(p.days, 10) || 1;
       const isHours = (p.duration_type || '').toLowerCase() === 'hours' || (p.duration_type || '').toLowerCase() === 'hour';
-      return isHours 
-        ? `${durCount} Hour${durCount === 1 ? '' : 's'}` 
+      return isHours
+        ? `${durCount} Hour${durCount === 1 ? '' : 's'}`
         : `${durCount} Day${durCount === 1 ? '' : 's'}`;
     }
 
@@ -426,20 +388,18 @@
         return `
           <div class="plan-item ${isSelected ? 'selected' : ''}" onclick="selectPlanById(${p.id})">
             ${p.discount_percent > 0 ? `<div class="plan-discount-tag">-${Math.round(p.discount_percent)}%</div>` : ''}
-            ${p.custom_reseller_applied ? `<div class="plan-discount-tag" style="background:#f59e0b;">RESELLER</div>` : ''}
+            ${p.custom_reseller_applied ? `<div class="plan-discount-tag" style="background:var(--warning); color:#000;">RESELLER</div>` : ''}
             <div class="plan-duration">${escapeHtml(p.plan_name)}</div>
-            <div style="margin: 4px 0 6px;">
-              <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.74rem; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 4px; padding: 2px 7px;">
-                ⏱️ ${durationText}
+            <div style="margin: 5px 0 6px;">
+              <span class="badge" style="font-size: 0.68rem; color: var(--accent-cyan); border-color: rgba(34,211,238,0.28); background: var(--accent-cyan-soft);">
+                ${durationText}
               </span>
             </div>
             <div class="plan-price" style="display: flex; align-items: baseline; justify-content: center; gap: 6px;">
-              ${hasDiscount ? `<span style="text-decoration: line-through; opacity: 0.55; font-size: 0.85em; color: var(--text-dim);">${formatPrice(origUsd)}</span>` : ''}
+              ${hasDiscount ? `<span style="text-decoration: line-through; opacity: 0.55; font-size: 0.8em; color: var(--text-dim);">${formatPrice(origUsd)}</span>` : ''}
               <span>${formatted}</span>
             </div>
-            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">
-              Instant Key Delivery
-            </div>
+            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">Instant Key Delivery</div>
           </div>
         `;
       }).join('');
@@ -457,7 +417,7 @@
       const durationText = formatPlanDuration(selectedPlan);
       document.getElementById('summary-plan-name').innerHTML = `
         <span>${escapeHtml(selectedPlan.plan_name)}</span>
-        <span style="display: inline-block; font-size: 0.76rem; color: #38bdf8; font-weight: 700; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.28); padding: 2px 6px; border-radius: 4px; margin-left: 6px; vertical-align: middle;">⏱️ ${durationText}</span>
+        <span class="badge" style="font-size: 0.7rem; color: var(--accent-cyan); border-color: rgba(34,211,238,0.28); margin-left: 6px;">${durationText}</span>
       `;
 
       const origUsd = parseFloat(selectedPlan.original_price_usd || selectedPlan.price_usd || selectedPlan.final_price_usd);
@@ -468,8 +428,8 @@
       if (hasDiscount) {
         priceEl.innerHTML = `
           <span style="text-decoration: line-through; opacity: 0.55; font-size: 0.95rem; color: var(--text-dim); margin-right: 6px;">${formatPrice(origUsd)}</span>
-          <span style="color: var(--primary); font-weight: 800;">${formatPrice(finalUsd)}</span>
-          <span style="font-size: 0.7rem; font-weight: 700; background: rgba(52, 211, 153, 0.2); color: #34d399; padding: 2px 6px; border-radius: 4px; vertical-align: middle; margin-left: 6px;">-${Math.round(selectedPlan.discount_percent)}% OFF</span>
+          <span style="color: var(--primary); font-weight: 700;">${formatPrice(finalUsd)}</span>
+          <span class="badge badge-undetected" style="font-size: 0.68rem; margin-left: 6px;">-${Math.round(selectedPlan.discount_percent)}%</span>
         `;
       } else {
         priceEl.textContent = formatPrice(finalUsd);

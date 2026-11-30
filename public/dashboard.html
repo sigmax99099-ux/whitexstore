@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Client Dashboard — White X Store</title>
-  <meta name="description" content="Manage your purchased gaming cheat keys, view live order history, check wallet balance, and download loaders on White X Store.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta name="description" content="Manage your purchased license keys, view order history, check wallet balance, and download loaders on White X Store.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <style>
-    /* Security gate: conceal client dashboard content until auth is validated */
     body:not(.user-authenticated) main {
       display: none !important;
     }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -31,10 +32,10 @@
 
       <ul class="nav-links">
         <li><a href="/index.html" class="nav-link">Home</a></li>
-        <li><a href="/products.html" class="nav-link">Cheats & Keys</a></li>
-        <li><a href="/wallet.html" class="nav-link">Wallet Topup</a></li>
+        <li><a href="/products.html" class="nav-link">Panels</a></li>
+        <li><a href="/wallet.html" class="nav-link">Wallet</a></li>
         <li><a href="/dashboard.html" class="nav-link active">Dashboard</a></li>
-        <li><a href="#sec-referrals" class="nav-link" style="color: #34d399; font-weight: 600;">🎁 Refer & Earn</a></li>
+        <li><a href="#sec-referrals" class="nav-link" style="color: var(--accent-emerald);">Refer &amp; Earn</a></li>
       </ul>
 
       <div class="nav-actions">
@@ -44,109 +45,101 @@
   </nav>
 
   <!-- Dashboard Main Container -->
-  <main class="section">
+  <main class="section" style="padding-top: 2rem;">
     <div class="container">
-      
-      <!-- AMAZING VIP GAMER PROFILE HUD DECK -->
+
+      <!-- OPERATOR COMMAND DECK -->
       <div class="dash-profile-hero-wrap vip-hud-deck">
-        
-        <!-- 1. VIP Hologram Profile Header Card -->
+
+        <!-- 1. Operator Profile Header Card -->
         <div class="dash-hero-profile-card vip-profile-main-card">
           <div class="vip-avatar-col">
             <div class="dash-avatar-circle-3d vip-avatar-portal" onclick="openProfileModal()" title="Click to Edit Profile">
-              <div class="vip-portal-ring"></div>
-              <div class="vip-portal-ring-outer"></div>
               <div class="vip-avatar-core">
                 <span id="dash-avatar-initials">W</span>
               </div>
-              <div class="vip-online-pulse" title="Online & Secured"></div>
+              <div class="vip-online-pulse" title="Online &amp; Secured"></div>
             </div>
             <div class="vip-rank-pill">
-              <span class="vip-crown">👑</span>
-              <span id="dash-user-tier" class="vip-tier-text">VIP ELITE OPERATOR</span>
+              <span id="dash-user-tier" class="vip-tier-text">STANDARD CUSTOMER</span>
             </div>
           </div>
 
           <div class="vip-info-col">
             <div class="vip-name-row">
-              <h2 class="vip-user-name" id="dash-user-name">White X Gamer</h2>
-              <span class="vip-verified-badge" title="Verified Customer">✓ VERIFIED</span>
+              <h2 class="vip-user-name" id="dash-user-name">White X Member</h2>
+              <span class="vip-verified-badge" title="Verified Customer">VERIFIED</span>
             </div>
-            
+
             <div class="vip-meta-row">
               <div class="vip-meta-item">
-                <span class="vip-meta-icon">✉</span>
-                <span id="dash-user-email">whitex@gmail.com</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <span id="dash-user-email">client@whitex.store</span>
               </div>
               <div class="vip-meta-item vip-uid-badge" onclick="copyDashUid()" title="Click to copy UID">
-                <span class="vip-meta-icon">🆔</span>
                 <span id="dash-user-uid">UID: #WX-0001</span>
-                <span class="copy-chip" style="font-size:0.75rem;">📋</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </div>
               <div class="vip-meta-item">
-                <span class="vip-meta-icon">🗓️</span>
-                <span id="dash-member-since">Member since 12 Oct 2026</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span id="dash-member-since">Member</span>
               </div>
             </div>
 
-            <!-- Quick Profile CTAs -->
             <div class="vip-profile-actions">
               <button type="button" class="vip-action-btn primary" onclick="openProfileModal()">
-                <span>✏️</span> <span>Edit Profile</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <span>Edit Profile</span>
               </button>
               <button type="button" class="vip-action-btn secondary" onclick="switchDashTab('deposit')">
-                <span>💳</span> <span>Add Credit</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <span>Add Credit</span>
               </button>
               <button type="button" class="vip-action-btn outline" onclick="handleLogout()">
-                <span>↪</span> <span>Log Out</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <span>Sign Out</span>
               </button>
             </div>
           </div>
 
-          <!-- Right Side: Cyber Password Security Mini Card -->
+          <!-- Quick Password Card -->
           <div class="dash-change-pass-card vip-security-mini-card">
-            <div class="vip-sec-title">
-              <span>🔒 Quick Password Shield</span>
-            </div>
-            <p class="vip-sec-desc">Keep your client account secure with a strong password.</p>
+            <div class="vip-sec-title">Quick Password Update</div>
+            <p class="vip-sec-desc">Rotate your password to keep your account protected.</p>
             <form id="dash-quick-pass-form" onsubmit="handleQuickPasswordUpdate(event)" class="vip-sec-form">
               <div class="dash-pass-input-wrap">
-                <input type="password" id="dash-quick-new-pass" placeholder="New strong password" required minlength="6" class="form-input vip-pass-input">
-                <button type="button" class="dash-pass-toggle-eye" onclick="togglePassVisibility('dash-quick-new-pass', this)" title="Show/Hide Password">👁</button>
+                <input type="password" id="dash-quick-new-pass" placeholder="New password" required minlength="6" class="form-input vip-pass-input" style="padding-right: 2rem;">
+                <button type="button" class="dash-pass-toggle-eye" onclick="togglePassVisibility('dash-quick-new-pass', this)" title="Show/Hide Password" aria-label="Toggle password visibility">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
               </div>
               <button type="submit" id="dash-quick-pass-btn" class="vip-pass-btn">Update</button>
             </form>
           </div>
         </div>
 
-        <!-- 2. The 4-Card 3D Cyber Stat HUD Grid -->
+        <!-- 2. 4-Card Telemetry HUD Grid -->
         <div class="dash-stats-details-card vip-stat-hud-grid">
-          
-          <!-- Stat 1: Vault Balance -->
           <div class="hud-stat-card glow-cyan">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap cyan">
-                <span>💳</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
               </div>
               <span class="hud-stat-tag">LIVE VAULT</span>
             </div>
             <div class="hud-stat-title">Wallet Balance</div>
-            <div class="hud-stat-value glow-cyan-text" id="stat-row-balance">Rs0.00</div>
+            <div class="hud-stat-value glow-cyan-text" id="stat-row-balance">NPR 0.00</div>
             <div class="hud-card-footer">
-              <a href="/wallet.html" class="hud-mini-btn">
-                <span>+ Add Funds</span> <span>⚡</span>
-              </a>
+              <a href="/wallet.html" class="hud-mini-btn">+ Add Funds &rarr;</a>
               <span class="hud-footer-hint">eSewa / UPI / USDT</span>
             </div>
-            <!-- Compatibility Hook -->
             <div style="display:none;" id="dash-wallet-bal"></div>
           </div>
 
-          <!-- Stat 2: Active Keys & Files -->
           <div class="hud-stat-card glow-emerald">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap emerald">
-                <span>🔑</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
               </div>
               <span class="hud-stat-tag active">HWID ACTIVE</span>
             </div>
@@ -155,220 +148,206 @@
               <span id="stat-row-keys-count">0</span> Active
             </div>
             <div class="hud-card-footer">
-              <button type="button" class="hud-mini-btn" onclick="switchDashTab('keys')">
-                <span>View Keys</span> <span>➔</span>
-              </button>
-              <span class="hud-footer-hint">HWID Anti-Ban Active</span>
+              <button type="button" class="hud-mini-btn" onclick="switchDashTab('keys')">View Keys &rarr;</button>
+              <span class="hud-footer-hint">Instant Access</span>
             </div>
           </div>
 
-          <!-- Stat 3: Purchases & Total Spent -->
           <div class="hud-stat-card glow-purple">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap purple">
-                <span>🛒</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
               </div>
-              <span class="hud-stat-tag">ORDER HISTORY</span>
+              <span class="hud-stat-tag">ORDERS</span>
             </div>
-            <div class="hud-stat-title">Total Spent & Orders</div>
-            <div class="hud-stat-value" id="stat-row-spent">Rs0.00</div>
+            <div class="hud-stat-title">Total Spent</div>
+            <div class="hud-stat-value" id="stat-row-spent">NPR 0.00</div>
             <div class="hud-card-footer">
               <button type="button" class="hud-mini-btn" onclick="switchDashTab('history')">
-                <span><span id="stat-row-purchases">0</span> Purchases</span> <span>➔</span>
+                <span><span id="stat-row-purchases">0</span> Orders</span> &rarr;
               </button>
-              <span class="hud-footer-hint">100% Instant Delivery</span>
+              <span class="hud-footer-hint">Auto Dispatch</span>
             </div>
           </div>
 
-          <!-- Stat 4: Bypass Status & Official Loader -->
           <div class="hud-stat-card glow-blue">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap blue">
-                <span>🛡️</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
               </div>
               <span class="hud-stat-tag safe">UNDETECTED</span>
             </div>
-            <div class="hud-stat-title">Kernel Cheat Loader</div>
-            <div class="hud-stat-value glow-blue-text" style="font-size: 1.25rem;">Loader v4.8.2 Ready</div>
+            <div class="hud-stat-title">Kernel Loader</div>
+            <div class="hud-stat-value glow-blue-text" style="font-size: 1.25rem;">v4.8.2 Ready</div>
             <div class="hud-card-footer">
-              <button type="button" class="hud-mini-btn primary-glow" onclick="triggerLoaderDownloadOrKeys()">
-                <span>Download .exe</span> <span>📥</span>
-              </button>
-              <span class="hud-footer-hint">Ring-0 Bypass</span>
+              <button type="button" class="hud-mini-btn primary-glow" onclick="triggerLoaderDownloadOrKeys()">Download .exe &rarr;</button>
+              <span class="hud-footer-hint">Ring-0 Driver</span>
             </div>
           </div>
-
         </div>
 
-        <!-- 3. Tactile 3D Action Command Row -->
+        <!-- 3. Quick Command Row -->
         <div class="dash-3d-actions-row vip-tactile-action-row">
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('keys')">
-            <span class="tactile-icon">🔑</span>
-            <span class="tactile-label">My Keys & Files</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <span class="tactile-label">My Keys &amp; Files</span>
           </button>
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('history')">
-            <span class="tactile-icon">🛍️</span>
-            <span class="tactile-label">Purchase History</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span class="tactile-label">Order History</span>
           </button>
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('deposit')">
-            <span class="tactile-icon">💳</span>
-            <span class="tactile-label">Deposit History</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span class="tactile-label">Add Credit</span>
           </button>
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('referrals')">
-            <span class="tactile-icon">🎁</span>
-            <span class="tactile-label">Refer & Earn (Bonus)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <span class="tactile-label">Refer &amp; Earn</span>
           </button>
           <button type="button" class="dash-action-3d-btn vip-tactile-btn highlight" onclick="triggerLoaderDownloadOrKeys()">
-            <span class="tactile-icon">📥</span>
-            <span class="tactile-label">Download Cheat Loader</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="tactile-label">Download Loader</span>
           </button>
         </div>
 
-        <!-- Compatibility Hooks for legacy scripts -->
+        <!-- Compatibility Hooks -->
         <div style="display:none;" id="stat-row-email"></div>
         <div style="display:none;" id="dash-user-phone"></div>
       </div>
 
-      <!-- Category-wise Separated Dashboard Tabs Bar -->
+      <!-- Dashboard Tabs Bar -->
       <div class="dash-category-tabs-bar" id="dash-category-tabs">
-        <button type="button" class="dash-cat-tab-btn active" data-tab="dashboard" onclick="switchDashTab('dashboard')">
-          <span>📊</span> <span>DASHBOARD</span>
-        </button>
+        <button type="button" class="dash-cat-tab-btn active" data-tab="dashboard" onclick="switchDashTab('dashboard')">Overview</button>
         <button type="button" class="dash-cat-tab-btn" data-tab="keys" onclick="switchDashTab('keys')">
-          <span>🔑</span> <span>MY KEYS & FILES (<span id="tab-count-keys">0</span>)</span>
+          My Keys &amp; Files (<span id="tab-count-keys">0</span>)
         </button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="history" onclick="switchDashTab('history')">
-          <span>🕒</span> <span>HISTORY</span>
-        </button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="deposit" onclick="switchDashTab('deposit')">
-          <span>💳</span> <span>ADD CREDIT</span>
-        </button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="referrals" onclick="switchDashTab('referrals')">
-          <span>🎁</span> <span>REFER OFFER</span>
-        </button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="profile" onclick="switchDashTab('profile')">
-          <span>👤</span> <span>EDIT PROFILE</span>
-        </button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="history" onclick="switchDashTab('history')">Order History</button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="deposit" onclick="switchDashTab('deposit')">Add Credit</button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="referrals" onclick="switchDashTab('referrals')">Refer &amp; Earn</button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="profile" onclick="switchDashTab('profile')">Profile &amp; API</button>
       </div>
 
       <!-- TAB 1: DASHBOARD OVERVIEW -->
       <div id="tab-pane-dashboard" class="tab-pane-content">
-        <!-- 4 Quick Action Cards Grid -->
         <div class="dash-overview-grid">
           <div class="dash-quick-card" onclick="switchDashTab('keys')">
             <div class="dash-quick-card-top">
-              <span class="dash-quick-card-title">Active Keys & Files</span>
-              <div class="dash-quick-card-icon" style="color:#00f0ff;">🔑</div>
+              <span class="dash-quick-card-title">Active Keys &amp; Files</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
             </div>
             <div>
               <div class="dash-quick-card-val" id="overview-keys-count">0 Keys</div>
-              <div class="dash-quick-card-link">View Keys & Download Files ➔</div>
+              <div class="dash-quick-card-link">View Keys &amp; Files &rarr;</div>
             </div>
           </div>
 
           <div class="dash-quick-card card-pink" onclick="switchDashTab('deposit')">
             <div class="dash-quick-card-top">
               <span class="dash-quick-card-title">Live Balance</span>
-              <div class="dash-quick-card-icon" style="color:#ff0055;">💳</div>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
             </div>
             <div>
               <div class="dash-quick-card-val" id="overview-wallet-bal">NPR 0.00</div>
-              <div class="dash-quick-card-link" style="color:#ff0055;">+ Add Funds / Topup ➔</div>
+              <div class="dash-quick-card-link" style="color: var(--primary);">+ Add Funds &rarr;</div>
             </div>
           </div>
 
           <div class="dash-quick-card card-green" onclick="switchDashTab('referrals')">
             <div class="dash-quick-card-top">
-              <span class="dash-quick-card-title">Referral Cash Offer</span>
-              <div class="dash-quick-card-icon" style="color:#34d399;">🎁</div>
+              <span class="dash-quick-card-title">Referral Bonus</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
             </div>
             <div>
-              <div class="dash-quick-card-val" style="color:#34d399;">Give 50, Get 50</div>
-              <div class="dash-quick-card-link" style="color:#34d399;">Invite & Earn Cash ➔</div>
+              <div class="dash-quick-card-val" style="color: var(--accent-emerald);">Give 50, Get 50</div>
+              <div class="dash-quick-card-link" style="color: var(--accent-emerald);">Invite &amp; Earn &rarr;</div>
             </div>
           </div>
 
           <div class="dash-quick-card" onclick="window.location.href='/products.html'">
             <div class="dash-quick-card-top">
-              <span class="dash-quick-card-title">Store Softwares</span>
-              <div class="dash-quick-card-icon" style="color:#fbbf24;">🛍️</div>
+              <span class="dash-quick-card-title">Store Panels</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
             </div>
             <div>
-              <div class="dash-quick-card-val">PC & Mobile</div>
-              <div class="dash-quick-card-link" style="color:#fbbf24;">Browse Softwares ➔</div>
+              <div class="dash-quick-card-val">PC &amp; Mobile</div>
+              <div class="dash-quick-card-link" style="color: var(--warning);">Browse Software &rarr;</div>
             </div>
           </div>
         </div>
 
-        <!-- System Security & Cheat Undetected Live Status Indicator -->
-        <div class="product-card" style="padding: 1.5rem; margin-bottom: 1.6rem; border: 1.5px solid rgba(16, 185, 129, 0.28);">
+        <!-- Live Anti-Cheat Status -->
+        <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
             <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <span style="font-size: 1.3rem;">🛡️</span>
-              <h4 style="margin: 0; font-size: 1.1rem; color: var(--text-main);">// LIVE ANTI-CHEAT BYPASS STATUS</h4>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <h4 style="margin: 0;">Live Anti-Cheat Bypass Status</h4>
             </div>
-            <span class="badge badge-undetected" style="font-size: 0.78rem; padding: 4px 10px;">ALL ENGINES OPERATIONAL 🟢</span>
+            <span class="badge badge-undetected"><span class="pulse-dot"></span> All Engines Operational</span>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem;">
-            <div class="card-inner-box" style="background: var(--bg-card-inner, rgba(255,255,255,0.03)); border: 1px solid var(--bg-card-border); border-radius: 8px; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">Riot Vanguard</span>
-              <span style="color: #34d399; font-weight: 800; font-size: 0.78rem;">UNDETECTED 🟢</span>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem;">
+            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.84rem; font-weight: 600;">Riot Vanguard</span>
+              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
-            <div class="card-inner-box" style="background: var(--bg-card-inner, rgba(255,255,255,0.03)); border: 1px solid var(--bg-card-border); border-radius: 8px; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">Easy Anti-Cheat</span>
-              <span style="color: #34d399; font-weight: 800; font-size: 0.78rem;">UNDETECTED 🟢</span>
+            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.84rem; font-weight: 600;">Easy Anti-Cheat</span>
+              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
-            <div class="card-inner-box" style="background: var(--bg-card-inner, rgba(255,255,255,0.03)); border: 1px solid var(--bg-card-border); border-radius: 8px; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">BattlEye</span>
-              <span style="color: #34d399; font-weight: 800; font-size: 0.78rem;">UNDETECTED 🟢</span>
+            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.84rem; font-weight: 600;">BattlEye</span>
+              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
-            <div class="card-inner-box" style="background: var(--bg-card-inner, rgba(255,255,255,0.03)); border: 1px solid var(--bg-card-border); border-radius: 8px; padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-main);">Mobile BR Mods</span>
-              <span style="color: #34d399; font-weight: 800; font-size: 0.78rem;">UNDETECTED 🟢</span>
+            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.84rem; font-weight: 600;">Mobile BR Mods</span>
+              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
           </div>
         </div>
 
-        <!-- Quick Download Loader Banner in Overview -->
-        <div class="card-inner-box" style="background: var(--bg-card, #030c12); border: 1.5px solid rgba(0, 195, 255, 0.32); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: 0 8px 25px rgba(0,0,0,0.5);">
+        <!-- Loader Download Banner -->
+        <div class="card" style="padding: 1.35rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
           <div style="display: flex; align-items: center; gap: 1rem;">
-            <div style="font-size: 2rem;">💾</div>
+            <div class="hud-stat-icon-wrap cyan" style="width: 44px; height: 44px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
             <div>
-              <h4 style="color: var(--text-main); margin-bottom: 0.2rem;">Official White X Cheat Loader (v4.8.2)</h4>
+              <h4 style="margin-bottom: 0.18rem;">Official White X Cheat Loader (v4.8.2)</h4>
               <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
                 Universal bypass loader with automated key validation, HWID spoofing, and driver injection.
               </p>
             </div>
           </div>
-          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm" style="border-color:#00f0ff; color:#00f0ff;">
-            Download Loader (.exe) ⬇
+          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm" style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
+            Download Loader (.exe)
           </button>
         </div>
       </div>
 
-      <!-- TAB 2: MY KEYS & DOWNLOAD FILES (KEY AND FILE ONE DEDICATED SECTION) -->
+      <!-- TAB 2: MY KEYS & FILES -->
       <div id="tab-pane-keys" class="tab-pane-content" style="display:none;">
-        <!-- Quick Download Loader Banner -->
-        <div class="card-inner-box" style="background: var(--bg-card, #030c12); border: 1.5px solid rgba(0, 195, 255, 0.32); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: 0 8px 25px rgba(0,0,0,0.5);">
+        <div class="card" style="padding: 1.35rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
           <div style="display: flex; align-items: center; gap: 1rem;">
-            <div style="font-size: 2rem;">💾</div>
+            <div class="hud-stat-icon-wrap cyan" style="width: 44px; height: 44px;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </div>
             <div>
-              <h4 style="color: var(--text-main); margin-bottom: 0.2rem;">Official White X Cheat Loader (v4.8.2)</h4>
+              <h4 style="margin-bottom: 0.18rem;">Official White X Cheat Loader (v4.8.2)</h4>
               <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">
                 Universal bypass loader with automated key validation, HWID spoofing, and driver injection.
               </p>
             </div>
           </div>
-          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm" style="border-color:#00f0ff; color:#00f0ff;">
-            Download Loader (.exe) ⬇
+          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm" style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
+            Download Loader (.exe)
           </button>
         </div>
 
-        <div class="product-card" style="padding: 2rem; margin-bottom: 2rem;">
+        <div class="card" style="padding: 1.85rem; margin-bottom: 2rem;">
           <div class="section-head" style="margin-bottom: 1.25rem;">
             <div>
-              <h3 style="color: var(--text-main);">// MY ACTIVE LICENSE KEYS & DOWNLOAD FILES</h3>
-              <p style="font-size: 0.88rem; color: var(--text-muted);">All your purchased cheat keys and download files in one place. Auto-refreshes pending orders every 10s.</p>
+              <span class="section-eyebrow">License Vault</span>
+              <h3>Active License Keys &amp; Files</h3>
+              <p style="font-size: 0.86rem; color: var(--text-muted);">All purchased keys and loader files in one view. Pending orders refresh every 10s.</p>
             </div>
             <a href="/products.html" class="btn btn-primary btn-sm">+ Buy New Key</a>
           </div>
@@ -383,472 +362,385 @@
 
       <!-- TAB 3: DEPOSIT & WALLET -->
       <div id="tab-pane-deposit" class="tab-pane-content" style="display:none;">
-        <div class="product-card" style="padding: 2rem; margin-bottom: 2rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--bg-card-border);">
+        <div class="card" style="padding: 1.85rem; margin-bottom: 2rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--bg-card-border);">
             <div>
-              <h3 style="color: var(--text-main); margin-bottom: 0.35rem;">// WALLET BALANCE & INSTANT DEPOSIT</h3>
-              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Add funds via digital wallets, UPI, or crypto to enjoy 1-click purchases.</p>
+              <span class="section-eyebrow">Store Credit</span>
+              <h3 style="margin-bottom: 0.25rem;">Wallet Balance &amp; Deposits</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Add funds via local wallets, UPI, or crypto for instant 1-click purchases.</p>
             </div>
             <a href="/wallet.html" class="btn btn-primary btn-glow">
-              Open Full Wallet Page ⚡
+              Open Full Wallet Page
             </a>
           </div>
 
-          <!-- Quick Balance Stats -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
-            <div class="card-inner-box" style="background: var(--bg-card, #080c18); border: 1.5px solid rgba(0, 240, 255, 0.3); border-radius: var(--radius-md); padding: 1.25rem;">
-              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">NPR Balance</div>
-              <div id="deposit-bal-npr" style="font-family: var(--font-heading); font-size: 1.6rem; color: #00f0ff; font-weight: 800; margin-top: 0.25rem;">
-                NPR 0.00
-              </div>
+          <div class="wallet-currencies-grid" style="margin-bottom: 1.75rem;">
+            <div class="currency-cell primary-currency">
+              <span class="currency-tag">NPR Balance</span>
+              <div id="deposit-bal-npr" class="currency-val" style="color: var(--accent-cyan);">NPR 0.00</div>
             </div>
-            <div class="card-inner-box" style="background: var(--bg-card, #080c18); border: 1.5px solid rgba(255, 170, 0, 0.3); border-radius: var(--radius-md); padding: 1.25rem;">
-              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">USD Equivalent</div>
-              <div id="deposit-bal-usd" style="font-family: var(--font-heading); font-size: 1.6rem; color: #ffb703; font-weight: 800; margin-top: 0.25rem;">
-                $0.00
-              </div>
+            <div class="currency-cell">
+              <span class="currency-tag">USD Equivalent</span>
+              <div id="deposit-bal-usd" class="currency-val" style="color: var(--warning);">$0.00</div>
             </div>
-            <div class="card-inner-box" style="background: var(--bg-card, #080c18); border: 1.5px solid rgba(52, 211, 153, 0.3); border-radius: var(--radius-md); padding: 1.25rem;">
-              <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700;">INR Equivalent</div>
-              <div id="deposit-bal-inr" style="font-family: var(--font-heading); font-size: 1.6rem; color: #34d399; font-weight: 800; margin-top: 0.25rem;">
-                ₹0.00
-              </div>
+            <div class="currency-cell">
+              <span class="currency-tag">INR Equivalent</span>
+              <div id="deposit-bal-inr" class="currency-val" style="color: var(--accent-emerald);">₹0.00</div>
             </div>
           </div>
 
-          <!-- Deposit Gateways Preview -->
-          <h4 style="color:var(--text-main); font-size:0.95rem; margin-bottom:0.75rem;">// INSTANT SUPPORTED GATEWAYS</h4>
+          <h4 style="font-size: 0.92rem; margin-bottom: 0.85rem;">Supported Payment Gateways</h4>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
-            <div class="card-inner-box" style="background:var(--bg-card-inner, rgba(255,255,255,0.02)); border:1px solid var(--bg-card-border); border-radius:10px; padding:1.25rem; text-align:center;">
-              <div style="font-size:1.8rem; margin-bottom:0.4rem;">🟢</div>
-              <div style="font-weight:700; color:var(--text-main);">eSewa / Khalti</div>
-              <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.2rem;">Nepal QR / Mobile Wallet</div>
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; text-align: center;">
+              <div style="font-weight: 700; color: var(--text-main);">eSewa / Khalti</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Nepal QR / Mobile Wallet</div>
             </div>
-            <div class="card-inner-box" style="background:var(--bg-card-inner, rgba(255,255,255,0.02)); border:1px solid var(--bg-card-border); border-radius:10px; padding:1.25rem; text-align:center;">
-              <div style="font-size:1.8rem; margin-bottom:0.4rem;">🇮🇳</div>
-              <div style="font-weight:700; color:var(--text-main);">UPI / GPay / PhonePe</div>
-              <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.2rem;">Direct UPI Transfer</div>
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; text-align: center;">
+              <div style="font-weight: 700; color: var(--text-main);">UPI / GPay / PhonePe</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Direct India UPI Transfer</div>
             </div>
-            <div class="card-inner-box" style="background:var(--bg-card-inner, rgba(255,255,255,0.02)); border:1px solid var(--bg-card-border); border-radius:10px; padding:1.25rem; text-align:center;">
-              <div style="font-size:1.8rem; margin-bottom:0.4rem;">🪙</div>
-              <div style="font-weight:700; color:var(--text-main);">USDT / Binance</div>
-              <div style="font-size:0.75rem; color:#94a3b8; margin-top:0.2rem;">Crypto TRC20 / BEP20</div>
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; text-align: center;">
+              <div style="font-weight: 700; color: var(--text-main);">USDT / Binance</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Crypto TRC20 / BEP20</div>
             </div>
           </div>
 
-          <div style="text-align:center;">
-            <a href="/wallet.html" class="btn btn-primary btn-sm btn-glow" style="padding: 0.65rem 2rem; font-size: 0.95rem;">
-              ⚡ Proceed to Submit Deposit Request
-            </a>
+          <div style="text-align: center;">
+            <a href="/wallet.html" class="btn btn-primary btn-glow">Proceed to Submit Deposit Request</a>
           </div>
         </div>
       </div>
 
-      <!-- TAB 6: PROFILE & RESELLER SETTINGS -->
+      <!-- TAB 6: PROFILE & RESELLER API -->
       <div id="tab-pane-profile" class="tab-pane-content" style="display:none;">
-        <!-- In-Page Profile Editor Card -->
-        <div class="product-card" style="padding: 2rem; margin-bottom: 2rem; border-color: rgba(0, 240, 255, 0.35); background: radial-gradient(ellipse at 90% 15%, rgba(0, 240, 255, 0.08) 0%, rgba(8, 12, 24, 0.98) 75%), #050812;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <div class="card" style="padding: 1.85rem; margin-bottom: 1.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--bg-card-border); flex-wrap: wrap; gap: 0.75rem;">
             <div>
-              <h3 style="color: var(--text-main); margin-bottom: 0.25rem;">// USER & RESELLER PROFILE SETTINGS</h3>
-              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Update your account alias, contact phone number, and password.</p>
+              <span class="section-eyebrow">Account</span>
+              <h3 style="margin-bottom: 0.2rem;">Profile &amp; Security Settings</h3>
+              <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">Update your display alias, contact phone, and password.</p>
             </div>
-            <button type="button" onclick="openProfileModal()" class="btn btn-outline btn-sm">
-              Open Modal Window ↗
-            </button>
+            <button type="button" onclick="openProfileModal()" class="btn btn-outline btn-sm">Open Modal</button>
           </div>
 
-          <form id="dash-inline-profile-form" onsubmit="handleInlineProfileSubmit(event)" style="max-width: 600px;">
-            <div style="margin-bottom: 1.25rem;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:0.4rem;">Full Name / Alias</label>
-              <input type="text" id="dash-inline-name" class="form-input" required minlength="2" style="width:100%;">
+          <form id="dash-inline-profile-form" onsubmit="handleInlineProfileSubmit(event)" style="max-width: 560px;">
+            <div class="form-group">
+              <label class="form-label" for="dash-inline-name">Full Name / Alias</label>
+              <input type="text" id="dash-inline-name" class="form-input" required minlength="2">
             </div>
-            <div style="margin-bottom: 1.25rem;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:0.4rem;">Phone / WhatsApp Contact</label>
-              <input type="text" id="dash-inline-phone" class="form-input" placeholder="+977 98XXXXXXXX" style="width:100%;">
+            <div class="form-group">
+              <label class="form-label" for="dash-inline-phone">Phone / WhatsApp Contact</label>
+              <input type="text" id="dash-inline-phone" class="form-input" placeholder="+977 98XXXXXXXX">
             </div>
-            <div style="margin-bottom: 1.5rem;">
-              <label style="display:block; font-size:0.8rem; font-weight:700; color:#cbd5e1; margin-bottom:0.4rem;">Registered Email (Permanent)</label>
-              <input type="email" id="dash-inline-email" class="form-input" readonly disabled style="width:100%; opacity:0.65; cursor:not-allowed;">
-            </div>
-
-            <div style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:1.25rem; margin-bottom:1.5rem;">
-              <h4 style="color:#00f0ff; font-size:0.95rem; margin-bottom:0.85rem;">🔒 Change Password (Optional)</h4>
-              <div style="margin-bottom:0.85rem;">
-                <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:0.25rem;">Current Password</label>
-                <input type="password" id="dash-inline-curr-pass" class="form-input" placeholder="Current password" style="width:100%;">
-              </div>
-              <div style="margin-bottom:0.85rem;">
-                <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:0.25rem;">New Password</label>
-                <input type="password" id="dash-inline-new-pass" class="form-input" placeholder="Min. 6 characters" minlength="6" style="width:100%;">
-              </div>
-              <div>
-                <label style="display:block; font-size:0.75rem; color:#94a3b8; margin-bottom:0.25rem;">Confirm New Password</label>
-                <input type="password" id="dash-inline-conf-pass" class="form-input" placeholder="Repeat new password" minlength="6" style="width:100%;">
-              </div>
+            <div class="form-group">
+              <label class="form-label" for="dash-inline-email">Registered Email (Permanent)</label>
+              <input type="email" id="dash-inline-email" class="form-input" readonly disabled style="opacity: 0.65; cursor: not-allowed;">
             </div>
 
-            <button type="submit" id="dash-inline-submit-btn" class="btn btn-primary btn-glow">
-              Update Profile 💾
-            </button>
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.35rem;">
+              <h4 style="color: var(--accent-cyan); font-size: 0.92rem; margin-bottom: 0.85rem;">Change Password (Optional)</h4>
+              <div class="form-group">
+                <label class="form-label" for="dash-inline-curr-pass">Current Password</label>
+                <input type="password" id="dash-inline-curr-pass" class="form-input" placeholder="Current password">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dash-inline-new-pass">New Password</label>
+                <input type="password" id="dash-inline-new-pass" class="form-input" placeholder="Min. 6 characters" minlength="6">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="dash-inline-conf-pass">Confirm New Password</label>
+                <input type="password" id="dash-inline-conf-pass" class="form-input" placeholder="Repeat new password" minlength="6">
+              </div>
+            </div>
+
+            <button type="submit" id="dash-inline-submit-btn" class="btn btn-primary btn-glow">Update Profile</button>
           </form>
         </div>
 
-        <!-- Reseller API & Automation Portal Section (Visible only to Resellers) -->
-        <div id="sec-reseller-api" class="product-card" style="display: none; padding: 2rem; margin-bottom: 2rem; border-color: rgba(56, 189, 248, 0.35); background: radial-gradient(ellipse at 85% 15%, rgba(56, 189, 248, 0.08) 0%, rgba(10, 14, 24, 0.95) 70%), #070a14; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-        <!-- Disabled Warning Banner -->
-        <div id="res-portal-disabled-banner" style="display: none; background: rgba(239, 68, 68, 0.15); border: 1px solid #f87171; border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; color: #fca5a5; font-size: 0.88rem;">
-          <div style="font-weight: 800; color: #f87171; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
-            <span>⚠️</span> <span>PERSONAL API ACCESS IS TURNED OFF BY ADMINISTRATOR</span>
+        <!-- Reseller API & Automation Portal Section -->
+        <div id="sec-reseller-api" class="card" style="display: none; padding: 1.85rem; margin-bottom: 2rem;">
+          <div id="res-portal-disabled-banner" style="display: none; background: var(--danger-soft); border: 1px solid var(--danger); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; color: var(--danger); font-size: 0.88rem;">
+            <div style="font-weight: 700; margin-bottom: 0.25rem;">Personal API Access Paused by Administrator</div>
+            <div>Your reseller API key is temporarily paused. Key generation API requests will return <code>403 Forbidden</code> until re-enabled by support.</div>
           </div>
-          <div>Your reseller account is currently paused for programmatic API access. Any key creation requests via API will be rejected with <code>403 Forbidden</code>. Please contact store management to re-enable your API key.</div>
-        </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
-          <div>
-            <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem;">
-              <span style="font-size: 1.5rem;">⚡</span>
-              <h3 style="color: var(--text-main); margin: 0; font-size: 1.35rem;">// RESELLER API & DEVELOPER PORTAL</h3>
-              <span id="res-portal-status-badge" class="badge" style="background: rgba(52, 211, 153, 0.15); border: 1px solid #34d399; color: #34d399; font-weight: 700;">
-                ACTIVE & CONNECTED 🟢
-              </span>
-            </div>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0; max-width: 720px;">
-              Automate your key sales with our high-speed REST API. Connect your website, Telegram bot, or Discord bot to automatically create license keys at your wholesale rate.
-            </p>
-          </div>
-          <div id="res-portal-balance-tag" style="padding: 0.5rem 1rem; border-radius: 999px; background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; font-size: 0.82rem; font-weight: 700;">
-            Wholesale Balance: NPR 0.00
-          </div>
-        </div>
-
-        <!-- 1. API Credentials & Connection Parameters Card -->
-        <div style="background: #040814; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; align-items: end;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
             <div>
-              <label style="display: block; font-size: 0.76rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; margin-bottom: 0.4rem;">
-                Your Private API Key (Keep Confidential)
-              </label>
-              <div style="display: flex; gap: 0.4rem;">
-                <input type="password" id="res-dash-api-key" readonly value="..." style="flex: 1; height: 42px; background: #0c1020; border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-family: var(--font-mono); font-size: 0.95rem; font-weight: 700; padding: 0 0.8rem; border-radius: 6px; outline: none;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibilityDashboard()" id="btn-show-hide-key" style="height: 42px; padding: 0 0.8rem;" title="Show/Hide">
-                  👁️
-                </button>
-                <button type="button" class="btn btn-primary btn-sm btn-glow" onclick="copyResellerApiKey()" id="btn-copy-res-key" style="height: 42px; white-space: nowrap; padding: 0 1rem;">
-                  📋 Copy Key
-                </button>
+              <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
+                <h3 style="margin: 0;">Reseller API &amp; Developer Portal</h3>
+                <span id="res-portal-status-badge" class="badge badge-undetected">ACTIVE &amp; CONNECTED</span>
               </div>
-            </div>
-            <div>
-              <label style="display: block; font-size: 0.76rem; color: var(--text-dim); text-transform: uppercase; font-weight: 700; margin-bottom: 0.4rem;">
-                Live Key Generation Endpoint (POST)
-              </label>
-              <div style="display: flex; gap: 0.4rem;">
-                <input type="text" id="res-dash-endpoint-url" readonly value="" style="flex: 1; height: 42px; background: #0c1020; border: 1px solid rgba(255, 255, 255, 0.12); color: #fff; font-family: var(--font-mono); font-size: 0.82rem; padding: 0 0.8rem; border-radius: 6px; outline: none;">
-                <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerEndpoint()" style="height: 42px; white-space: nowrap; padding: 0 0.8rem;">
-                  🔗 Copy URL
-                </button>
-                <button type="button" class="btn btn-outline btn-sm" onclick="regenerateResellerApiKeyFromDashboard()" style="height: 42px; white-space: nowrap; padding: 0 0.8rem; border-color: #f87171; color: #f87171;" title="Regenerate API Key">
-                  🔄 New Key
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Quick Connection Details Pill Strip -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.06); font-size: 0.78rem;">
-            <div>
-              <span style="color: var(--text-dim);">Authentication Header:</span><br>
-              <code style="color: #38bdf8; font-weight: 700; background: #000; padding: 2px 6px; border-radius: 4px;">X-API-Key: wx_live_...</code>
-              <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerHeader()" style="padding: 1px 6px; font-size: 0.7rem; margin-left: 4px;">📋</button>
-            </div>
-            <div>
-              <span style="color: var(--text-dim);">Content-Type:</span><br>
-              <code style="color: #fff; background: #000; padding: 2px 6px; border-radius: 4px;">application/json</code>
-            </div>
-            <div>
-              <span style="color: var(--text-dim);">Catalog Endpoint:</span><br>
-              <code style="color: #34d399; background: #000; padding: 2px 6px; border-radius: 4px;">GET /api/v1/reseller/products</code>
-            </div>
-            <div>
-              <span style="color: var(--text-dim);">Balance Endpoint:</span><br>
-              <code style="color: #facc15; background: #000; padding: 2px 6px; border-radius: 4px;">GET /api/v1/reseller/me</code>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Products & Plan IDs Reference Catalog (The Essential Details) -->
-        <div style="background: #02040a; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
-            <div>
-              <h4 style="color: #fff; margin: 0 0 0.25rem 0; font-size: 1rem; display: flex; align-items: center; gap: 0.4rem;">
-                <span>📋</span> <span>Available Products & Plan IDs for API</span>
-              </h4>
-              <p style="font-size: 0.78rem; color: var(--text-dim); margin: 0;">
-                Send the <code>plan_id</code> shown below in your <code>POST /api/v1/reseller/create-key</code> requests.
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0; max-width: 720px;">
+                Automate key fulfillment from your website, Telegram bot, or Discord server at wholesale rates.
               </p>
             </div>
-            <input type="text" id="res-catalog-search" class="form-input" placeholder="🔍 Search product or plan..." style="width: 200px; height: 34px; font-size: 0.78rem;" oninput="filterResellerCatalogTable()">
+            <div id="res-portal-balance-tag" class="badge" style="padding: 0.45rem 0.9rem; color: var(--accent-cyan); border-color: rgba(34,211,238,0.3); background: var(--accent-cyan-soft);">
+              Wholesale Balance: NPR 0.00
+            </div>
           </div>
 
-          <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
-            <table class="table-custom" style="font-size: 0.8rem;">
+          <!-- 1. API Credentials -->
+          <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; align-items: end;">
+              <div>
+                <label class="form-label">Private API Key</label>
+                <div style="display: flex; gap: 0.4rem;">
+                  <input type="password" id="res-dash-api-key" readonly value="..." class="form-input" style="flex: 1; font-family: var(--font-mono); color: var(--accent-cyan);">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibilityDashboard()" id="btn-show-hide-key" title="Show/Hide">Show</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="copyResellerApiKey()" id="btn-copy-res-key">Copy</button>
+                </div>
+              </div>
+              <div>
+                <label class="form-label">Key Generation Endpoint (POST)</label>
+                <div style="display: flex; gap: 0.4rem;">
+                  <input type="text" id="res-dash-endpoint-url" readonly value="" class="form-input" style="flex: 1; font-family: var(--font-mono); font-size: 0.82rem;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerEndpoint()">Copy URL</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="regenerateResellerApiKeyFromDashboard()" style="border-color: var(--danger); color: var(--danger);">Rotate</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--bg-card-border); font-size: 0.78rem;">
+              <div>
+                <span style="color: var(--text-dim);">Auth Header:</span><br>
+                <code style="color: var(--accent-cyan);">X-API-Key: wx_live_...</code>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerHeader()" style="padding: 1px 6px; font-size: 0.7rem; margin-left: 4px;">Copy</button>
+              </div>
+              <div>
+                <span style="color: var(--text-dim);">Content-Type:</span><br>
+                <code>application/json</code>
+              </div>
+              <div>
+                <span style="color: var(--text-dim);">Catalog Endpoint:</span><br>
+                <code style="color: var(--accent-emerald);">GET /api/v1/reseller/products</code>
+              </div>
+              <div>
+                <span style="color: var(--text-dim);">Balance Endpoint:</span><br>
+                <code style="color: var(--warning);">GET /api/v1/reseller/me</code>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Products & Plan IDs -->
+          <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+              <div>
+                <h4 style="margin: 0 0 0.25rem 0;">Available Products &amp; Plan IDs</h4>
+                <p style="font-size: 0.78rem; color: var(--text-dim); margin: 0;">Pass <code>plan_id</code> in your <code>POST /api/v1/reseller/create-key</code> payload.</p>
+              </div>
+              <input type="text" id="res-catalog-search" class="form-input" placeholder="Filter product or plan..." style="width: 220px; height: 36px; font-size: 0.8rem;" oninput="filterResellerCatalogTable()">
+            </div>
+
+            <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
+              <table class="table-custom" style="font-size: 0.82rem;">
+                <thead>
+                  <tr>
+                    <th>Product Name</th>
+                    <th>Plan Duration</th>
+                    <th>Plan ID</th>
+                    <th>Retail Price</th>
+                    <th>Wholesale Price</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="res-catalog-tbody">
+                  <tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">Loading product and plan catalog...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 3. Interactive Tester -->
+          <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <h4 style="margin: 0 0 0.3rem 0;">Interactive API Key Generator</h4>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0 0 1rem 0;">Test live key issuance directly from your browser using your wholesale balance.</p>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+              <div>
+                <label class="form-label">Product &amp; Plan</label>
+                <select id="res-test-plan-select" class="form-select" onchange="updateResellerTestPricePreview()">
+                  <option value="">Loading products...</option>
+                </select>
+              </div>
+              <div>
+                <label class="form-label">Count</label>
+                <select id="res-test-count-select" class="form-select" onchange="updateResellerTestPricePreview()">
+                  <option value="1">1 Key</option>
+                  <option value="2">2 Keys</option>
+                  <option value="3">3 Keys</option>
+                  <option value="5">5 Keys</option>
+                </select>
+              </div>
+              <div>
+                <div id="res-test-price-tag" style="font-size: 0.88rem; color: var(--accent-emerald); font-weight: 700; height: 40px; display: flex; align-items: center;">
+                  Wholesale: NPR 0.00
+                </div>
+              </div>
+              <div>
+                <button type="button" id="btn-exec-res-api-test" class="btn btn-primary btn-block" onclick="executeResellerApiTestKey()">
+                  Generate Key via API
+                </button>
+              </div>
+            </div>
+
+            <div id="res-test-result-box" class="card-inner-box" style="display: none; margin-top: 1rem; padding: 1rem; border-color: var(--accent-emerald) !important; border-radius: var(--radius-sm);">
+              <div style="font-size: 0.82rem; color: var(--accent-emerald); font-weight: 700; margin-bottom: 0.4rem;">API Key Generated</div>
+              <div id="res-test-result-keys" style="font-family: var(--font-mono); font-size: 1rem; word-break: break-all;"></div>
+            </div>
+          </div>
+
+          <!-- 4. Code Snippets -->
+          <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+              <div style="font-size: 0.88rem; font-weight: 700;">Integration Examples</div>
+              <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('curl')" id="tab-btn-curl" style="background: var(--primary); color: #fff;">cURL</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('python')" id="tab-btn-python">Python</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('node')" id="tab-btn-node">Node.js</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('php')" id="tab-btn-php">PHP</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('bot')" id="tab-btn-bot">Bot Example</button>
+              </div>
+            </div>
+            <pre id="res-code-snippet-pre" style="background: #05070c; color: #7dd3fc; padding: 1rem; border-radius: var(--radius-sm); font-size: 0.78rem; overflow-x: auto; margin: 0; line-height: 1.5; font-family: var(--font-mono);"></pre>
+          </div>
+
+          <!-- 5. Recent API Logs -->
+          <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem;">API Key Generation History</h4>
+          <div class="table-responsive">
+            <table class="table-custom">
               <thead>
                 <tr>
-                  <th>Product Name</th>
-                  <th>Plan Duration</th>
-                  <th>Plan ID (Send this)</th>
-                  <th>Retail Price</th>
-                  <th>Your Wholesale Price</th>
-                  <th>Action</th>
+                  <th>Order Code</th>
+                  <th>Product &amp; Plan</th>
+                  <th>License Key</th>
+                  <th>Amount (NPR)</th>
+                  <th>Date</th>
+                  <th>Status</th>
                 </tr>
               </thead>
-              <tbody id="res-catalog-tbody">
-                <tr>
-                  <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-                    Loading product and plan catalog...
-                  </td>
-                </tr>
+              <tbody id="res-api-logs-tbody">
+                <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading API key history...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
-
-        <!-- 3. Interactive API Key Generator Tester -->
-        <div style="background: rgba(13, 18, 30, 0.75); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-          <h4 style="color: #fff; margin: 0 0 0.3rem 0; font-size: 0.95rem;">⚡ Interactive API Key Generator (Test Console)</h4>
-          <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0 0 1rem 0;">
-            Simulate a live API call directly from your browser. Your wholesale wallet balance will be charged at your reseller rate.
-          </p>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; align-items: end;">
-            <div>
-              <label style="display: block; font-size: 0.76rem; color: var(--text-dim); margin-bottom: 0.35rem;">Select Product & Plan</label>
-              <select id="res-test-plan-select" class="form-input" style="height: 40px; font-size: 0.85rem;" onchange="updateResellerTestPricePreview()">
-                <option value="">Loading products...</option>
-              </select>
-            </div>
-            <div>
-              <label style="display: block; font-size: 0.76rem; color: var(--text-dim); margin-bottom: 0.35rem;">Count</label>
-              <select id="res-test-count-select" class="form-input" style="height: 40px; font-size: 0.85rem;" onchange="updateResellerTestPricePreview()">
-                <option value="1">1 Key</option>
-                <option value="2">2 Keys</option>
-                <option value="3">3 Keys</option>
-                <option value="5">5 Keys</option>
-              </select>
-            </div>
-            <div>
-              <div id="res-test-price-tag" style="font-size: 0.85rem; color: #34d399; font-weight: 700; height: 40px; display: flex; align-items: center;">
-                Wholesale: NPR 0.00
-              </div>
-            </div>
-            <div>
-              <button type="button" id="btn-exec-res-api-test" class="btn btn-primary btn-block btn-glow" onclick="executeResellerApiTestKey()" style="height: 40px; font-size: 0.85rem;">
-                🚀 Generate Key via API
-              </button>
-            </div>
-          </div>
-
-          <!-- Result Celebration Box -->
-          <div id="res-test-result-box" style="display: none; margin-top: 1rem; padding: 1rem; background: #000; border: 1px solid #34d399; border-radius: 6px;">
-            <div style="font-size: 0.82rem; color: #34d399; font-weight: 700; margin-bottom: 0.4rem;">
-              ✅ API Key Successfully Generated!
-            </div>
-            <div id="res-test-result-keys" style="font-family: var(--font-mono); font-size: 1.1rem; color: #fff; font-weight: 800; word-break: break-all;"></div>
-          </div>
-        </div>
-
-        <!-- 4. Code Snippet Tabs -->
-        <div style="background: #02040a; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
-            <div style="font-size: 0.85rem; color: var(--text-main); font-weight: 700;">💻 Integration Code Examples & Bot Guide</div>
-            <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-              <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('curl')" id="tab-btn-curl" style="padding: 3px 8px; font-size: 0.75rem; background: var(--primary); color: #fff;">cURL</button>
-              <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('python')" id="tab-btn-python" style="padding: 3px 8px; font-size: 0.75rem;">Python</button>
-              <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('node')" id="tab-btn-node" style="padding: 3px 8px; font-size: 0.75rem;">Node.js</button>
-              <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('php')" id="tab-btn-php" style="padding: 3px 8px; font-size: 0.75rem;">PHP</button>
-              <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('bot')" id="tab-btn-bot" style="padding: 3px 8px; font-size: 0.75rem;">🤖 Bot Example</button>
-            </div>
-          </div>
-          <pre id="res-code-snippet-pre" style="background: #000; color: #7dd3fc; padding: 1rem; border-radius: 6px; font-size: 0.78rem; overflow-x: auto; margin: 0; line-height: 1.5; font-family: var(--font-mono);"></pre>
-        </div>
-
-        <!-- 5. Recent API Key Generations Table -->
-        <h4 style="color: var(--text-main); font-size: 0.95rem; margin-bottom: 0.75rem;">// YOUR API KEY GENERATION HISTORY</h4>
-        <div class="table-responsive">
-          <table class="table-custom">
-            <thead>
-              <tr>
-                <th>Order Code</th>
-                <th>Product & Plan</th>
-                <th>License Key</th>
-                <th>Amount (NPR)</th>
-                <th>Date</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="res-api-logs-tbody">
-              <tr>
-                <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">
-                  Loading API key history...
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
       </div>
-    </div>
 
-      <!-- TAB 5: REFERRAL PROGRAM (INVITE & EARN REWARDS OFFER) -->
+      <!-- TAB 5: REFERRAL PROGRAM -->
       <div id="tab-pane-referrals" class="tab-pane-content" style="display:none;">
-        <div id="sec-referrals" class="product-card" style="padding: 1.8rem; margin-bottom: 2rem; border-color: rgba(52, 211, 153, 0.35); background: radial-gradient(ellipse at 90% 10%, rgba(52, 211, 153, 0.08) 0%, rgba(10, 14, 24, 0.98) 70%), #070a14; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-          
-          <!-- Glowing Referral Offer Hero Banner -->
-          <div class="refer-offer-hero" style="margin-bottom: 1.6rem;">
+        <div id="sec-referrals" class="card" style="padding: 1.85rem; margin-bottom: 2rem;">
+          <div class="refer-offer-hero" style="margin-bottom: 1.5rem;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
               <div>
-                <span id="ref-reward-tag" class="badge" style="background: rgba(255, 0, 85, 0.2); border: 1.5px solid #ff0055; color: #ff0055; font-weight: 800; letter-spacing: 1px; font-size: 0.76rem; margin-bottom: 0.5rem; display: inline-block;">
-                  🔥 DOUBLE WALLET CASH OFFER ACTIVE
+                <span id="ref-reward-tag" class="badge badge-undetected" style="margin-bottom: 0.6rem;">
+                  DOUBLE WALLET BONUS ACTIVE
                 </span>
-                <h2 style="font-family: var(--font-heading); color: var(--text-main); font-size: 1.55rem; margin: 0 0 0.4rem 0; font-weight: 800;">
-                  GIVE NPR 50, GET NPR 50 FREE WALLET BALANCE!
+                <h2 style="font-size: 1.5rem; margin: 0 0 0.4rem 0;">
+                  Give NPR 50, Get NPR 50 Wallet Balance
                 </h2>
-                <p style="font-size: 0.88rem; color: #cbd5e1; margin: 0; max-width: 680px; line-height: 1.5;">
-                  Share your exclusive referral code or direct invite link with gamer friends. When your friend registers and makes their first purchase, <strong style="color: #34d399;">BOTH of you instantly receive free wallet credits</strong> directly into your accounts!
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0; max-width: 660px;">
+                  Share your referral code or invite link. When your friend registers and completes their first store purchase, <strong style="color: var(--accent-emerald);">both accounts receive instant wallet credit</strong>.
                 </p>
               </div>
-              <div id="ref-quota-pill" style="padding: 0.5rem 1rem; border-radius: 999px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); color: #34d399; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem;">
-                <span>🟢</span> <span id="ref-quota-text">Monthly Quota: 1 / 1 Available</span>
+              <div id="ref-quota-pill" class="badge badge-undetected" style="padding: 0.45rem 0.9rem;">
+                <span id="ref-quota-text">Monthly Quota: 1 / 1 Available</span>
               </div>
             </div>
 
-            <!-- 3-Step Visual Offer Progression -->
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
               <div class="refer-step-box">
-                <div style="font-size: 1.8rem; margin-bottom: 0.3rem;">📤</div>
-                <div style="font-weight: 800; color: #00f0ff; font-size: 0.9rem;">1. Share Code / Link</div>
-                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem;">Send your unique referral code or link to your friends or gaming team.</div>
+                <div style="font-weight: 700; color: var(--accent-cyan); font-size: 0.9rem;">1. Share Code or Link</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Send your referral code or registration URL to friends.</div>
               </div>
               <div class="refer-step-box">
-                <div style="font-size: 1.8rem; margin-bottom: 0.3rem;">🎮</div>
-                <div style="font-weight: 800; color: #ff0055; font-size: 0.9rem;">2. Friend Buys Any Key</div>
-                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem;">Your friend registers and purchases or claims any game cheat from the store.</div>
+                <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">2. Friend Purchases Any Key</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Your friend registers and places their first order.</div>
               </div>
               <div class="refer-step-box">
-                <div style="font-size: 1.8rem; margin-bottom: 0.3rem;">💰</div>
-                <div style="font-weight: 800; color: #34d399; font-size: 0.9rem;">3. Both Get Instant Cash</div>
-                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.25rem;">Free NPR credits unlocked immediately for both wallets with zero delay!</div>
+                <div style="font-weight: 700; color: var(--accent-emerald); font-size: 0.9rem;">3. Both Receive Credit</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Bonus NPR credits unlock automatically for both wallets.</div>
               </div>
             </div>
           </div>
 
-          <!-- Referral Link & Code Share Boxes -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 1.75rem;">
-            <!-- Card 1: Unique Code -->
-            <div style="background: #040814; border: 1.5px solid rgba(52, 211, 153, 0.4); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: 0 0 15px rgba(52, 211, 153, 0.08);">
-              <div style="font-size: 0.76rem; color: #34d399; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 0.5rem;">
-                YOUR UNIQUE REFERRAL CODE
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-emerald); text-transform: uppercase; font-weight: 700; margin-bottom: 0.5rem;">
+                Your Referral Code
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <input type="text" id="dash-ref-code" readonly value="..." style="flex: 1; height: 44px; background: #080d1e; border: 1px solid rgba(52, 211, 153, 0.5); color: #34d399; font-family: var(--font-mono); font-size: 1.25rem; font-weight: 800; letter-spacing: 2px; text-align: center; border-radius: 8px; outline: none; cursor: pointer;" onclick="copyReferralCode()" title="Click to copy code">
-                <button type="button" id="btn-copy-ref-code" class="btn btn-primary btn-sm btn-glow" onclick="copyReferralCode()" style="height: 44px; white-space: nowrap; padding: 0 1.25rem; background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399;">
-                  📋 Copy Code
-                </button>
+                <input type="text" id="dash-ref-code" readonly value="..." class="form-input" style="flex: 1; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; letter-spacing: 2px; text-align: center; color: var(--accent-emerald); cursor: pointer;" onclick="copyReferralCode()">
+                <button type="button" id="btn-copy-ref-code" class="btn btn-success btn-sm" onclick="copyReferralCode()">Copy</button>
               </div>
-              <div style="font-size: 0.73rem; color: var(--text-dim); margin-top: 0.45rem;">
-                Tap code to copy instantly. Friend enters this during registration.
+              <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.45rem;">
+                Friend enters this code during registration.
               </div>
             </div>
 
-            <!-- Card 2: Unique Link & Quick Share -->
-            <div style="background: #040814; border: 1.5px solid rgba(0, 240, 255, 0.4); border-radius: var(--radius-md); padding: 1.25rem; box-shadow: 0 0 15px rgba(0, 240, 255, 0.08);">
-              <div style="font-size: 0.76rem; color: #00f0ff; text-transform: uppercase; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 0.5rem;">
-                YOUR DIRECT REGISTRATION LINK
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; margin-bottom: 0.5rem;">
+                Direct Invite Link
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <input type="text" id="dash-ref-link" readonly value="..." style="flex: 1; height: 44px; background: #080d1e; border: 1px solid rgba(0, 240, 255, 0.45); color: #38bdf8; font-family: var(--font-mono); font-size: 0.84rem; padding: 0 0.85rem; border-radius: 8px; outline: none; cursor: pointer;" onclick="copyReferralLink()" title="Click to copy link">
-                <button type="button" id="btn-copy-ref-link" class="btn btn-outline btn-sm" onclick="copyReferralLink()" style="height: 44px; white-space: nowrap; padding: 0 1.25rem; border-color: #00f0ff; color: #00f0ff;">
-                  🔗 Copy Link
-                </button>
+                <input type="text" id="dash-ref-link" readonly value="..." class="form-input" style="flex: 1; font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-cyan); cursor: pointer;" onclick="copyReferralLink()">
+                <button type="button" id="btn-copy-ref-link" class="btn btn-outline btn-sm" onclick="copyReferralLink()">Copy</button>
               </div>
-              <div style="display: flex; gap: 0.6rem; align-items: center; margin-top: 0.65rem; flex-wrap: wrap;">
-                <span style="font-size: 0.75rem; color: var(--text-dim); font-weight: 700;">1-Click Share:</span>
-                <a id="ref-share-wa" href="#" target="_blank" class="btn btn-outline btn-sm" style="padding: 3px 10px; font-size: 0.74rem; border-color: #25d366; color: #25d366;">
-                  💬 WhatsApp
-                </a>
-                <a id="ref-share-tg" href="#" target="_blank" class="btn btn-outline btn-sm" style="padding: 3px 10px; font-size: 0.74rem; border-color: #0088cc; color: #0088cc;">
-                  ✈️ Telegram
-                </a>
+              <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.65rem; flex-wrap: wrap;">
+                <span style="font-size: 0.74rem; color: var(--text-dim); font-weight: 600;">Share:</span>
+                <a id="ref-share-wa" href="#" target="_blank" class="btn btn-outline btn-sm" style="padding: 3px 10px; font-size: 0.74rem; border-color: #25d366; color: #25d366;">WhatsApp</a>
+                <a id="ref-share-tg" href="#" target="_blank" class="btn btn-outline btn-sm" style="padding: 3px 10px; font-size: 0.74rem; border-color: #0088cc; color: #38bdf8;">Telegram</a>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 3 Metric Statistics Cards -->
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.75rem;">
-          <div style="background: rgba(13, 13, 21, 0.75); border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1rem 1.25rem;">
-            <div style="font-size: 0.74rem; color: var(--text-dim); text-transform: uppercase;">This Month's Limit</div>
-            <div id="stat-ref-month" style="font-family: var(--font-heading); font-size: 1.45rem; color: var(--text-main); font-weight: 800; margin-top: 0.25rem;">
-              1 Person / Month
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1rem 1.2rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Monthly Limit</div>
+              <div id="stat-ref-month" style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem;">1 Person / Month</div>
+              <div id="stat-ref-remaining" style="font-size: 0.74rem; color: var(--accent-emerald); margin-top: 0.2rem;">1 remaining</div>
             </div>
-            <div id="stat-ref-remaining" style="font-size: 0.73rem; color: #34d399; margin-top: 0.2rem;">
-              1 remaining this month
+
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1rem 1.2rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Total Bonus Earned</div>
+              <div id="stat-ref-earned" style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--accent-emerald); font-weight: 700; margin-top: 0.25rem;">NPR 0.00</div>
+              <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.2rem;">Credited automatically</div>
+            </div>
+
+            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1rem 1.2rem;">
+              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Friends Referred</div>
+              <div id="stat-ref-total" style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--primary); font-weight: 700; margin-top: 0.25rem;">0 Players</div>
+              <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.2rem;">All-time completed referrals</div>
             </div>
           </div>
 
-          <div style="background: rgba(13, 13, 21, 0.75); border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1rem 1.25rem;">
-            <div style="font-size: 0.74rem; color: var(--text-dim); text-transform: uppercase;">Total Bonus Earned</div>
-            <div id="stat-ref-earned" style="font-family: var(--font-heading); font-size: 1.45rem; color: #34d399; font-weight: 800; margin-top: 0.25rem;">
-              NPR 0.00
-            </div>
-            <div style="font-size: 0.73rem; color: var(--text-dim); margin-top: 0.2rem;">
-              Credited automatically
-            </div>
+          <h4 style="font-size: 0.95rem; margin-bottom: 0.75rem;">Referred Friends</h4>
+          <div class="table-responsive">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th>Friend</th>
+                  <th>Email</th>
+                  <th>Bonus Earned</th>
+                  <th>Date Joined</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="referral-history-tbody">
+                <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading referral records...</td></tr>
+              </tbody>
+            </table>
           </div>
-
-          <div style="background: rgba(13, 13, 21, 0.75); border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1rem 1.25rem;">
-            <div style="font-size: 0.74rem; color: var(--text-dim); text-transform: uppercase;">Friends Referred</div>
-            <div id="stat-ref-total" style="font-family: var(--font-heading); font-size: 1.45rem; color: var(--primary); font-weight: 800; margin-top: 0.25rem;">
-              0 Players
-            </div>
-            <div style="font-size: 0.73rem; color: var(--text-dim); margin-top: 0.2rem;">
-              All-time completed referrals
-            </div>
-          </div>
-        </div>
-
-        <!-- Referral History Table -->
-        <h4 style="color: var(--text-main); font-size: 0.95rem; margin-bottom: 0.75rem;">// YOUR REFERRED FRIENDS</h4>
-        <div class="table-responsive">
-          <table class="table-custom">
-            <thead>
-              <tr>
-                <th>Friend</th>
-                <th>Email</th>
-                <th>Bonus Earned</th>
-                <th>Date Joined</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="referral-history-tbody">
-              <tr>
-                <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">
-                  Loading referral records...
-                </td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </div>
-    </div>
 
       <!-- TAB 4: ORDER HISTORY -->
       <div id="tab-pane-history" class="tab-pane-content" style="display:none;">
-        <div class="product-card" style="padding: 2rem;">
+        <div class="card" style="padding: 1.85rem;">
           <div class="section-head" style="margin-bottom: 1.25rem;">
             <div>
-              <h3 style="color: var(--text-main);">// ORDER HISTORY</h3>
-              <p style="font-size: 0.88rem; color: var(--text-muted);">Complete record of all orders and license key allocations</p>
+              <span class="section-eyebrow">Purchases</span>
+              <h3>Order History</h3>
+              <p style="font-size: 0.86rem; color: var(--text-muted);">Complete record of orders and license allocations.</p>
             </div>
           </div>
 
@@ -866,11 +758,7 @@
                 </tr>
               </thead>
               <tbody id="orders-table-body">
-                <tr>
-                  <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-                    Loading orders...
-                  </td>
-                </tr>
+                <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">Loading orders...</td></tr>
               </tbody>
             </table>
           </div>
@@ -884,16 +772,15 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border: none; padding: 0; justify-content: space-between;">
-        <div>&copy; 2025 White X Store. Elite Undetected Software.</div>
-        <div>24/7 Discord & WhatsApp Customer Support</div>
+        <div>&copy; 2026 White X Store. Elite Undetected Software.</div>
+        <div>24/7 Discord &amp; WhatsApp Customer Support</div>
       </div>
     </div>
   </footer>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js"></script>
-  <script src="/assets/js/vanta.globe.min.js"></script>
-  <script src="/assets/js/3d-scene.js"></script>
+  <script src="/assets/js/three.r134.min.js" defer></script>
+  <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let currentDashTab = 'dashboard';
     let dashCatalogProducts = [];
@@ -903,7 +790,6 @@
     window.currentDashUser = null;
 
     document.addEventListener('DOMContentLoaded', async () => {
-      // Authenticate
       const userRes = await fetch('/api/auth/me', { credentials: 'include' });
       const authData = await userRes.json();
 
@@ -917,8 +803,6 @@
       loadUserOrders();
       loadUserReferrals();
       startDeliveryPolling();
-
-      // Initialize tabs
       initDashHashRouting();
     });
 
@@ -931,14 +815,13 @@
       const userPhoneEl = document.getElementById('dash-user-phone');
       if (userPhoneEl) userPhoneEl.textContent = user.phone || 'N/A';
 
-      // Instantly sync top navbar & mobile drawer with client/reseller profile
       if (typeof renderLoggedInNav === 'function') renderLoggedInNav(user);
       if (typeof updateDrawerWithUser === 'function') updateDrawerWithUser(user);
 
       const statEmail = document.getElementById('stat-row-email');
       if (statEmail) statEmail.textContent = user.email;
 
-      const formattedBal = (typeof formatWalletBalance === 'function') 
+      const formattedBal = (typeof formatWalletBalance === 'function')
         ? formatWalletBalance(user.wallet_balance, window.Store ? Store.currency : 'NPR')
         : `NPR ${parseFloat(user.wallet_balance || 0).toLocaleString()}`;
 
@@ -947,11 +830,9 @@
       const statBal = document.getElementById('stat-row-balance');
       if (statBal) statBal.textContent = formattedBal;
 
-      // Overview Quick Card Balance
       const overviewBal = document.getElementById('overview-wallet-bal');
       if (overviewBal) overviewBal.textContent = formattedBal;
 
-      // Member since date
       const memberSinceEl = document.getElementById('dash-member-since');
       if (memberSinceEl) {
         if (user.created_at) {
@@ -959,16 +840,14 @@
           const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
           memberSinceEl.textContent = `Member since ${d.getDate()} ${monthNames[d.getMonth()]} ${d.getFullYear()}`;
         } else {
-          memberSinceEl.textContent = 'VIP Verified Member';
+          memberSinceEl.textContent = 'Verified Member';
         }
       }
 
-      // Initials badge (Screenshot 1: Initial letter W or VIP)
       const initials = (typeof getUserInitials === 'function') ? getUserInitials(user.name) : 'WX';
       const avatarEl = document.getElementById('dash-avatar-initials');
       if (avatarEl) avatarEl.textContent = initials.substring(0, 1) || 'W';
 
-      // Tab Deposit & Wallet balances breakdown
       const balNpr = parseFloat(user.wallet_balance || 0);
       const nprRate = (window.Store && Store.rates && Store.rates.NPR) ? Store.rates.NPR : 134.50;
       const inrRate = (window.Store && Store.rates && Store.rates.INR) ? Store.rates.INR : 84.00;
@@ -982,7 +861,6 @@
       const depInr = document.getElementById('deposit-bal-inr');
       if (depInr) depInr.textContent = `₹${balInr.toFixed(2)}`;
 
-      // In-page profile form prefill
       const inName = document.getElementById('dash-inline-name');
       if (inName) inName.value = user.name || '';
       const inPhone = document.getElementById('dash-inline-phone');
@@ -990,7 +868,6 @@
       const inEmail = document.getElementById('dash-inline-email');
       if (inEmail) inEmail.value = user.email || '';
 
-      // UID Badge
       const uidEl = document.getElementById('dash-user-uid');
       if (uidEl && user.id) {
         uidEl.textContent = `UID: #WX-${String(user.id).padStart(4, '0')}`;
@@ -1023,9 +900,6 @@
       });
     }
 
-    /* ==========================================================
-       DASHBOARD CATEGORY TABS & HASH ROUTING SYSTEM
-       ========================================================== */
     function initDashHashRouting() {
       const hash = (window.location.hash || '').replace('#', '').toLowerCase();
       if (hash) {
@@ -1065,12 +939,10 @@
       }
       currentDashTab = tabId;
 
-      // Update Tab Buttons in Header Bar
       document.querySelectorAll('.dash-cat-tab-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
       });
 
-      // Show/Hide Tab Panes
       validTabs.forEach(id => {
         const pane = document.getElementById(`tab-pane-${id}`);
         if (pane) {
@@ -1078,7 +950,6 @@
         }
       });
 
-      // Sync Bottom Navigation
       document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
       if (tabId === 'dashboard') {
         const b = document.getElementById('bnav-store'); if (b) b.classList.add('active');
@@ -1095,100 +966,6 @@
       }
     }
 
-    /* ==========================================================
-       CATALOG TAB PRODUCT LOADER & CATEGORY FILTER
-       ========================================================== */
-    async function loadCatalogProducts() {
-      const grid = document.getElementById('catalog-products-grid');
-      if (!grid) return;
-
-      try {
-        const res = await fetch('/api/products/list', { credentials: 'include' });
-        if (!res.ok) throw new Error('Failed to load store catalog');
-        const data = await res.json();
-        if (data.success && Array.isArray(data.products)) {
-          dashCatalogProducts = data.products;
-          renderCatalogProducts();
-        }
-      } catch (err) {
-        grid.innerHTML = `
-          <div style="grid-column: 1/-1; text-align: center; padding: 2rem; color: #f87171;">
-            Failed to load products: ${escapeHtml(err.message)}
-          </div>
-        `;
-      }
-    }
-
-    function filterCatalogCategory(cat) {
-      currentCatalogCat = cat;
-      document.querySelectorAll('.cat-filter-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
-      });
-      renderCatalogProducts();
-    }
-
-    function filterCatalogSearch() {
-      renderCatalogProducts();
-    }
-
-    function renderCatalogProducts() {
-      const grid = document.getElementById('catalog-products-grid');
-      if (!grid) return;
-
-      const searchVal = (document.getElementById('catalog-search-input')?.value || '').toLowerCase().trim();
-
-      let filtered = dashCatalogProducts;
-      if (currentCatalogCat !== 'ALL') {
-        filtered = filtered.filter(p => {
-          const cat = (p.category || '').toUpperCase();
-          const target = currentCatalogCat.toUpperCase();
-          if (target === 'FREE') {
-            return cat.includes('FREE') || parseFloat(p.lowest_price_usd || 0) === 0;
-          }
-          return cat.includes(target) || (p.name || '').toUpperCase().includes(target);
-        });
-      }
-
-      if (searchVal) {
-        filtered = filtered.filter(p => 
-          (p.name || '').toLowerCase().includes(searchVal) ||
-          (p.category || '').toLowerCase().includes(searchVal) ||
-          (p.description || '').toLowerCase().includes(searchVal)
-        );
-      }
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-dim); background: rgba(0,0,0,0.25); border-radius: 12px; border: 1px solid rgba(255,255,255,0.06);">
-            <div style="font-size: 2rem; margin-bottom: 0.5rem;">🔍</div>
-            <h4 style="color: #fff; margin-bottom: 0.35rem;">No cheats found matching your criteria</h4>
-            <p style="font-size: 0.85rem; margin: 0;">Try selecting ALL PRODUCTS or clear your search term.</p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(p => {
-        if (typeof render7SProductCardHtml === 'function') {
-          return render7SProductCardHtml(p);
-        }
-        return `
-          <div class="product-card" style="padding: 1.25rem;">
-            <h4>${escapeHtml(p.name)}</h4>
-            <p>${escapeHtml(p.category)}</p>
-            <a href="/products.html" class="btn btn-primary btn-sm">Buy</a>
-          </div>
-        `;
-      }).join('');
-
-      if (typeof updateAllPricesOnPage === 'function') {
-        updateAllPricesOnPage();
-      }
-    }
-
-    /* ==========================================================
-       IN-PAGE USER & RESELLER PROFILE SUBMISSION
-       ========================================================== */
     async function handleInlineProfileSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById('dash-inline-submit-btn');
@@ -1199,25 +976,21 @@
       const confPass = document.getElementById('dash-inline-conf-pass')?.value;
 
       if (!name || name.length < 2) {
-        if (typeof showToast === 'function') showToast('Name must be at least 2 characters', 'error');
-        else alert('Name must be at least 2 characters');
+        showToast('Name must be at least 2 characters', 'error');
         return;
       }
 
       if (newPass) {
         if (newPass.length < 6) {
-          if (typeof showToast === 'function') showToast('New password must be at least 6 characters', 'error');
-          else alert('New password must be at least 6 characters');
+          showToast('New password must be at least 6 characters', 'error');
           return;
         }
         if (newPass !== confPass) {
-          if (typeof showToast === 'function') showToast('New passwords do not match', 'error');
-          else alert('New passwords do not match');
+          showToast('New passwords do not match', 'error');
           return;
         }
         if (!currPass) {
-          if (typeof showToast === 'function') showToast('Please enter your current password to change it', 'error');
-          else alert('Please enter your current password to change it');
+          showToast('Please enter your current password to change it', 'error');
           return;
         }
       }
@@ -1244,50 +1017,43 @@
           throw new Error(data.error || 'Failed to update profile');
         }
 
-        if (typeof showToast === 'function') showToast('Profile updated successfully! ✨', 'success');
-        else alert('Profile updated successfully!');
+        showToast('Profile updated successfully!', 'success');
 
         if (data.user) {
           renderUserInfo(data.user);
-          if (typeof renderLoggedInNav === 'function') {
-            renderLoggedInNav(data.user);
-          }
-          if (typeof updateDrawerWithUser === 'function') {
-            updateDrawerWithUser(data.user);
-          }
+          if (typeof renderLoggedInNav === 'function') renderLoggedInNav(data.user);
+          if (typeof updateDrawerWithUser === 'function') updateDrawerWithUser(data.user);
         }
 
-        // Clear password fields
         if (document.getElementById('dash-inline-curr-pass')) document.getElementById('dash-inline-curr-pass').value = '';
         if (document.getElementById('dash-inline-new-pass')) document.getElementById('dash-inline-new-pass').value = '';
         if (document.getElementById('dash-inline-conf-pass')) document.getElementById('dash-inline-conf-pass').value = '';
       } catch (err) {
-        if (typeof showToast === 'function') showToast(err.message, 'error');
-        else alert(err.message);
+        showToast(err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Update Profile 💾';
+        btn.textContent = 'Update Profile';
       }
     }
 
-    // Export functions to window
     window.switchDashTab = switchDashTab;
-    window.filterCatalogCategory = filterCatalogCategory;
-    window.filterCatalogSearch = filterCatalogSearch;
     window.handleInlineProfileSubmit = handleInlineProfileSubmit;
 
     function escapeHtml(text) {
+      if (typeof window.escapeHtml === 'function' && window.escapeHtml !== escapeHtml) {
+        return window.escapeHtml(text);
+      }
       if (!text) return '';
       return String(text)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
     }
 
     function formatDate(dateStr) {
-      return new Date(dateStr).toLocaleDateString('en-US', { 
+      return new Date(dateStr).toLocaleDateString('en-US', {
         year: 'numeric', month: 'short', day: 'numeric',
         hour: '2-digit', minute: '2-digit'
       });
@@ -1308,14 +1074,12 @@
       try {
         const res = await fetch('/api/orders/my-orders', { credentials: 'include' });
         const data = await res.json();
-
         if (!data.success) return;
 
         const orders = data.orders || [];
         const keysContainer = document.getElementById('keys-container');
         const ordersTbody = document.getElementById('orders-table-body');
 
-        // Populate Screenshot 1 stats rows: purchases count & total spent
         const purchasesEl = document.getElementById('stat-row-purchases');
         if (purchasesEl) purchasesEl.textContent = orders.length;
 
@@ -1332,7 +1096,6 @@
             : `NPR ${Math.round(totalSpentNpr).toLocaleString()}`;
         }
 
-        // Track pending order IDs for polling
         pendingOrderIds.clear();
         orders.forEach(o => {
           if (o.delivery_display_status === 'pending' || o.delivery_display_status === 'failed') {
@@ -1340,7 +1103,6 @@
           }
         });
 
-        // ============ Render License Keys ============
         const deliveredOrders = orders.filter(o => o.license_keys && o.license_keys.length > 0);
         let totalDeliveredKeys = 0;
         deliveredOrders.forEach(o => {
@@ -1357,15 +1119,14 @@
 
         if (deliveredOrders.length === 0 && pendingOrderIds.size === 0) {
           keysContainer.innerHTML = `
-            <div style="text-align: center; padding: 2.5rem; background: var(--bg-card, #0d0d15); border: 1px solid var(--bg-card-border); border-radius: var(--radius-md);">
+            <div class="card-inner-box" style="text-align: center; padding: 2.5rem; border-radius: var(--radius-md);">
               <p style="color: var(--text-dim); margin-bottom: 1rem;">No license keys purchased yet.</p>
-              <a href="/products.html" class="btn btn-outline btn-sm">Explore Cheats & Softwares</a>
+              <a href="/products.html" class="btn btn-outline btn-sm">Explore Panels</a>
             </div>
           `;
         } else {
-          let html = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem;">';
-          
-          // Delivered keys
+          let html = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">';
+
           deliveredOrders.forEach(o => {
             const expiry = o.delivery_expires_at ? formatDate(o.delivery_expires_at) : 'N/A';
             const instructions = getUsageInstructions(o.product_name);
@@ -1373,50 +1134,50 @@
             const isHours = (o.duration_type || '').toLowerCase() === 'hours' || (o.duration_type || '').toLowerCase() === 'hour';
             const durLabel = isHours ? `${durCount} Hour${durCount === 1 ? '' : 's'}` : `${durCount} Day${durCount === 1 ? '' : 's'}`;
             html += `
-              <div class="card-inner-box" style="background: var(--bg-card, #0d0d15); border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1.25rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <strong style="color: var(--text-main, #fff); font-size: 1.05rem;">${escapeHtml(o.product_name)}</strong>
+              <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; gap: 0.5rem;">
+                  <strong style="color: var(--text-main); font-size: 1.05rem;">${escapeHtml(o.product_name)}</strong>
                   <span class="badge badge-undetected">${escapeHtml(o.plan_name)} (${durLabel})</span>
                 </div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.5rem;">
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.65rem;">
                   <span>Expires: ${expiry}</span>
-                  <span>Supplier Cost: $${o.delivery_total_cost ? parseFloat(o.delivery_total_cost).toFixed(2) : 'N/A'}</span>
+                  <span>Cost: $${o.delivery_total_cost ? parseFloat(o.delivery_total_cost).toFixed(2) : 'N/A'}</span>
                 </div>
                 <div style="margin: 0.85rem 0;">
-                  <div style="font-size: 0.72rem; color: var(--primary); font-weight: 700; margin-bottom: 0.25rem;">YOUR LICENSE KEY:</div>
+                  <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 0.3rem;">LICENSE KEY</div>
                   <div class="license-key-pill" style="width: 100%; justify-content: space-between; cursor: pointer;" onclick="copyToClipboard('${escapeHtml(o.license_keys[0])}')">
-                    <span style="font-family: monospace; font-size: 0.9rem;">${escapeHtml(o.license_keys[0])}</span>
-                    <span style="font-size: 0.75rem; color: var(--primary);">📋 COPY</span>
+                    <span style="font-family: var(--font-mono); font-size: 0.88rem; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(o.license_keys[0])}</span>
+                    <span style="font-size: 0.72rem; color: var(--primary);">COPY</span>
                   </div>
                 </div>
                 ${o.license_keys.length > 1 ? `
                   <details style="margin-top: 0.5rem;">
-                    <summary style="cursor: pointer; color: var(--primary); font-size: 0.8rem;">+ ${o.license_keys.length - 1} more key(s)</summary>
-                    <div style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.3rem;">
+                    <summary style="cursor: pointer; color: var(--accent-cyan); font-size: 0.8rem;">+ ${o.license_keys.length - 1} more key(s)</summary>
+                    <div style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
                       ${o.license_keys.slice(1).map(k => `
-                        <div class="license-key-pill" style="cursor: pointer;" onclick="copyToClipboard('${escapeHtml(k)}')">
-                          <span style="font-family: monospace; font-size: 0.85rem;">${escapeHtml(k)}</span>
-                          <span style="font-size: 0.7rem; color: var(--primary);">📋 COPY</span>
+                        <div class="license-key-pill" style="cursor: pointer; width:100%; justify-content:space-between;" onclick="copyToClipboard('${escapeHtml(k)}')">
+                          <span style="font-family: var(--font-mono); font-size: 0.84rem;">${escapeHtml(k)}</span>
+                          <span style="font-size: 0.7rem; color: var(--primary);">COPY</span>
                         </div>
                       `).join('')}
                     </div>
                   </details>
                 ` : ''}
-                <details style="margin-top: 1rem;">
-                  <summary style="cursor: pointer; color: var(--text-muted); font-size: 0.8rem;">📖 Usage Instructions</summary>
-                  <pre style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-dim); white-space: pre-wrap; background: var(--bg-card-inner, rgba(255,255,255,0.03)); padding: 0.75rem; border-radius: var(--radius-sm);">${escapeHtml(instructions)}</pre>
+                <details style="margin-top: 0.85rem;">
+                  <summary style="cursor: pointer; color: var(--text-muted); font-size: 0.8rem;">Usage Instructions</summary>
+                  <pre style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted); white-space: pre-wrap; background: var(--bg-input); padding: 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--bg-card-border);">${escapeHtml(instructions)}</pre>
                 </details>
                 ${o.download_links && o.download_links.length > 0 ? `
                   <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--bg-card-border);">
-                    <div style="font-size: 0.72rem; color: var(--primary); font-weight: 700; margin-bottom: 0.5rem;">📁 Download Links</div>
+                    <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 0.5rem;">DOWNLOAD LINKS</div>
                     <div style="display: flex; flex-direction: column; gap: 0.5rem;">
                       ${o.download_links.map(dl => `
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: var(--bg-card-inner, rgba(255,255,255,0.03)); border: 1px solid var(--bg-card-border); border-radius: var(--radius-sm);">
+                        <div class="card-inner-box" style="display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0.75rem; border-radius: var(--radius-sm); gap: 0.5rem;">
                           <div style="flex: 1; min-width: 0;">
-                            <div style="font-weight: 600; color: var(--text-main, #fff); font-size: 0.85rem;">${escapeHtml(dl.name)}</div>
-                            <a href="${escapeHtml(dl.link)}" target="_blank" style="font-size: 0.75rem; color: var(--primary); text-decoration: none; font-family: monospace; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(dl.link)}</a>
+                            <div style="font-weight: 600; color: var(--text-main); font-size: 0.84rem;">${escapeHtml(dl.name)}</div>
+                            <a href="${escapeHtml(dl.link)}" target="_blank" style="font-size: 0.75rem; color: var(--accent-cyan); font-family: var(--font-mono); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(dl.link)}</a>
                           </div>
-                          <button class="btn btn-outline btn-sm" onclick="copyToClipboard('${escapeHtml(dl.link)}')" style="font-size: 0.7rem; white-space: nowrap;">📋 Copy Link</button>
+                          <button class="btn btn-outline btn-sm" onclick="copyToClipboard('${escapeHtml(dl.link)}')" style="font-size: 0.72rem; white-space: nowrap;">Copy</button>
                         </div>
                       `).join('')}
                     </div>
@@ -1430,11 +1191,10 @@
             `;
           });
 
-          // Pending/Failed deliveries
-          const pendingOrders = orders.filter(o => 
+          const pendingOrders = orders.filter(o =>
             o.delivery_display_status === 'pending' || o.delivery_display_status === 'failed' || o.delivery_display_status === 'flagged'
           );
-          
+
           pendingOrders.forEach(o => {
             const isPending = o.delivery_display_status === 'pending';
             const isFailed = o.delivery_display_status === 'failed';
@@ -1442,13 +1202,13 @@
             const durCount = parseInt(o.days, 10) || 1;
             const isHours = (o.duration_type || '').toLowerCase() === 'hours' || (o.duration_type || '').toLowerCase() === 'hour';
             const durLabel = isHours ? `${durCount} Hour${durCount === 1 ? '' : 's'}` : `${durCount} Day${durCount === 1 ? '' : 's'}`;
-            
+
             html += `
-              <div class="card-inner-box" style="background: var(--bg-card, #0d0d15); border: 1px solid ${isFailed || isFlagged ? 'var(--danger)' : 'var(--warning)'}; border-radius: var(--radius-md); padding: 1.25rem;">
+              <div class="card-inner-box" style="border-color: ${isFailed || isFlagged ? 'var(--danger)' : 'var(--warning)'} !important; border-radius: var(--radius-md); padding: 1.25rem;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
-                  <strong style="color: var(--text-main, #fff); font-size: 1.05rem;">${escapeHtml(o.product_name)}</strong>
+                  <strong style="color: var(--text-main); font-size: 1.05rem;">${escapeHtml(o.product_name)}</strong>
                   <span class="badge badge-${isFailed || isFlagged ? 'danger' : 'warning'}">
-                    ${isPending ? '⏳ Preparing...' : isFlagged ? '🔴 Needs Admin Review' : '❌ Failed'}
+                    ${isPending ? 'Preparing...' : isFlagged ? 'Needs Review' : 'Failed'}
                   </span>
                 </div>
                 <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.5rem;">
@@ -1456,26 +1216,22 @@
                   <span>Attempts: ${o.delivery_attempts || 0}/${o.delivery_max_attempts || 5}</span>
                 </div>
                 ${o.delivery_last_error ? `
-                  <div style="margin: 0.75rem 0; padding: 0.75rem; background: rgba(220,38,38,0.1); border: 1px solid var(--danger); border-radius: var(--radius-sm); font-size: 0.75rem; color: var(--danger);">
+                  <div style="margin: 0.75rem 0; padding: 0.75rem; background: var(--danger-soft); border: 1px solid var(--danger); border-radius: var(--radius-sm); font-size: 0.75rem; color: var(--danger);">
                     Error: ${escapeHtml(o.delivery_last_error.substring(0, 200))}
                   </div>
                 ` : ''}
                 ${isPending ? `
-                  <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--primary); font-size: 0.85rem;">
-                    <span class="spinner" style="width: 16px; height: 16px; border: 2px solid var(--primary); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite;"></span>
-                    Your key is being prepared... (auto-refresh in 10s)
+                  <div style="display: flex; align-items: center; gap: 0.75rem; color: var(--accent-cyan); font-size: 0.85rem;">
+                    <span class="spinner" style="width: 16px; height: 16px; border: 2px solid var(--accent-cyan); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite;"></span>
+                    Preparing your license key (auto-refresh in 10s)...
                   </div>
-                  <style>
-                    @keyframes spin { to { transform: rotate(360deg); } }
-                  </style>
                 ` : isFailed ? `
-                  <div style="margin-top: 1rem; color: var(--text-muted); font-size: 0.8rem;">
-                    Delivery failed after ${o.delivery_attempts} attempts. 
-                    <a href="/support.html" style="color: var(--primary);">Contact support</a> for assistance or wait for admin retry.
+                  <div style="margin-top: 0.85rem; color: var(--text-muted); font-size: 0.8rem;">
+                    Delivery failed after ${o.delivery_attempts} attempts. Contact support for assistance.
                   </div>
                 ` : isFlagged ? `
-                  <div style="margin-top: 1rem; color: var(--warning); font-size: 0.8rem;">
-                    ⚠️ Delivery timed out - supplier may have created keys. Admin review required.
+                  <div style="margin-top: 0.85rem; color: var(--warning); font-size: 0.8rem;">
+                    Delivery timed out — admin verification pending.
                   </div>
                 ` : ''}
                 <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); margin-top: 1rem;">
@@ -1485,32 +1241,27 @@
               </div>
             `;
           });
-          
+
           html += '</div>';
           keysContainer.innerHTML = html;
         }
 
-        // ============ Render Orders Table ============
         if (orders.length === 0) {
           ordersTbody.innerHTML = `
-            <tr>
-              <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-                No orders placed yet.
-              </td>
-            </tr>
+            <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">No orders placed yet.</td></tr>
           `;
         } else {
           ordersTbody.innerHTML = orders.map(o => {
             let statusBadge = '<span class="badge badge-warning">Pending</span>';
             if (o.status === 'approved') statusBadge = '<span class="badge badge-undetected">Approved</span>';
             if (o.status === 'rejected') statusBadge = `<span class="badge badge-danger" title="${escapeHtml(o.reject_reason || '')}">Rejected</span>`;
-            if (o.status === 'pending_delivery') statusBadge = '<span class="badge badge-warning">⏳ Preparing</span>';
+            if (o.status === 'pending_delivery') statusBadge = '<span class="badge badge-warning">Preparing</span>';
 
             let deliveryBadge = '';
-            if (o.delivery_display_status === 'delivered') deliveryBadge = '<span class="badge badge-undetected">✅ Delivered</span>';
-            else if (o.delivery_display_status === 'pending') deliveryBadge = '<span class="badge badge-warning">⏳ Pending</span>';
-            else if (o.delivery_display_status === 'failed') deliveryBadge = '<span class="badge badge-danger">❌ Failed</span>';
-            else if (o.delivery_display_status === 'flagged') deliveryBadge = '<span class="badge badge-danger">🔴 Flagged</span>';
+            if (o.delivery_display_status === 'delivered') deliveryBadge = '<span class="badge badge-undetected">Delivered</span>';
+            else if (o.delivery_display_status === 'pending') deliveryBadge = '<span class="badge badge-warning">Pending</span>';
+            else if (o.delivery_display_status === 'failed') deliveryBadge = '<span class="badge badge-danger">Failed</span>';
+            else if (o.delivery_display_status === 'flagged') deliveryBadge = '<span class="badge badge-danger">Flagged</span>';
 
             const durCount = parseInt(o.days, 10) || 1;
             const isHours = (o.duration_type || '').toLowerCase() === 'hours' || (o.duration_type || '').toLowerCase() === 'hour';
@@ -1518,10 +1269,10 @@
 
             return `
               <tr>
-                <td><strong>#${escapeHtml(o.order_code)}</strong></td>
+                <td style="font-family:var(--font-mono);"><strong>#${escapeHtml(o.order_code)}</strong></td>
                 <td>${escapeHtml(o.product_name)}</td>
-                <td>${escapeHtml(o.plan_name)} <span style="font-size: 0.78rem; color: #38bdf8; font-weight: 600;">(${durLabel})</span></td>
-                <td>$${parseFloat(o.amount_usd).toFixed(2)}</td>
+                <td>${escapeHtml(o.plan_name)} <span style="font-size: 0.78rem; color: var(--accent-cyan); font-weight: 600;">(${durLabel})</span></td>
+                <td style="font-family:var(--font-mono);">$${parseFloat(o.amount_usd).toFixed(2)}</td>
                 <td>${statusBadge}</td>
                 <td>${deliveryBadge}</td>
                 <td style="color: var(--text-muted); font-size: 0.82rem;">${formatDate(o.created_at)}</td>
@@ -1529,53 +1280,27 @@
             `;
           }).join('');
         }
-
       } catch (err) {
         console.error('Dashboard load error:', err);
       }
     }
 
-    function copyToClipboard(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        // Show toast notification
-        const toast = document.createElement('div');
-        toast.style.cssText = `
-          position: fixed; bottom: 2rem; right: 2rem; z-index: 9999;
-          background: var(--primary); color: #000; padding: 0.75rem 1.25rem;
-          border-radius: var(--radius-md); font-weight: 600; font-size: 0.85rem;
-          box-shadow: 0 4px 20px rgba(56, 189, 248, 0.4);
-          animation: slideIn 0.3s ease;
-        `;
-        toast.textContent = '✅ Copied to clipboard!';
-        document.body.appendChild(toast);
-        setTimeout(() => {
-          toast.style.animation = 'slideOut 0.3s ease forwards';
-          setTimeout(() => toast.remove(), 300);
-        }, 2000);
-      }).catch(() => {
-        alert('Failed to copy. Please select and copy manually.');
-      });
-    }
-
-    // Start polling for pending deliveries
     function startDeliveryPolling() {
       if (pollingInterval) clearInterval(pollingInterval);
-      
+
       pollingInterval = setInterval(async () => {
         if (pendingOrderIds.size === 0) return;
-        
         try {
           const res = await fetch('/api/orders/my-orders');
           const data = await res.json();
           if (!data.success) return;
-          
+
           const orders = data.orders || [];
           let hasPending = false;
-          
+
           orders.forEach(o => {
             if (pendingOrderIds.has(o.id)) {
               if (o.delivery_display_status === 'delivered') {
-                // Key delivered! Reload page to show key
                 pendingOrderIds.delete(o.id);
                 location.reload();
               } else if (o.delivery_display_status === 'pending' || o.delivery_display_status === 'failed') {
@@ -1583,7 +1308,7 @@
               }
             }
           });
-          
+
           if (!hasPending) {
             clearInterval(pollingInterval);
             pollingInterval = null;
@@ -1591,17 +1316,13 @@
         } catch (e) {
           console.error('Polling error:', e);
         }
-      }, 10000); // Poll every 10 seconds
+      }, 10000);
     }
 
-    // Cleanup on page unload
     window.addEventListener('beforeunload', () => {
       if (pollingInterval) clearInterval(pollingInterval);
     });
 
-    // ==============================================================
-    // REFERRAL PROGRAM FUNCTIONS
-    // ==============================================================
     async function loadUserReferrals() {
       try {
         const res = await fetch('/api/referrals/my-info', { credentials: 'include' });
@@ -1617,21 +1338,16 @@
         if (codeInput) codeInput.value = code;
         if (linkInput) linkInput.value = link;
 
-        // Share links
         const waBtn = document.getElementById('ref-share-wa');
         const tgBtn = document.getElementById('ref-share-tg');
         const refereeReward = (data.settings && data.settings.reward_referee_npr) || 50;
-        const shareText = encodeURIComponent(`🎮 Join White X Store using my referral code ${code} and unlock NPR ${refereeReward} free wallet bonus on your first store purchase! Register here: ${link}`);
+        const shareText = encodeURIComponent(`Join White X Store using my referral code ${code} and unlock NPR ${refereeReward} free wallet bonus on your first store purchase! Register here: ${link}`);
         if (waBtn) waBtn.href = `https://wa.me/?text=${shareText}`;
         if (tgBtn) tgBtn.href = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`Join White X Store and get NPR ${refereeReward} free bonus on your first purchase!`)}`;
 
-        // Reward tag
         const rewardTag = document.getElementById('ref-reward-tag');
-        if (rewardTag) {
-          rewardTag.textContent = `BOTH GET NPR ${refereeReward} ON 1ST PURCHASE`;
-        }
+        if (rewardTag) rewardTag.textContent = `BOTH GET NPR ${refereeReward} ON 1ST PURCHASE`;
 
-        // Stats
         const stats = data.stats || {};
         const earnedEl = document.getElementById('stat-ref-earned');
         const totalEl = document.getElementById('stat-ref-total');
@@ -1641,43 +1357,36 @@
         if (totalEl) totalEl.textContent = `${stats.total_referrals || 0} Player${stats.total_referrals === 1 ? '' : 's'}`;
         if (monthEl) monthEl.textContent = `${stats.monthly_limit || 1} Person / Month`;
 
-        // Quota status pill
         const quotaPill = document.getElementById('ref-quota-pill');
         const statRemaining = document.getElementById('stat-ref-remaining');
 
         if (stats.is_limit_reached) {
           if (quotaPill) {
-            quotaPill.style.background = 'rgba(239, 68, 68, 0.15)';
-            quotaPill.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-            quotaPill.style.color = '#f87171';
-            quotaPill.innerHTML = `<span>🔴</span> <span>Monthly Limit Reached (${stats.referrals_this_month}/${stats.monthly_limit} Used)</span>`;
+            quotaPill.className = 'badge badge-danger';
+            quotaPill.textContent = `Monthly Limit Reached (${stats.referrals_this_month}/${stats.monthly_limit} Used)`;
           }
           if (statRemaining) {
-            statRemaining.style.color = '#f87171';
-            statRemaining.textContent = `0 remaining (Resets 1st of next month)`;
+            statRemaining.style.color = 'var(--danger)';
+            statRemaining.textContent = '0 remaining (Resets 1st of next month)';
           }
         } else {
           if (quotaPill) {
-            quotaPill.style.background = 'rgba(52, 211, 153, 0.12)';
-            quotaPill.style.borderColor = 'rgba(52, 211, 153, 0.35)';
-            quotaPill.style.color = '#34d399';
-            quotaPill.innerHTML = `<span>🟢</span> <span>Monthly Quota: ${stats.remaining_this_month} / ${stats.monthly_limit} Available</span>`;
+            quotaPill.className = 'badge badge-undetected';
+            quotaPill.textContent = `Monthly Quota: ${stats.remaining_this_month} / ${stats.monthly_limit} Available`;
           }
           if (statRemaining) {
-            statRemaining.style.color = '#34d399';
+            statRemaining.style.color = 'var(--accent-emerald)';
             statRemaining.textContent = `${stats.remaining_this_month} available this month`;
           }
         }
 
-        // History Table
         const tbody = document.getElementById('referral-history-tbody');
         if (!tbody) return;
         if (!data.history || data.history.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" style="text-align: center; padding: 2.2rem; color: var(--text-dim);">
-                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🎁</div>
-                <div>No friends referred yet. Share your code or link above to start earning rewards!</div>
+              <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-dim);">
+                No friends referred yet. Share your code or link above to earn rewards.
               </td>
             </tr>`;
           return;
@@ -1686,24 +1395,23 @@
         tbody.innerHTML = data.history.map(h => {
           const isCompleted = (h.status === 'completed');
           const badgeHtml = isCompleted
-            ? `<span class="badge badge-undetected">✅ COMPLETED / REWARDED</span>`
-            : `<span class="badge" style="background: rgba(234, 179, 8, 0.15); border: 1px solid rgba(234, 179, 8, 0.4); color: #facc15;">⏳ AWAITING 1ST PURCHASE</span>`;
+            ? `<span class="badge badge-undetected">COMPLETED</span>`
+            : `<span class="badge badge-warning">AWAITING 1ST PURCHASE</span>`;
           const rewardHtml = isCompleted
-            ? `<span style="color: #34d399; font-weight: 700; font-family: var(--font-heading);">+ NPR ${parseFloat(h.reward_npr).toFixed(2)}</span>`
-            : `<span style="color: #94a3b8; font-size: 0.82rem; font-style: italic;">Unlocks on 1st buy (+NPR ${parseFloat(h.reward_npr).toFixed(2)})</span>`;
+            ? `<span style="color: var(--accent-emerald); font-weight: 700;">+ NPR ${parseFloat(h.reward_npr).toFixed(2)}</span>`
+            : `<span style="color: var(--text-muted); font-size: 0.82rem;">Unlocks on 1st buy (+NPR ${parseFloat(h.reward_npr).toFixed(2)})</span>`;
           const dateStr = formatDate(h.rewarded_at || h.created_at);
 
           return `
             <tr>
-              <td><strong style="color: var(--text-main);">${escapeHtml(h.referee_name)}</strong></td>
-              <td><span style="font-family: var(--font-mono); font-size: 0.85rem; color: #94a3b8;">${escapeHtml(h.referee_email)}</span></td>
+              <td><strong>${escapeHtml(h.referee_name)}</strong></td>
+              <td><span style="font-family: var(--font-mono); font-size: 0.84rem; color: var(--text-muted);">${escapeHtml(h.referee_email)}</span></td>
               <td>${rewardHtml}</td>
               <td style="color: var(--text-dim); font-size: 0.84rem;">${dateStr}</td>
               <td>${badgeHtml}</td>
             </tr>
           `;
         }).join('');
-
       } catch (err) {
         console.error('Error loading referrals:', err);
       }
@@ -1712,42 +1420,15 @@
     function copyReferralCode() {
       const codeInput = document.getElementById('dash-ref-code');
       if (!codeInput || !codeInput.value) return;
-      navigator.clipboard.writeText(codeInput.value).then(() => {
-        showToast(`Referral Code ${codeInput.value} copied to clipboard! 📋`, 'success');
-        const btn = document.getElementById('btn-copy-ref-code');
-        if (btn) {
-          const orig = btn.textContent;
-          btn.textContent = '✓ Copied!';
-          setTimeout(() => { btn.textContent = orig; }, 1800);
-        }
-      }).catch(() => {
-        codeInput.select();
-        document.execCommand('copy');
-        showToast('Copied to clipboard!', 'success');
-      });
+      copyToClipboard(codeInput.value, `Referral Code ${codeInput.value} copied!`);
     }
 
     function copyReferralLink() {
       const linkInput = document.getElementById('dash-ref-link');
       if (!linkInput || !linkInput.value) return;
-      navigator.clipboard.writeText(linkInput.value).then(() => {
-        showToast('Referral invite link copied to clipboard! 🔗', 'success');
-        const btn = document.getElementById('btn-copy-ref-link');
-        if (btn) {
-          const orig = btn.textContent;
-          btn.textContent = '✓ Copied!';
-          setTimeout(() => { btn.textContent = orig; }, 1800);
-        }
-      }).catch(() => {
-        linkInput.select();
-        document.execCommand('copy');
-        showToast('Copied to clipboard!', 'success');
-      });
+      copyToClipboard(linkInput.value, 'Referral invite link copied!');
     }
 
-    // ==============================================================
-    // RESELLER API & DEVELOPER PORTAL LOGIC
-    // ==============================================================
     let globalResellerApiKey = '';
     let globalResellerProducts = [];
     let activeResellerCodeTab = 'curl';
@@ -1764,59 +1445,39 @@
         if (!data.success) return;
 
         globalResellerApiKey = data.credentials?.api_key || '';
-
         const keyInput = document.getElementById('res-dash-api-key');
         if (keyInput) keyInput.value = globalResellerApiKey;
 
         const creds = data.credentials || {};
-
-        // Personal disabled warning banner
         const disabledBanner = document.getElementById('res-portal-disabled-banner');
         if (disabledBanner) {
           disabledBanner.style.display = (creds.api_access_enabled === false) ? 'block' : 'none';
         }
 
-        // Status badge
         const badge = document.getElementById('res-portal-status-badge');
-
         if (badge) {
           if (!creds.global_api_enabled) {
-            badge.style.background = 'rgba(239, 68, 68, 0.2)';
-            badge.style.border = '1px solid #f87171';
-            badge.style.color = '#f87171';
-            badge.textContent = 'STORE API OFFLINE 🔴 (Paused by Admin)';
+            badge.className = 'badge badge-danger';
+            badge.textContent = 'STORE API OFFLINE';
           } else if (!creds.api_access_enabled) {
-            badge.style.background = 'rgba(239, 68, 68, 0.2)';
-            badge.style.border = '1px solid #f87171';
-            badge.style.color = '#f87171';
-            badge.textContent = 'PERSONAL ACCESS DISABLED 🔴 (Paused by Admin)';
+            badge.className = 'badge badge-danger';
+            badge.textContent = 'ACCESS DISABLED';
           } else {
-            badge.style.background = 'rgba(52, 211, 153, 0.15)';
-            badge.style.border = '1px solid #34d399';
-            badge.style.color = '#34d399';
-            badge.textContent = 'ACTIVE & CONNECTED 🟢';
+            badge.className = 'badge badge-undetected';
+            badge.textContent = 'ACTIVE & CONNECTED';
           }
         }
 
-        // Balance tag
         const balTag = document.getElementById('res-portal-balance-tag');
         if (balTag && data.wallet) {
           balTag.textContent = `Wholesale Balance: NPR ${data.wallet.balance_npr.toLocaleString()} ($${data.wallet.balance_usd} USD)`;
         }
 
-        // Render products & plan IDs reference catalog table
         window.globalResellerCatalog = data.catalog || [];
         renderResellerCatalogTable(window.globalResellerCatalog);
-
-        // Render code snippets
         updateResellerCodeSnippets();
-
-        // Render recent logs
         renderResellerApiLogs(data.recent_logs || []);
-
-        // Load plans for the tester
         loadResellerApiTesterProducts();
-
       } catch (err) {
         console.error('Error loading reseller portal:', err);
       }
@@ -1827,44 +1488,33 @@
       if (!tbody) return;
 
       if (!list || list.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-              No active products or plans found in the store catalog.
-            </td>
-          </tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">No active products or plans found.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = list.map(pl => {
-        return `
-          <tr>
-            <td>
-              <div style="font-weight: 700; color: var(--text-main);">${escapeHtml(pl.product_name)}</div>
-              <div style="font-size: 0.72rem; color: var(--text-dim);">${escapeHtml(pl.category || 'Cheat')}</div>
-            </td>
-            <td>
-              <span class="badge badge-undetected" style="font-size: 0.72rem;">${escapeHtml(pl.plan_name)} (${(pl.duration_type || '').toLowerCase() === 'hours' ? pl.days + 'h' : pl.days + 'd'})</span>
-            </td>
-            <td>
-              <div style="display: flex; align-items: center; gap: 0.35rem;">
-                <code style="font-family: var(--font-mono); font-weight: 800; font-size: 0.8rem; background: #000; padding: 2px 7px; border-radius: 4px; color: #38bdf8; letter-spacing: 0.5px;">plan_id: ${pl.plan_id}</code>
-                <button type="button" class="btn btn-outline btn-sm" onclick="copyPlanId(${pl.plan_id})" title="Copy numeric plan_id" style="padding: 1px 6px; font-size: 0.7rem;">📋</button>
-              </div>
-            </td>
-            <td style="color: var(--text-dim); font-size: 0.8rem;">$${pl.retail_price_usd.toFixed(2)}</td>
-            <td>
-              <strong style="color: #34d399;">NPR ${pl.reseller_price_npr.toLocaleString()}</strong>
-              <div style="font-size: 0.72rem; color: var(--text-dim);">$${pl.reseller_price_usd.toFixed(2)} USD</div>
-            </td>
-            <td>
-              <button type="button" class="btn btn-outline btn-sm" onclick="selectPlanForTest(${pl.plan_id})" style="font-size: 0.72rem; padding: 2px 8px; white-space: nowrap; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">
-                ⚡ Select Plan
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+      tbody.innerHTML = list.map(pl => `
+        <tr>
+          <td>
+            <div style="font-weight: 600;">${escapeHtml(pl.product_name)}</div>
+            <div style="font-size: 0.72rem; color: var(--text-dim);">${escapeHtml(pl.category || 'Software')}</div>
+          </td>
+          <td><span class="badge badge-undetected" style="font-size: 0.7rem;">${escapeHtml(pl.plan_name)} (${(pl.duration_type || '').toLowerCase() === 'hours' ? pl.days + 'h' : pl.days + 'd'})</span></td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+              <code style="font-family: var(--font-mono); font-weight: 700; font-size: 0.78rem; color: var(--accent-cyan);">plan_id: ${pl.plan_id}</code>
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyPlanId(${pl.plan_id})" style="padding: 1px 6px; font-size: 0.7rem;">Copy</button>
+            </div>
+          </td>
+          <td style="color: var(--text-dim);">$${pl.retail_price_usd.toFixed(2)}</td>
+          <td>
+            <strong style="color: var(--accent-emerald);">NPR ${pl.reseller_price_npr.toLocaleString()}</strong>
+            <div style="font-size: 0.72rem; color: var(--text-dim);">$${pl.reseller_price_usd.toFixed(2)} USD</div>
+          </td>
+          <td>
+            <button type="button" class="btn btn-outline btn-sm" onclick="selectPlanForTest(${pl.plan_id})" style="font-size: 0.72rem;">Select</button>
+          </td>
+        </tr>
+      `).join('');
     }
 
     function filterResellerCatalogTable() {
@@ -1874,30 +1524,21 @@
         renderResellerCatalogTable(window.globalResellerCatalog);
         return;
       }
-      const filtered = window.globalResellerCatalog.filter(pl => {
-        return (pl.product_name || '').toLowerCase().includes(q) ||
-               (pl.plan_name || '').toLowerCase().includes(q) ||
-               String(pl.plan_id).includes(q) ||
-               (pl.category || '').toLowerCase().includes(q);
-      });
+      const filtered = window.globalResellerCatalog.filter(pl =>
+        (pl.product_name || '').toLowerCase().includes(q) ||
+        (pl.plan_name || '').toLowerCase().includes(q) ||
+        String(pl.plan_id).includes(q) ||
+        (pl.category || '').toLowerCase().includes(q)
+      );
       renderResellerCatalogTable(filtered);
     }
 
     function copyPlanId(id) {
-      navigator.clipboard.writeText(String(id)).then(() => {
-        showToast(`Copied plan_id: ${id} 📋`, 'success');
-      }).catch(() => {
-        prompt('Copy plan_id:', id);
-      });
+      copyToClipboard(String(id), `Copied plan_id: ${id}`);
     }
 
     function copyResellerHeader() {
-      const headerStr = `X-API-Key: ${globalResellerApiKey}`;
-      navigator.clipboard.writeText(headerStr).then(() => {
-        showToast('Header copied: X-API-Key 📋', 'success');
-      }).catch(() => {
-        prompt('Copy header:', headerStr);
-      });
+      copyToClipboard(`X-API-Key: ${globalResellerApiKey}`, 'Header copied: X-API-Key');
     }
 
     function selectPlanForTest(planId) {
@@ -1906,7 +1547,7 @@
         select.value = String(planId);
         updateResellerTestPricePreview();
         select.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showToast(`Selected Plan #${planId} for testing! 🚀`, 'info');
+        showToast(`Selected Plan #${planId} for testing`, 'info');
       }
     }
 
@@ -1916,47 +1557,29 @@
       if (!input) return;
       if (input.type === 'password') {
         input.type = 'text';
-        if (btn) btn.textContent = '🙈';
+        if (btn) btn.textContent = 'Hide';
       } else {
         input.type = 'password';
-        if (btn) btn.textContent = '👁️';
+        if (btn) btn.textContent = 'Show';
       }
     }
 
     function copyResellerApiKey() {
       if (!globalResellerApiKey) return;
-      navigator.clipboard.writeText(globalResellerApiKey).then(() => {
-        showToast('API Key copied to clipboard! 📋 Keep it secret.', 'success');
-        const btn = document.getElementById('btn-copy-res-key');
-        if (btn) {
-          const orig = btn.textContent;
-          btn.textContent = '✓ Copied!';
-          setTimeout(() => { btn.textContent = orig; }, 1800);
-        }
-      }).catch(() => {
-        prompt('Copy API Key:', globalResellerApiKey);
-      });
+      copyToClipboard(globalResellerApiKey, 'API Key copied! Keep it secret.');
     }
 
     function copyResellerEndpoint() {
-      const url = `${window.location.origin}/api/v1/reseller/create-key`;
-      navigator.clipboard.writeText(url).then(() => {
-        showToast('API Endpoint URL copied! 🔗', 'success');
-      }).catch(() => {
-        prompt('Endpoint URL:', url);
-      });
+      copyToClipboard(`${window.location.origin}/api/v1/reseller/create-key`, 'API Endpoint URL copied!');
     }
 
     async function regenerateResellerApiKeyFromDashboard() {
-      if (!confirm('Are you sure you want to regenerate your API key? Any bots or scripts using the current key will immediately stop working until updated.')) {
+      if (!confirm('Are you sure you want to regenerate your API key? Existing bots using the old key will stop working until updated.')) {
         return;
       }
 
       try {
-        const res = await fetch('/api/reseller/regenerate-key', {
-          method: 'POST',
-          credentials: 'include'
-        });
+        const res = await fetch('/api/reseller/regenerate-key', { method: 'POST', credentials: 'include' });
         const data = await res.json();
         if (data.success) {
           globalResellerApiKey = data.api_key;
@@ -1979,7 +1602,6 @@
         if (!data.success) return;
 
         globalResellerProducts = data.products || [];
-
         const select = document.getElementById('res-test-plan-select');
         if (!select) return;
 
@@ -2022,7 +1644,6 @@
       const unitPrice = parseFloat(opt ? opt.getAttribute('data-price') : 0) || 0;
       const count = parseInt(countSelect.value, 10) || 1;
       const total = (unitPrice * count).toFixed(2);
-
       tag.textContent = `Wholesale: NPR ${parseFloat(total).toLocaleString()}`;
     }
 
@@ -2042,7 +1663,7 @@
       const count = parseInt(countSelect.value, 10) || 1;
 
       btn.disabled = true;
-      btn.textContent = 'Calling API... ⚡';
+      btn.textContent = 'Calling API...';
 
       try {
         const res = await fetch('/api/v1/reseller/create-key', {
@@ -2066,21 +1687,18 @@
           return;
         }
 
-        showToast(`Success! ${data.count} Key(s) generated via API! 🎉`, 'success');
+        showToast(`Success! ${data.count} Key(s) generated via API!`, 'success');
 
         if (resultBox && resultKeys) {
           resultBox.style.display = 'block';
           resultKeys.innerHTML = (data.keys || [data.key]).map(k => `
-            <div style="display: flex; justify-content: space-between; align-items: center; background: #0c1020; padding: 8px 12px; border-radius: 4px; margin-top: 6px;">
-              <span style="color: #38bdf8;">${escapeHtml(k)}</span>
-              <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${k}'); showToast('Key copied! 📋', 'success');" style="padding: 2px 8px; font-size: 0.72rem;">
-                📋 Copy
-              </button>
+            <div class="card-inner-box" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 6px; margin-top: 6px;">
+              <span style="color: var(--accent-cyan);">${escapeHtml(k)}</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyToClipboard('${escapeHtml(k)}')" style="padding: 2px 8px; font-size: 0.72rem;">Copy</button>
             </div>
           `).join('');
         }
 
-        // Update wallet balance display
         if (data.wallet) {
           const balEl = document.getElementById('dash-wallet-bal');
           if (balEl) balEl.textContent = `NPR ${parseFloat(data.wallet.balance_left_npr).toLocaleString()}`;
@@ -2088,15 +1706,13 @@
           if (balTag) balTag.textContent = `Wholesale Balance: NPR ${data.wallet.balance_left_npr.toLocaleString()}`;
         }
 
-        // Reload user orders and portal logs
         loadUserOrders();
         loadResellerPortal();
-
       } catch (err) {
         showToast('Network error: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.textContent = '🚀 Generate Key via API';
+        btn.textContent = 'Generate Key via API';
       }
     }
 
@@ -2122,108 +1738,15 @@
       const key = globalResellerApiKey || 'wx_live_YOUR_API_KEY';
 
       if (activeResellerCodeTab === 'curl') {
-        pre.textContent = `curl -X POST "${endpoint}" \\
-  -H "X-API-Key: ${key}" \\
-  -H "Content-Type: application/json" \\
-  -d '{"plan_id": 1, "count": 1}'`;
+        pre.textContent = `curl -X POST "${endpoint}" \\\n  -H "X-API-Key: ${key}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"plan_id": 1, "count": 1}'`;
       } else if (activeResellerCodeTab === 'python') {
-        pre.textContent = `import requests
-
-url = "${endpoint}"
-headers = {
-    "X-API-Key": "${key}",
-    "Content-Type": "application/json"
-}
-payload = {
-    "plan_id": 1,
-    "count": 1
-}
-
-response = requests.post(url, json=payload, headers=headers)
-data = response.json()
-
-if data.get("success"):
-    print("License Key:", data["key"])
-    print("Balance Left NPR:", data["wallet"]["balance_left_npr"])
-else:
-    print("Error:", data.get("error"))`;
+        pre.textContent = `import requests\n\nurl = "${endpoint}"\nheaders = {\n    "X-API-Key": "${key}",\n    "Content-Type": "application/json"\n}\npayload = {"plan_id": 1, "count": 1}\n\nresponse = requests.post(url, json=payload, headers=headers)\ndata = response.json()\nprint(data)`;
       } else if (activeResellerCodeTab === 'node') {
-        pre.textContent = `const axios = require('axios'); // or fetch()
-
-async function createLicenseKey() {
-  const response = await axios.post('${endpoint}', {
-    plan_id: 1,
-    count: 1
-  }, {
-    headers: {
-      'X-API-Key': '${key}'
-    }
-  });
-
-  console.log('Delivered Key:', response.data.key);
-  console.log('Balance Left:', response.data.wallet.balance_left_npr);
-}
-
-createLicenseKey();`;
+        pre.textContent = `const response = await fetch('${endpoint}', {\n  method: 'POST',\n  headers: { 'X-API-Key': '${key}', 'Content-Type': 'application/json' },\n  body: JSON.stringify({ plan_id: 1, count: 1 })\n});\nconst data = await response.json();\nconsole.log(data);`;
       } else if (activeResellerCodeTab === 'php') {
-        pre.textContent = `<?php
-$ch = curl_init('${endpoint}');
-$payload = json_encode(['plan_id' => 1, 'quantity' => 1]);
-
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_POST, true);
-curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-curl_setopt($ch, CURLOPT_HTTPHEADER, [
-    'X-API-Key: ${key}',
-    'Content-Type: application/json'
-]);
-
-$response = curl_exec($ch);
-curl_close($ch);
-
-$result = json_decode($response, true);
-echo "License Key: " . $result['keys'][0];
-?>`;
+        pre.textContent = `<?php\n$ch = curl_init('${endpoint}');\n$payload = json_encode(['plan_id' => 1, 'count' => 1]);\ncurl_setopt($ch, CURLOPT_RETURNTRANSFER, true);\ncurl_setopt($ch, CURLOPT_POST, true);\ncurl_setopt($ch, CURLOPT_POSTFIELDS, $payload);\ncurl_setopt($ch, CURLOPT_HTTPHEADER, ['X-API-Key: ${key}', 'Content-Type: application/json']);\n$result = json_decode(curl_exec($ch), true);\ncurl_close($ch);\necho $result['keys'][0];`;
       } else if (activeResellerCodeTab === 'bot') {
-        pre.textContent = `// ===============================================
-// TELEGRAM / DISCORD BOT INTEGRATION HANDLER
-// ===============================================
-
-const API_ENDPOINT = "${endpoint}";
-const API_KEY = "${key}";
-
-// Call when a customer buys a key in your Bot
-async function deliverKeyToCustomer(chatId, selectedPlanId) {
-  try {
-    const response = await fetch(API_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "X-API-Key": API_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        plan_id: selectedPlanId, // Check Plan IDs table above (e.g. 14)
-        quantity: 1,
-        custom_reference: "BOT_" + chatId + "_" + Date.now()
-      })
-    });
-
-    const data = await response.json();
-    if (!data.success) {
-      return { success: false, error: data.error };
-    }
-
-    const deliveredKey = data.keys[0];
-    return {
-      success: true,
-      key: deliveredKey,
-      orderCode: data.order_code,
-      message: "✅ License Key: " + deliveredKey
-    };
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
-}`;
+        pre.textContent = `const API_ENDPOINT = "${endpoint}";\nconst API_KEY = "${key}";\n\nasync function deliverKeyToCustomer(chatId, selectedPlanId) {\n  const response = await fetch(API_ENDPOINT, {\n    method: "POST",\n    headers: { "X-API-Key": API_KEY, "Content-Type": "application/json" },\n    body: JSON.stringify({ plan_id: selectedPlanId, count: 1, custom_note: "BOT_" + chatId })\n  });\n  return await response.json();\n}`;
       }
     }
 
@@ -2232,34 +1755,28 @@ async function deliverKeyToCustomer(chatId, selectedPlanId) {
       if (!tbody) return;
 
       if (!logs || logs.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-              No API key creations recorded yet. Test an API call above or integrate your bot!
-            </td>
-          </tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">No API key creations recorded yet.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = logs.map(l => {
         const isSuccess = l.status === 'success';
         const badge = isSuccess
-          ? `<span class="badge badge-undetected">SUCCESS 🟢</span>`
-          : `<span class="badge" style="background: rgba(239, 68, 68, 0.15); color: #f87171;">FAILED 🔴</span>`;
-
+          ? `<span class="badge badge-undetected">SUCCESS</span>`
+          : `<span class="badge badge-danger">FAILED</span>`;
         const keyStr = (l.keys && l.keys.length > 0) ? l.keys[0] : '-';
 
         return `
           <tr>
-            <td><span style="font-family: var(--font-mono); color: var(--text-main); font-weight: 700;">${escapeHtml(l.order_code || '-')}</span></td>
-            <td><strong style="color: #38bdf8;">${escapeHtml(l.product_name || 'Product')}</strong> <span style="font-size: 0.78rem; color: var(--text-dim);">(${escapeHtml(l.plan_name || '')})</span></td>
+            <td><span style="font-family: var(--font-mono); font-weight: 700;">${escapeHtml(l.order_code || '-')}</span></td>
+            <td><strong style="color: var(--accent-cyan);">${escapeHtml(l.product_name || 'Product')}</strong> <span style="font-size: 0.78rem; color: var(--text-dim);">(${escapeHtml(l.plan_name || '')})</span></td>
             <td>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
-                <code style="font-family: var(--font-mono); font-size: 0.8rem; color: #34d399; background: #000; padding: 2px 6px; border-radius: 4px;">${escapeHtml(keyStr)}</code>
-                ${keyStr !== '-' ? `<button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText('${escapeHtml(keyStr)}'); showToast('Key copied! 📋', 'success');" style="padding: 1px 6px; font-size: 0.7rem;">📋</button>` : ''}
+                <code style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent-emerald);">${escapeHtml(keyStr)}</code>
+                ${keyStr !== '-' ? `<button type="button" class="btn btn-outline btn-sm" onclick="copyToClipboard('${escapeHtml(keyStr)}')" style="padding: 1px 6px; font-size: 0.7rem;">Copy</button>` : ''}
               </div>
             </td>
-            <td><strong style="color: var(--text-main); font-family: var(--font-heading);">NPR ${parseFloat(l.amount_npr || 0).toFixed(2)}</strong></td>
+            <td><strong>NPR ${parseFloat(l.amount_npr || 0).toFixed(2)}</strong></td>
             <td style="color: var(--text-dim); font-size: 0.84rem;">${formatDate(l.created_at)}</td>
             <td>${badge}</td>
           </tr>

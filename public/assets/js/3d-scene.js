@@ -1,12 +1,59 @@
 /**
- * White X Store — 3D Cyber Globe & Perspective Mesh Background Engine
- * Powered by Three.js & Vanta.js Globe
- * Matches exact Vanta Globe aesthetic: Hot Pink wireframe terrain, rotating 3D sphere,
- * radiating white light rays, dynamic mouse tracking, and day/night mode adaptation.
+ * White X Store — Ultra-Light GPU-Accelerated Three.js 3D Motion Background
+ * Engineered for 60–120fps lag-free scrolling and zero compositor stutter:
+ *  - Single unified WebGL canvas capped at 1.25 DPR
+ *  - Pure GPU matrix rotations on geometric cores + orbital rings
+ *  - Low-overhead undulating wireframe horizon & soft particle constellation
+ *  - Automatic scroll-cooldown & tab-visibility pause + reduced-motion support
  */
 
 (function init3DBackground() {
-  let vantaEffect = null;
+  let renderer = null;
+  let scene = null;
+  let camera = null;
+  let animFrameId = null;
+
+  function isAdminPage() {
+    return (
+      window.location.pathname.includes('admin') ||
+      document.body.id === 'admin-body' ||
+      Boolean(document.getElementById('admin-orders-tbody'))
+    );
+  }
+
+  function isLightTheme() {
+    return (
+      document.documentElement.getAttribute('data-theme') === 'light' ||
+      document.body.getAttribute('data-theme') === 'light'
+    );
+  }
+
+  function getPalette() {
+    if (isLightTheme()) {
+      return {
+        bgHex: 0xf1f5fb,
+        fogHex: 0xf1f5fb,
+        waveColor: 0x7c3aed,
+        waveOpacity: 0.11,
+        corePrimary: 0xe11d48,
+        coreSecondary: 0x0284c7,
+        ringColor: 0x7c3aed,
+        particleColors: [0xe11d48, 0x7c3aed, 0x0284c7],
+        particleOpacity: 0.45
+      };
+    }
+    return {
+      bgHex: 0x04060d,
+      fogHex: 0x04060d,
+      waveColor: 0x8b5cf6,
+      waveOpacity: 0.14,
+      corePrimary: 0xf43f5e,
+      coreSecondary: 0x22d3ee,
+      ringColor: 0xa855f7,
+      particleColors: [0xf43f5e, 0x8b5cf6, 0x22d3ee],
+      particleOpacity: 0.72
+    };
+  }
 
   function ensureVantaContainer() {
     let container = document.getElementById('vanta-3d-bg');
@@ -19,83 +66,304 @@
     return container;
   }
 
-  function getThemeColors() {
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light' || 
-                    document.body.getAttribute('data-theme') === 'light';
-    if (isLight) {
-      return {
-        color: 0xe11d48,          // Ruby / Hot Pink
-        color2: 0x9333ea,         // Violet rays
-        backgroundColor: 0xfff0f5 // Frosted blush rose
-      };
-    }
-    return {
-      color: 0xff2a85,            // Electric Hot Pink (exact Vanta screenshot)
-      color2: 0xffffff,           // Radiant white light needles
-      backgroundColor: 0x0c0414   // Cosmic deep violet-black (exact Vanta screenshot)
-    };
+  function createSoftDotTexture() {
+    const size = 32;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    grad.addColorStop(0.4, 'rgba(255, 255, 255, 0.7)');
+    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    const tex = new window.THREE.CanvasTexture(c);
+    tex.needsUpdate = true;
+    return tex;
   }
 
-  function startVantaGlobe() {
-    // Disable heavy 3D globe on admin command center to ensure 60fps performance and zero UI lag
-    if (window.location.pathname.includes('admin') || document.body.id === 'admin-body' || document.getElementById('admin-orders-tbody')) {
-      return true; // Mark as handled so fallback doesn't run
-    }
+  function startThreeScene() {
+    if (isAdminPage()) return true;
+    if (typeof window.THREE === 'undefined') return false;
 
     const container = ensureVantaContainer();
-    if (!container) return false;
+    container.innerHTML = '';
 
-    // Check if Three.js and Vanta.GLOBE are loaded
-    if (typeof window.VANTA !== 'undefined' && typeof window.VANTA.GLOBE === 'function') {
-      try {
-        const colors = getThemeColors();
-        const isMobile = window.innerWidth <= 768;
-        vantaEffect = window.VANTA.GLOBE({
-          el: container,
-          mouseControls: !isMobile,
-          touchControls: false,
-          gyroControls: false,
-          minHeight: 200.0,
-          minWidth: 200.0,
-          scale: 1.0,
-          scaleMobile: 0.65,
-          color: colors.color,
-          color2: colors.color2,
-          backgroundColor: colors.backgroundColor,
-          size: isMobile ? 0.9 : 1.05,
-          points: isMobile ? 7.0 : 11.0,
-          maxDistance: isMobile ? 16.0 : 22.0,
-          spacing: isMobile ? 22.0 : 16.0,
-          showDots: true
+    const THREE = window.THREE;
+    const palette = getPalette();
+    const isMobile = window.innerWidth <= 768;
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    try {
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(palette.fogHex, 0.022);
+
+      camera = new THREE.PerspectiveCamera(
+        56,
+        window.innerWidth / Math.max(1, window.innerHeight),
+        0.1,
+        150
+      );
+      camera.position.set(0, 4.0, 26);
+
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: false,
+        powerPreference: 'high-performance'
+      });
+      // Cap DPR at 1.25 for silky 60fps+ on 4K/Retina screens
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setClearColor(palette.bgHex, 0);
+
+      const canvas = renderer.domElement;
+      canvas.style.cssText =
+        'position:fixed; inset:0; width:100vw; height:100vh; z-index:-1; pointer-events:none; display:block; transform:translateZ(0);';
+      container.appendChild(canvas);
+
+      // 1. Lightweight 3D Wireframe Horizon Wave
+      const segsX = isMobile ? 16 : 28;
+      const segsY = isMobile ? 10 : 18;
+      const waveGeo = new THREE.PlaneGeometry(84, 50, segsX, segsY);
+      waveGeo.rotateX(-Math.PI / 2.25);
+
+      const wavePosAttr = waveGeo.attributes.position;
+      const baseWavePositions = new Float32Array(wavePosAttr.array.length);
+      baseWavePositions.set(wavePosAttr.array);
+
+      const waveMat = new THREE.MeshBasicMaterial({
+        color: palette.waveColor,
+        wireframe: true,
+        transparent: true,
+        opacity: palette.waveOpacity
+      });
+      const waveMesh = new THREE.Mesh(waveGeo, waveMat);
+      waveMesh.position.set(0, -7.2, -6);
+      scene.add(waveMesh);
+
+      // 2. Floating Geometric Cores & Orbital Ring (pure GPU matrix rotation)
+      const coreGroup = new THREE.Group();
+      scene.add(coreGroup);
+
+      const icoGeo = new THREE.IcosahedronGeometry(3.4, 1);
+      const icoMat = new THREE.MeshBasicMaterial({
+        color: palette.corePrimary,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
+      });
+      const mainCore = new THREE.Mesh(icoGeo, icoMat);
+      mainCore.position.set(isMobile ? 4.5 : 10.5, 2.2, -4);
+      coreGroup.add(mainCore);
+
+      const innerOctaGeo = new THREE.OctahedronGeometry(1.75, 0);
+      const innerOctaMat = new THREE.MeshBasicMaterial({
+        color: palette.coreSecondary,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.3
+      });
+      const innerCore = new THREE.Mesh(innerOctaGeo, innerOctaMat);
+      innerCore.position.copy(mainCore.position);
+      coreGroup.add(innerCore);
+
+      const torusGeo = new THREE.TorusGeometry(5.1, 0.03, 10, 56);
+      const torusMat = new THREE.MeshBasicMaterial({
+        color: palette.ringColor,
+        transparent: true,
+        opacity: 0.26
+      });
+      const orbitalRing = new THREE.Mesh(torusGeo, torusMat);
+      orbitalRing.position.copy(mainCore.position);
+      orbitalRing.rotation.x = Math.PI / 3;
+      orbitalRing.rotation.y = Math.PI / 6;
+      coreGroup.add(orbitalRing);
+
+      const leftGeo = new THREE.IcosahedronGeometry(2.1, 0);
+      const leftMat = new THREE.MeshBasicMaterial({
+        color: palette.coreSecondary,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.15
+      });
+      const leftCore = new THREE.Mesh(leftGeo, leftMat);
+      leftCore.position.set(isMobile ? -5.5 : -12.5, -1.5, -9);
+      coreGroup.add(leftCore);
+
+      // 3. Lightweight Particle Constellation (pure GPU group rotation, zero per-frame buffer upload)
+      const particleCount = isMobile ? 75 : 140;
+      const pPositions = new Float32Array(particleCount * 3);
+      const pColors = new Float32Array(particleCount * 3);
+      const colorObjs = palette.particleColors.map(hex => new THREE.Color(hex));
+
+      for (let i = 0; i < particleCount; i++) {
+        pPositions[i * 3] = (Math.random() - 0.5) * 68;
+        pPositions[i * 3 + 1] = (Math.random() - 0.5) * 38;
+        pPositions[i * 3 + 2] = (Math.random() - 0.5) * 40 - 4;
+        const c = colorObjs[i % colorObjs.length];
+        pColors[i * 3] = c.r;
+        pColors[i * 3 + 1] = c.g;
+        pColors[i * 3 + 2] = c.b;
+      }
+
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      particleGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+      const dotTexture = createSoftDotTexture();
+      const particleMat = new THREE.PointsMaterial({
+        size: isMobile ? 0.46 : 0.52,
+        map: dotTexture,
+        vertexColors: true,
+        transparent: true,
+        opacity: palette.particleOpacity,
+        depthWrite: false,
+        blending: isLightTheme() ? THREE.NormalBlending : THREE.AdditiveBlending
+      });
+      const particleField = new THREE.Points(particleGeo, particleMat);
+      scene.add(particleField);
+
+      const pointer = { targetX: 0, targetY: 0, currentX: 0, currentY: 0 };
+      let scrollNorm = 0;
+      let isScrolling = false;
+      let scrollTimer = null;
+
+      const onMouseMove = e => {
+        if (isMobile) return;
+        pointer.targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointer.targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+      };
+
+      const onScroll = () => {
+        isScrolling = true;
+        if (scrollTimer) clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => { isScrolling = false; }, 110);
+        const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollNorm = Math.min(1, Math.max(0, window.scrollY / docH));
+      };
+
+      let resizeRaf = null;
+      const onResize = () => {
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = null;
+          if (!renderer || !camera) return;
+          camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
         });
+      };
 
-        const canvas = container.querySelector('canvas');
-        if (canvas) {
-          canvas.style.position = 'fixed';
-          canvas.style.top = '0';
-          canvas.style.left = '0';
-          canvas.style.width = '100vw';
-          canvas.style.height = '100vh';
-          canvas.style.zIndex = '-1';
-          canvas.style.pointerEvents = 'none';
+      const onThemeChanged = () => {
+        const next = getPalette();
+        if (scene && scene.fog) scene.fog.color.setHex(next.fogHex);
+        if (renderer) renderer.setClearColor(next.bgHex, 0);
+        waveMat.color.setHex(next.waveColor);
+        waveMat.opacity = next.waveOpacity;
+        icoMat.color.setHex(next.corePrimary);
+        innerOctaMat.color.setHex(next.coreSecondary);
+        torusMat.color.setHex(next.ringColor);
+        leftMat.color.setHex(next.coreSecondary);
+
+        const nextColors = next.particleColors.map(hex => new THREE.Color(hex));
+        const colAttr = particleGeo.attributes.color;
+        for (let i = 0; i < particleCount; i++) {
+          const c = nextColors[i % nextColors.length];
+          colAttr.setXYZ(i, c.r, c.g, c.b);
+        }
+        colAttr.needsUpdate = true;
+        particleMat.opacity = next.particleOpacity;
+        particleMat.blending = isLightTheme() ? THREE.NormalBlending : THREE.AdditiveBlending;
+        particleMat.needsUpdate = true;
+      };
+
+      window.addEventListener('mousemove', onMouseMove, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      window.addEventListener('themeChanged', onThemeChanged);
+
+      let isPaused = false;
+      const onVisibilityChange = () => {
+        isPaused = document.hidden;
+        if (!isPaused && !prefersReducedMotion && !animFrameId) {
+          animFrameId = requestAnimationFrame(animate);
+        }
+      };
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      const clock = new THREE.Clock();
+      let frameSkip = 0;
+
+      function renderFrame(elapsed) {
+        // Update wave terrain every 2nd frame & skip during rapid scrolling for 0% scroll stutter
+        frameSkip = (frameSkip + 1) & 1;
+        if (!isScrolling && frameSkip === 0) {
+          const arr = wavePosAttr.array;
+          for (let i = 0; i < arr.length; i += 3) {
+            const bx = baseWavePositions[i];
+            const bz = baseWavePositions[i + 2];
+            arr[i + 1] =
+              baseWavePositions[i + 1] +
+              Math.sin(bx * 0.16 + elapsed * 0.85) * 0.9 +
+              Math.cos(bz * 0.22 + elapsed * 0.65) * 0.6;
+          }
+          wavePosAttr.needsUpdate = true;
         }
 
-        return true;
-      } catch (err) {
-        console.warn('Vanta Globe init error, falling back to 3D Canvas:', err);
+        mainCore.rotation.x = elapsed * 0.14;
+        mainCore.rotation.y = elapsed * 0.21;
+        innerCore.rotation.x = -elapsed * 0.24;
+        innerCore.rotation.z = elapsed * 0.18;
+        orbitalRing.rotation.z = elapsed * 0.12;
+        orbitalRing.rotation.x = Math.PI / 3 + Math.sin(elapsed * 0.4) * 0.12;
+        leftCore.rotation.y = -elapsed * 0.15;
+        leftCore.rotation.x = elapsed * 0.1;
+
+        particleField.rotation.y = elapsed * 0.024;
+        particleField.rotation.x = Math.sin(elapsed * 0.12) * 0.04;
+
+        pointer.currentX += (pointer.targetX - pointer.currentX) * 0.06;
+        pointer.currentY += (pointer.targetY - pointer.currentY) * 0.06;
+
+        camera.position.x = pointer.currentX * 2.0;
+        camera.position.y = 4.0 - pointer.currentY * 1.1 - scrollNorm * 2.4;
+        camera.position.z = 26 - scrollNorm * 3.2;
+        camera.lookAt(0, -scrollNorm * 1.3, -4);
+
+        renderer.render(scene, camera);
       }
+
+      function animate() {
+        if (isPaused) {
+          animFrameId = null;
+          return;
+        }
+        animFrameId = requestAnimationFrame(animate);
+        renderFrame(clock.getElapsedTime());
+      }
+
+      if (prefersReducedMotion) {
+        renderFrame(0.5);
+      } else {
+        animate();
+      }
+
+      return true;
+    } catch (err) {
+      console.warn('Three.js 3D background error, using 2D canvas fallback:', err);
+      return false;
     }
-    return false;
   }
 
-  // Graceful Fallback if WebGL/Vanta isn't available
-  function startFallback3D(container) {
+  function startFallback2D(container) {
     if (!container) container = ensureVantaContainer();
     if (container.querySelector('canvas')) return;
 
     const canvas = document.createElement('canvas');
-    canvas.id = 'hero3dCanvas';
-    canvas.style.cssText = 'position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;';
+    canvas.id = 'hero3dCanvasFallback';
+    canvas.style.cssText = 'position:fixed; inset:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;';
     container.appendChild(canvas);
 
     const ctx = canvas.getContext('2d');
@@ -109,107 +377,47 @@
     resize();
     window.addEventListener('resize', resize, { passive: true });
 
-    // 3D Particles & Cyber Grid with Hot Pink glow
     const particles = [];
-    const count = Math.min(60, Math.floor(window.innerWidth / 25));
+    const count = Math.min(36, Math.floor(window.innerWidth / 34));
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        z: Math.random() * 2 + 0.5,
-        vx: (Math.random() - 0.5) * 0.8,
-        vy: (Math.random() - 0.5) * 0.8,
-        radius: Math.random() * 2.5 + 1.2,
-        alpha: Math.random() * 0.7 + 0.3,
-        color: Math.random() > 0.4 ? '#ff2a85' : '#ff0055'
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: (Math.random() - 0.5) * 0.4,
+        radius: Math.random() * 1.6 + 0.8,
+        alpha: Math.random() * 0.4 + 0.15,
+        color: i % 2 === 0 ? '#f43f5e' : '#22d3ee'
       });
     }
 
-    let mouse = { x: null, y: null };
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    }, { passive: true });
-
     function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      // Perspective Grid Lines at bottom
-      ctx.strokeStyle = 'rgba(255, 42, 133, 0.14)';
-      ctx.lineWidth = 1;
-      const horizonY = height * 0.65;
-      const numLines = 14;
-      for (let i = 0; i <= numLines; i++) {
-        const x = (width / numLines) * i;
-        ctx.beginPath();
-        ctx.moveTo(width / 2, horizonY - 40);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-      }
-
-      // Draw and connect particles
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0) p.x = width;
-        if (p.x > width) p.x = 0;
-        if (p.y < 0) p.y = height;
-        if (p.y > height) p.y = 0;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.shadowBlur = 12;
-        ctx.shadowColor = '#ff2a85';
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.globalAlpha = 1;
-
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dx = p.x - p2.x;
-          const dy = p.y - p2.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 120) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = `rgba(255, 42, 133, ${(1 - dist / 120) * 0.25})`;
-            ctx.stroke();
-          }
+      if (!document.hidden) {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x = (p.x + p.vx + width) % width;
+          p.y = (p.y + p.vy + height) % height;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.fill();
+          ctx.globalAlpha = 1;
         }
       }
-
       requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
   }
 
-  // Handle Day/Night Theme Switch Dynamically
-  window.addEventListener('themeChanged', (e) => {
-    const theme = e.detail && e.detail.theme ? e.detail.theme : 
-                  (document.documentElement.getAttribute('data-theme') || 'dark');
-    if (vantaEffect && typeof vantaEffect.setOptions === 'function') {
-      const colors = getThemeColors();
-      vantaEffect.setOptions({
-        color: colors.color,
-        color2: colors.color2,
-        backgroundColor: colors.backgroundColor
-      });
-    }
-  });
-
-  // Initialization when DOM is ready
   function init() {
-    const initialized = startVantaGlobe();
-    if (!initialized) {
+    if (!startThreeScene()) {
       setTimeout(() => {
-        if (!startVantaGlobe()) {
-          startFallback3D();
+        if (!startThreeScene()) {
+          startFallback2D();
         }
-      }, 150);
+      }, 120);
     }
   }
 

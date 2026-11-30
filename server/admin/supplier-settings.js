@@ -110,17 +110,20 @@ async function testSupplierEndpoint(supplier) {
         }
       }
     }
-    // 2. KEYLICENSE API
-    else if (apiType === 'keylicense' || apiUrl.includes('keylicense')) {
+    // 2. KEYLICENSE / WHITEX TOKEN API
+    else if (apiType === 'keylicense' || apiType === 'whitex' || apiUrl.includes('keylicense') || apiUrl.includes('whitex.alwaysdata.net')) {
+      const isWhitex = apiType === 'whitex' || apiUrl.includes('whitex.alwaysdata.net');
       let klToken = apiKey;
       if (!klToken || klToken.includes('placeholder')) {
-        klToken = await getKeyLicenseToken() || KEYLICENSE_DEFAULT_TOKEN;
+        klToken = isWhitex
+          ? 'f5903a8710e1f9390683195a7a6fbce3f039151533015d66'
+          : (await getKeyLicenseToken() || KEYLICENSE_DEFAULT_TOKEN);
       }
 
       if (!klToken) {
         result.latency_ms = Date.now() - start;
         result.status = 'unconfigured';
-        result.error = 'KeyLicense token not configured. Please enter your API token in settings.';
+        result.error = 'Supplier API token not configured. Please enter your API token in settings.';
         return result;
       }
 
@@ -134,8 +137,10 @@ async function testSupplierEndpoint(supplier) {
           result.http_status = 200;
           const balVal = balData.balance ?? balData.account?.balance ?? balData.amount ?? balData.wallet_balance ?? 0;
           result.balance = parseFloat(balVal || 0);
-          result.account_id = balData.email || balData.id || 'KL-1001';
-          result.username = balData.name ? `${balData.name} (${balData.email || 'Reseller'})` : (balData.email || 'KeyLicense Global');
+          result.account_id = balData.email || balData.id || (isWhitex ? 'WX-API' : 'KL-1001');
+          const defaultLabel = isWhitex ? 'WhiteX Supplier API' : 'KeyLicense Global';
+          const fallbackName = balData.username || balData.name;
+          result.username = fallbackName ? `${fallbackName}${balData.email ? ` (${balData.email})` : ''}` : (balData.email || defaultLabel);
           result.currency = balData.currency || 'USD';
           result.details = balData;
 
@@ -145,8 +150,8 @@ async function testSupplierEndpoint(supplier) {
             if (prodsData && Array.isArray(prodsData.products)) {
               result.products_count = prodsData.products.length;
               result.products_sample = prodsData.products.slice(0, 5).map(p => ({
-                id: p.variant_id,
-                name: `${p.product_name} - ${p.variant_name} (${p.validity_days || p.validity}d) · $${p.price}`
+                id: p.variant_id || p.product_id,
+                name: `${p.product_name} - ${p.variant_name} (${p.validity_days || p.duration_days || p.validity || 1}d) · $${p.price}`
               }));
             }
           } catch (pErr) {}

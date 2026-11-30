@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Checkout & Instant Key Delivery — White X Store</title>
-  <meta name="description" content="Confirm your cheat license order with your NPR wallet balance and receive your license key in under 3 seconds.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>Checkout &amp; Instant Key Delivery — White X Store</title>
+  <meta name="description" content="Confirm your software license order with your wallet balance and receive your key in under 3 seconds.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
 </head>
@@ -25,8 +26,8 @@
 
       <ul class="nav-links">
         <li><a href="/index.html" class="nav-link">Home</a></li>
-        <li><a href="/products.html" class="nav-link">Cheats & Keys</a></li>
-        <li><a href="/wallet.html" class="nav-link">Wallet Topup</a></li>
+        <li><a href="/products.html" class="nav-link">Panels</a></li>
+        <li><a href="/wallet.html" class="nav-link">Wallet</a></li>
         <li><a href="/dashboard.html" class="nav-link">Dashboard</a></li>
       </ul>
 
@@ -37,129 +38,119 @@
   </nav>
 
   <!-- Checkout Container -->
-  <main class="section">
-    <div class="container" style="max-width: 680px;">
-      
+  <main class="section" style="padding-top: 2.5rem;">
+    <div class="container" style="max-width: 660px;">
+
       <!-- Checkout Card -->
-      <div class="product-card" id="checkout-card" style="padding: 2.2rem;">
-        <h2 style="margin-bottom: 0.4rem; color: #fff;">// ORDER CONFIRMATION</h2>
-        <p style="color: var(--text-muted); margin-bottom: 1.8rem; font-size: 0.92rem;">
-          Review your selection. Payment is automatically deducted from your account wallet balance.
-        </p>
+      <div class="card" id="checkout-card" style="padding: 2rem;">
+        <div style="margin-bottom: 1.5rem;">
+          <span class="section-eyebrow">Secure Checkout</span>
+          <h2 style="margin-bottom: 0.35rem;">Order Confirmation</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Review your selection below. Payment is deducted automatically from your NPR wallet balance.
+          </p>
+        </div>
 
         <!-- Login Prompt If Guest -->
-        <div id="auth-warning" style="display: none; padding: 1.25rem; background: rgba(255, 42, 133, 0.08); border: 1.5px solid rgba(255, 42, 133, 0.4); border-radius: var(--radius-md); margin-bottom: 1.5rem; text-align: center;">
-          <h4 style="color: #fff; margin-bottom: 0.4rem;">Authentication Required</h4>
-          <p style="font-size: 0.9rem; margin-bottom: 1rem;">You must be logged in to complete orders and view purchased license keys.</p>
-          <div style="display: flex; justify-content: center; gap: 0.75rem;">
-            <a href="/login.html" id="btn-login-redirect" class="btn btn-primary btn-sm">Login to Continue</a>
-            <a href="/register.html" class="btn btn-outline btn-sm">Create Free Account</a>
+        <div id="auth-warning" style="display: none; padding: 1.25rem; background: var(--primary-soft); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: var(--radius-md); margin-bottom: 1.5rem; text-align: center;">
+          <h4 style="margin-bottom: 0.35rem;">Authentication Required</h4>
+          <p style="font-size: 0.88rem; margin-bottom: 1rem;">Please sign in to complete your purchase and receive your license key.</p>
+          <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
+            <a href="/login.html" id="btn-login-redirect" class="btn btn-primary btn-sm">Sign In to Continue</a>
+            <a href="/register.html" class="btn btn-outline btn-sm">Create Account</a>
           </div>
         </div>
 
         <!-- Product Summary Box -->
-        <div style="background: #0d0d15; border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+        <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.35rem;">
           <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
-            <img id="item-image" src="" alt="Cheat Preview" style="width: 70px; height: 70px; border-radius: var(--radius-sm); object-fit: cover;">
-            <div>
-              <div id="item-category" style="font-size: 0.75rem; color: var(--primary); text-transform: uppercase; font-weight: bold;">Category</div>
-              <h3 id="item-name" style="color: #fff; font-size: 1.25rem;">Product Name</h3>
-              <div id="item-plan" style="color: var(--text-muted); font-size: 0.88rem;">Plan Duration</div>
+            <img id="item-image" src="/assets/images/store-hero-clean.png" alt="Software Preview" style="width: 68px; height: 68px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--bg-card-border);">
+            <div style="min-width: 0;">
+              <div id="item-category" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700;">Category</div>
+              <h3 id="item-name" style="font-size: 1.2rem; margin: 0.1rem 0;">Product Name</h3>
+              <div id="item-plan" style="color: var(--text-muted); font-size: 0.86rem;">Plan Duration</div>
             </div>
           </div>
 
-          <!-- Original Price Row (strikethrough) -->
           <div id="row-original-price" style="display: none; justify-content: space-between; align-items: center; border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.75rem;">
-            <span style="color: var(--text-dim); font-size: 0.88rem;">Original Price:</span>
-            <span id="price-original-usd" style="text-decoration: line-through; color: var(--text-dim); font-size: 0.95rem; font-weight: 600;">$0.00</span>
+            <span style="color: var(--text-dim); font-size: 0.86rem;">Original Price</span>
+            <span id="price-original-usd" style="text-decoration: line-through; color: var(--text-dim); font-size: 0.92rem; font-weight: 600;">$0.00</span>
           </div>
 
-          <!-- Plan Discount Row -->
           <div id="row-plan-discount" style="display: none; justify-content: space-between; align-items: center; margin-top: 0.4rem;">
-            <span style="color: #38bdf8; font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
-              <span>⚡ Plan Discount:</span>
-              <span id="label-plan-discount-percent" style="font-size: 0.75rem; background: rgba(56, 189, 248, 0.2); color: #38bdf8; padding: 2px 7px; border-radius: 4px; font-weight: 800;">-0%</span>
+            <span style="color: var(--info); font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+              <span>Plan Discount</span>
+              <span id="label-plan-discount-percent" class="badge" style="font-size: 0.68rem; color: var(--info);">-0%</span>
             </span>
-            <span id="price-plan-discount-usd" style="color: #38bdf8; font-weight: 800;">-$0.00</span>
+            <span id="price-plan-discount-usd" style="color: var(--info); font-weight: 700;">-$0.00</span>
           </div>
 
-          <!-- Coupon Discount Row -->
           <div id="row-discount-price" style="display: none; justify-content: space-between; align-items: center; margin-top: 0.4rem;">
-            <span style="color: #34d399; font-size: 0.88rem; font-weight: 700; display: flex; align-items: center; gap: 0.4rem;">
-              <span>🎁 Coupon Discount:</span>
-              <span id="label-discount-percent" style="font-size: 0.75rem; background: rgba(52, 211, 153, 0.2); color: #34d399; padding: 2px 7px; border-radius: 4px; font-weight: 800;">-0%</span>
+            <span style="color: var(--accent-emerald); font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+              <span>Promo Coupon</span>
+              <span id="label-discount-percent" class="badge badge-undetected" style="font-size: 0.68rem;">-0%</span>
             </span>
-            <span id="price-discount-usd" style="color: #34d399; font-weight: 800;">-$0.00</span>
+            <span id="price-discount-usd" style="color: var(--accent-emerald); font-weight: 700;">-$0.00</span>
           </div>
 
-          <!-- Total Savings Badge -->
-          <div id="row-total-savings" style="display: none; justify-content: flex-end; margin-top: 0.4rem;">
-            <span id="label-total-savings" style="font-size: 0.78rem; color: #34d399; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); padding: 2px 9px; border-radius: 999px; font-weight: 700;">
-              Total Savings: $0.00
-            </span>
+          <div id="row-total-savings" style="display: none; justify-content: flex-end; margin-top: 0.45rem;">
+            <span id="label-total-savings" class="badge badge-undetected">Total Savings: $0.00</span>
           </div>
 
-          <div style="border-top: 1px solid var(--bg-card-border); padding-top: 0.9rem; display: flex; justify-content: space-between; align-items: center; margin-top: 0.6rem;">
-            <span style="color: var(--text-muted); font-size: 0.95rem;">Order Total (USD):</span>
-            <span id="price-usd" style="font-family: var(--font-heading); font-size: 1.45rem; color: #fff; font-weight: 800;">$0.00</span>
+          <div style="border-top: 1px solid var(--bg-card-border); padding-top: 0.9rem; display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+            <span style="color: var(--text-muted); font-size: 0.9rem;">Order Total (USD)</span>
+            <span id="price-usd" class="tabular-nums" style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--text-main); font-weight: 700;">$0.00</span>
           </div>
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
-            <span style="color: var(--text-muted); font-size: 0.95rem;">Deduction in NPR:</span>
+            <span style="color: var(--text-muted); font-size: 0.9rem;">Wallet Deduction (NPR)</span>
             <div style="text-align: right;">
-              <span id="price-original-npr" style="display: none; text-decoration: line-through; color: var(--text-dim); font-size: 0.88rem; margin-right: 0.5rem; font-weight: 600;"></span>
-              <span id="price-npr" style="font-family: var(--font-heading); font-size: 1.45rem; color: var(--primary); font-weight: 800;">NPR 0</span>
+              <span id="price-original-npr" style="display: none; text-decoration: line-through; color: var(--text-dim); font-size: 0.85rem; margin-right: 0.5rem;"></span>
+              <span id="price-npr" class="tabular-nums" style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--primary); font-weight: 700;">NPR 0</span>
             </div>
           </div>
         </div>
 
-        <!-- Redeem Code Voucher Box -->
-        <div id="redeem-code-card" style="background: rgba(13, 13, 21, 0.85); border: 1px dashed rgba(56, 189, 248, 0.35); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; transition: all 0.25s ease;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-            <label for="input-redeem-code" style="font-size: 0.85rem; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; display: flex; align-items: center; gap: 0.4rem; margin: 0;">
-              <span>🎁</span>
-              <span>Redeem Code / Promo Coupon</span>
+        <!-- Redeem Code Box -->
+        <div id="redeem-code-card" class="card-inner-box" style="border-style: dashed !important; border-color: rgba(34, 211, 238, 0.32) !important; border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.35rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
+            <label for="input-redeem-code" style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.06em; margin: 0;">
+              Promo / Redeem Code
             </label>
-            <span style="font-size: 0.75rem; color: var(--text-dim);">Optional</span>
+            <span style="font-size: 0.74rem; color: var(--text-dim);">Optional</span>
           </div>
 
-          <!-- Input Row -->
-          <div id="redeem-input-area" style="display: flex; gap: 0.6rem;">
-            <input type="text" id="input-redeem-code" class="form-input" placeholder="ENTER CODE (e.g. WHITEX20)" style="text-transform: uppercase; font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: 1px; flex: 1; padding: 0.7rem 1rem;" autocomplete="off" spellcheck="false">
-            <button type="button" id="btn-apply-redeem" class="btn btn-outline" style="min-width: 105px; font-weight: 700; border-color: rgba(56, 189, 248, 0.4); color: #38bdf8;">
-              Apply ⚡
+          <div id="redeem-input-area" style="display: flex; gap: 0.55rem;">
+            <input type="text" id="input-redeem-code" class="form-input" placeholder="ENTER CODE (e.g. WHITEX20)" style="text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.08em; flex: 1;" autocomplete="off" spellcheck="false">
+            <button type="button" id="btn-apply-redeem" class="btn btn-outline" style="min-width: 96px; border-color: rgba(34, 211, 238, 0.35); color: var(--accent-cyan);">
+              Apply
             </button>
           </div>
 
-          <!-- Applied Voucher Notification Banner -->
-          <div id="applied-redeem-banner" style="display: none; margin-top: 0.85rem; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 8px; padding: 0.85rem 1rem; align-items: center; justify-content: space-between;">
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <span style="font-size: 1.4rem;">🎉</span>
-              <div>
-                <div style="display: flex; align-items: center; gap: 0.5rem;">
-                  <strong id="applied-code-text" style="color: #34d399; font-family: monospace; font-size: 1rem; letter-spacing: 0.5px;">WHITEX20</strong>
-                  <span id="applied-badge-text" class="badge badge-undetected" style="font-size: 0.72rem; padding: 2px 8px;">20% OFF</span>
-                </div>
-                <div id="applied-expiry-text" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
-                  Discount applied successfully to order.
-                </div>
+          <div id="applied-redeem-banner" style="display: none; margin-top: 0.8rem; background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-sm); padding: 0.8rem 1rem; align-items: center; justify-content: space-between; gap: 0.75rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <strong id="applied-code-text" style="color: var(--accent-emerald); font-family: var(--font-mono); font-size: 0.96rem;">WHITEX20</strong>
+                <span id="applied-badge-text" class="badge badge-undetected" style="font-size: 0.68rem;">20% OFF</span>
+              </div>
+              <div id="applied-expiry-text" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
+                Discount applied to order.
               </div>
             </div>
-            <button type="button" id="btn-remove-redeem" title="Remove promo code" style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #f87171; font-size: 0.78rem; font-weight: 700; border-radius: 6px; padding: 5px 12px; cursor: pointer; transition: all 0.15s ease;">
-              ✕ Remove
+            <button type="button" id="btn-remove-redeem" class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: var(--danger);">
+              Remove
             </button>
           </div>
 
-          <!-- Error Alert -->
-          <div id="redeem-error-msg" style="display: none; margin-top: 0.65rem; color: #f87171; font-size: 0.8rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 6px 12px;"></div>
+          <div id="redeem-error-msg" style="display: none; margin-top: 0.6rem; color: var(--danger); font-size: 0.8rem; background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 0.45rem 0.75rem;"></div>
         </div>
 
         <!-- Wallet Status Box -->
-        <div id="wallet-status-box" style="background: #11111c; border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div id="wallet-status-box" class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
             <div>
-              <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase;">Your Wallet Balance</div>
-              <div id="user-balance-npr" style="font-family: var(--font-heading); font-size: 1.5rem; color: #fff; font-weight: 800;">NPR 0.00</div>
+              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Your Wallet Balance</div>
+              <div id="user-balance-npr" class="tabular-nums" style="font-family: var(--font-heading); font-size: 1.45rem; color: var(--text-main); font-weight: 700;">NPR 0.00</div>
             </div>
             <div id="balance-badge">
               <span class="badge badge-undetected">Checking...</span>
@@ -167,49 +158,54 @@
           </div>
         </div>
 
+        <!-- White X Security Verification -->
+        <div id="captcha-slot" style="margin-bottom: 0.5rem;"></div>
+
         <!-- Action Button -->
         <div id="checkout-action-area">
           <button id="btn-submit-order" class="btn btn-primary btn-block btn-lg btn-glow">
-            Confirm & Pay with Wallet ⚡
+            Confirm &amp; Pay with Wallet
           </button>
         </div>
 
         <div id="insufficient-funds-area" style="display: none; text-align: center; margin-top: 1rem;">
-          <p style="color: var(--danger); font-size: 0.9rem; margin-bottom: 1rem;">
+          <p style="color: var(--danger); font-size: 0.88rem; margin-bottom: 0.9rem;">
             Your wallet balance is insufficient for this purchase.
           </p>
           <a href="/wallet.html" class="btn btn-primary btn-block">
-            Topup Wallet Now (Instant) 💳
+            Topup Wallet Now
           </a>
         </div>
       </div>
 
       <!-- Success / Key Delivered Overlay -->
-      <div class="product-card" id="key-success-card" style="display: none; padding: 2.5rem; text-align: center;">
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">🎉</div>
-        <h2 style="color: #34d399; margin-bottom: 0.5rem;">ORDER COMPLETED & KEY DELIVERED!</h2>
-        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem;">
-          Thank you for choosing White X Store. Your license key is ready to use immediately:
+      <div class="card" id="key-success-card" style="display: none; padding: 2.25rem; text-align: center;">
+        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--success-soft); border: 1px solid rgba(16,185,129,0.35); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h2 style="color: var(--accent-emerald); margin-bottom: 0.45rem;">Order Completed &amp; Key Delivered</h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.35rem;">
+          Your license key has been allocated and is ready to activate:
         </p>
 
-        <div style="margin: 1.5rem 0;">
-          <div class="license-key-pill" id="delivered-key-text" style="font-size: 1.25rem; padding: 0.85rem 1.5rem;">
+        <div style="margin: 1.25rem 0;">
+          <div class="license-key-pill" id="delivered-key-text" style="font-size: 1.15rem; padding: 0.85rem 1.4rem;">
             WHITEX-XXXX-XXXX-XXXX
           </div>
         </div>
 
-        <div style="display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 2rem;">
-          <button id="btn-copy-key" class="btn btn-primary btn-sm">📋 Copy License Key</button>
-          <a href="/dashboard.html" class="btn btn-outline btn-sm">View in Dashboard</a>
+        <div style="display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 1.75rem; flex-wrap: wrap;">
+          <button id="btn-copy-key" class="btn btn-primary btn-sm">Copy License Key</button>
+          <a href="/dashboard.html" class="btn btn-outline btn-sm">Open Dashboard</a>
         </div>
 
-        <div style="background: #0d0d15; border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1.25rem; text-align: left; font-size: 0.88rem;">
-          <strong style="color: #fff;">Quick Activation Steps:</strong>
-          <ol style="margin-left: 1.2rem; margin-top: 0.5rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem;">
+        <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; text-align: left; font-size: 0.86rem;">
+          <strong style="color: var(--text-main);">Quick Activation Steps</strong>
+          <ol style="margin-left: 1.2rem; margin-top: 0.55rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem;">
             <li>Disable Real-time Protection and Vanguard/Faceit if running.</li>
-            <li>Download the official White X Cheat Loader from the client dashboard.</li>
+            <li>Download the official White X Loader from your client dashboard.</li>
             <li>Run the loader as Administrator and paste your license key above.</li>
-            <li>Start your game when prompted and enjoy your match!</li>
+            <li>Launch your game when prompted.</li>
           </ol>
         </div>
       </div>
@@ -218,9 +214,8 @@
   </main>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js"></script>
-  <script src="/assets/js/vanta.globe.min.js"></script>
-  <script src="/assets/js/3d-scene.js"></script>
+  <script src="/assets/js/three.r134.min.js" defer></script>
+  <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let productId = null;
     let planId = null;
@@ -248,7 +243,6 @@
         return;
       }
 
-      // Check Auth
       const userRes = await fetch('/api/auth/me', { credentials: 'include' });
       const authData = await userRes.json();
 
@@ -262,6 +256,7 @@
 
       await loadOrderDetails();
       initRedeemCodeHandlers();
+      setupCaptcha('captcha-slot');
 
       document.getElementById('btn-submit-order').addEventListener('click', submitOrder);
       document.getElementById('btn-copy-key').addEventListener('click', () => {
@@ -287,13 +282,13 @@
           return;
         }
 
-        // Render Product Info
         document.getElementById('item-image').src = productData.image;
+        document.getElementById('item-name').textContent = productData.name;
         document.getElementById('item-category').textContent = productData.category;
         const durCount = parseInt(planData.days, 10) || 1;
         const isHours = (planData.duration_type || '').toLowerCase() === 'hours' || (planData.duration_type || '').toLowerCase() === 'hour';
-        const durationText = isHours 
-          ? `${durCount} Hour${durCount === 1 ? '' : 's'}` 
+        const durationText = isHours
+          ? `${durCount} Hour${durCount === 1 ? '' : 's'}`
           : `${durCount} Day${durCount === 1 ? '' : 's'}`;
         document.getElementById('item-plan').textContent = `${planData.plan_name} (${durationText})`;
 
@@ -312,14 +307,10 @@
           const btn = document.getElementById('btn-submit-order');
           if (btn) {
             btn.disabled = true;
-            btn.style.opacity = '0.65';
-            btn.style.cursor = 'not-allowed';
-            btn.style.background = '#334155';
-            btn.textContent = 'Product Out of Stock 🔒';
+            btn.textContent = 'Product Out of Stock';
           }
           showToast('Notice: This product is currently marked out of stock.', 'warning');
         }
-
       } catch (err) {
         console.error('Checkout load error:', err);
       }
@@ -332,7 +323,7 @@
 
       const badgeEl = document.getElementById('balance-badge');
       if (userBalance >= requiredNpr) {
-        badgeEl.innerHTML = `<span class="badge badge-undetected">✓ Balance Sufficient</span>`;
+        badgeEl.innerHTML = `<span class="badge badge-undetected">Balance Sufficient</span>`;
         document.getElementById('checkout-action-area').style.display = 'block';
         document.getElementById('insufficient-funds-area').style.display = 'none';
       } else {
@@ -402,17 +393,14 @@
           errorEl.textContent = data.message || 'Invalid or expired redeem code.';
           errorEl.style.display = 'block';
           applyBtn.disabled = false;
-          applyBtn.textContent = 'Apply ⚡';
+          applyBtn.textContent = 'Apply';
           return;
         }
 
-        // Successfully verified
         appliedCouponCode = data.code;
         appliedDiscountData = data;
-
         updateOrderPricingDisplay();
 
-        // UI Updates: Voucher Card
         document.getElementById('redeem-input-area').style.display = 'none';
         const banner = document.getElementById('applied-redeem-banner');
         banner.style.display = 'flex';
@@ -421,19 +409,18 @@
 
         const expiryDate = new Date(data.valid_until);
         const formattedExpiry = expiryDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        document.getElementById('applied-expiry-text').textContent = `Discount active! Code is valid until ${formattedExpiry}.`;
+        document.getElementById('applied-expiry-text').textContent = `Discount active! Valid until ${formattedExpiry}.`;
 
         const details = data.price_details;
         const discountUsd = details ? details.discount_usd : (data.discount_type === 'percent' ? (basePlanPriceUsd * data.discount_value / 100) : data.discount_value);
-        showToast(`Redeem code "${data.code}" applied! You saved an extra $${discountUsd.toFixed(2)}.`, 'success');
-
+        showToast(`Redeem code "${data.code}" applied! Saved $${discountUsd.toFixed(2)}.`, 'success');
       } catch (err) {
         console.error('Redeem validate error:', err);
         errorEl.textContent = 'Server error verifying redeem code.';
         errorEl.style.display = 'block';
       } finally {
         applyBtn.disabled = false;
-        applyBtn.textContent = 'Apply ⚡';
+        applyBtn.textContent = 'Apply';
       }
     }
 
@@ -468,7 +455,6 @@
 
       requiredNpr = finalNpr;
 
-      // 1. Original Price Row (strikethrough)
       if (hasPlanDiscount || appliedDiscountData) {
         rowOrigPrice.style.display = 'flex';
         origPriceUsdEl.textContent = `$${originalPlanPriceUsd.toFixed(2)}`;
@@ -476,7 +462,6 @@
         rowOrigPrice.style.display = 'none';
       }
 
-      // 2. Plan Discount Row
       if (hasPlanDiscount) {
         rowPlanDiscount.style.display = 'flex';
         planDiscountPercentEl.textContent = `-${Math.round(planDiscountPercent)}% OFF`;
@@ -485,7 +470,6 @@
         rowPlanDiscount.style.display = 'none';
       }
 
-      // 3. Coupon Discount Row
       if (appliedDiscountData) {
         rowCouponDiscount.style.display = 'flex';
         couponPercentEl.textContent = appliedDiscountData.discount_label;
@@ -494,16 +478,14 @@
         rowCouponDiscount.style.display = 'none';
       }
 
-      // 4. Total Savings Badge
       const totalSavingsUsd = planSavingsUsd + couponSavingsUsd;
       if (totalSavingsUsd > 0.009) {
         rowTotalSavings.style.display = 'flex';
-        labelTotalSavings.textContent = `🎉 Total Saved: $${totalSavingsUsd.toFixed(2)}`;
+        labelTotalSavings.textContent = `Total Saved: $${totalSavingsUsd.toFixed(2)}`;
       } else {
         rowTotalSavings.style.display = 'none';
       }
 
-      // 5. Final USD & NPR Totals
       priceUsdEl.textContent = `$${finalUsd.toFixed(2)}`;
       priceNprEl.textContent = `NPR ${finalNpr.toLocaleString()}`;
 
@@ -514,27 +496,27 @@
         priceOrigNprEl.style.display = 'none';
       }
 
-      // 6. Update user wallet balance sufficiency
       updateBalanceCheck();
     }
 
     function removeRedeemCode() {
       appliedCouponCode = null;
       appliedDiscountData = null;
-
       updateOrderPricingDisplay();
 
-      // Reset Voucher Card
       document.getElementById('applied-redeem-banner').style.display = 'none';
       document.getElementById('redeem-input-area').style.display = 'flex';
-      const inputEl = document.getElementById('input-redeem-code');
-      inputEl.value = '';
+      document.getElementById('input-redeem-code').value = '';
       document.getElementById('redeem-error-msg').style.display = 'none';
-
       showToast('Redeem code removed.', 'info');
     }
 
     async function submitOrder() {
+      if (!Store.isCaptchaPassed) {
+        showToast('Please complete the White X Security verification first.', 'warning');
+        return;
+      }
+
       if (productData && productData.is_in_stock === false) {
         showToast('This product is currently out of stock.', 'error');
         return;
@@ -566,11 +548,10 @@
         if (!res.ok || !data.success) {
           showToast(data.message || 'Failed to place order.', 'error');
           btn.disabled = false;
-          btn.textContent = 'Confirm & Pay with Wallet ⚡';
+          btn.textContent = 'Confirm & Pay with Wallet';
           return;
         }
 
-        // Show Success Screen
         document.getElementById('checkout-card').style.display = 'none';
         const successCard = document.getElementById('key-success-card');
         successCard.style.display = 'block';
@@ -583,44 +564,39 @@
           document.getElementById('btn-copy-key').style.display = 'none';
         }
 
-        // Display download links if available
         if (data.download_links && data.download_links.length > 0) {
           const downloadLinksHtml = data.download_links.map(dl => `
-            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: #0d0d15; border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); margin: 0.5rem 0;">
-              <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                <strong style="color: #fff;">${dl.name}</strong>
-                <a href="${dl.link}" target="_blank" style="font-size: 0.8rem; color: var(--primary); text-decoration: none; font-family: monospace;">${dl.link}</a>
+            <div class="card-inner-box" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-radius: var(--radius-md); margin: 0.4rem 0;">
+              <div style="display: flex; flex-direction: column; gap: 0.2rem; min-width:0;">
+                <strong style="color: var(--text-main);">${escapeHtml(dl.name)}</strong>
+                <a href="${escapeHtml(dl.link)}" target="_blank" style="font-size: 0.8rem; color: var(--accent-cyan); font-family: var(--font-mono); overflow:hidden; text-overflow:ellipsis;">${escapeHtml(dl.link)}</a>
               </div>
-              <button class="btn btn-outline btn-sm" onclick="copyToClipboard('${dl.link}')">📋 Copy</button>
+              <button class="btn btn-outline btn-sm" onclick="copyToClipboard('${escapeHtml(dl.link)}')">Copy</button>
             </div>
           `).join('');
-          
+
           const downloadSection = document.createElement('div');
-          downloadSection.style.cssText = 'margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bg-card-border);';
+          downloadSection.style.cssText = 'margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--bg-card-border); text-align: left;';
           downloadSection.innerHTML = `
-            <h3 style="color: #fff; margin-bottom: 1rem; font-size: 1.1rem;">📁 Download Links</h3>
-            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem;">Your purchase includes the following download links:</p>
-            <div id="download-links-container" style="display: flex; flex-direction: column; gap: 0.5rem;">
-              ${downloadLinksHtml}
-            </div>
+            <h3 style="margin-bottom: 0.5rem; font-size: 1.05rem;">Download Files</h3>
+            <p style="color: var(--text-muted); font-size: 0.84rem; margin-bottom: 0.9rem;">Your purchase includes the following loader links:</p>
+            <div id="download-links-container">${downloadLinksHtml}</div>
           `;
-          
-          // Insert after the key display
+
           const keyDisplay = document.getElementById('delivered-key-text').parentElement;
           keyDisplay.insertAdjacentElement('afterend', downloadSection);
         }
 
         if (data.discount_usd > 0) {
-          showToast(`Order placed with code "${data.redeem_code}"! You saved $${data.discount_usd.toFixed(2)}.`, 'success');
+          showToast(`Order placed with code "${data.redeem_code}"! Saved $${data.discount_usd.toFixed(2)}.`, 'success');
         } else {
           showToast('Order successful! Your key is ready.', 'success');
         }
-
       } catch (err) {
         console.error('Order error:', err);
         showToast('Server error while placing order.', 'error');
         btn.disabled = false;
-        btn.textContent = 'Confirm & Pay with Wallet ⚡';
+        btn.textContent = 'Confirm & Pay with Wallet';
       }
     }
   </script>

@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wallet Balance & Topup — White X Store</title>
-  <meta name="description" content="Top up your White X Store wallet balance using eSewa, Khalti, Bank Transfer, UPI, or Crypto. Real-time conversion to NPR balance.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <title>Wallet Balance &amp; Topup — White X Store</title>
+  <meta name="description" content="Top up your White X Store wallet balance using eSewa, Khalti, Bank Transfer, UPI, or Crypto.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
   <style>
-    /* Security gate: conceal client wallet content until auth is validated */
     body:not(.user-authenticated) main {
       display: none !important;
     }
@@ -31,8 +31,8 @@
 
       <ul class="nav-links">
         <li><a href="/index.html" class="nav-link">Home</a></li>
-        <li><a href="/products.html" class="nav-link">Cheats & Keys</a></li>
-        <li><a href="/wallet.html" class="nav-link active">Wallet Topup</a></li>
+        <li><a href="/products.html" class="nav-link">Panels</a></li>
+        <li><a href="/wallet.html" class="nav-link active">Wallet</a></li>
         <li><a href="/dashboard.html" class="nav-link">Dashboard</a></li>
       </ul>
 
@@ -43,59 +43,59 @@
   </nav>
 
   <!-- Main Wallet Section -->
-  <main class="section">
-    <div class="container" style="max-width: 980px;">
-      
+  <main class="section" style="padding-top: 2.25rem;">
+    <div class="container" style="max-width: 1020px;">
+
       <!-- Wallet 3-Currency Display Card -->
-      <div class="wallet-card" style="margin-bottom: 2.5rem;">
+      <div class="wallet-card" style="margin-bottom: 2rem;">
         <div class="wallet-header">
           <div class="wallet-title">
-            <span style="color: var(--primary); font-size: 1.5rem;">💳</span>
-            <span>STORE WALLET BALANCE</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <span>Store Wallet Balance</span>
           </div>
-          <span class="badge badge-undetected">Instant Checkout Active</span>
+          <span class="badge badge-undetected"><span class="pulse-dot"></span> Instant Checkout Active</span>
         </div>
 
         <div class="wallet-currencies-grid">
           <div class="currency-cell primary-currency">
-            <span class="currency-tag">Primary Account Balance (NPR)</span>
+            <span class="currency-tag">Primary Balance (NPR)</span>
             <div class="currency-val" id="bal-npr">NPR 0.00</div>
-            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">Used directly for all order purchases</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Used directly for all purchases</div>
           </div>
 
           <div class="currency-cell">
             <span class="currency-tag">Indian Rupee Equivalent (INR)</span>
             <div class="currency-val" id="bal-inr">₹0.00</div>
-            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">Approximate exchange rate</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Live exchange conversion</div>
           </div>
 
           <div class="currency-cell">
             <span class="currency-tag">US Dollar Equivalent (USD)</span>
             <div class="currency-val" id="bal-usd">$0.00</div>
-            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">Global standard peg</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Global reference rate</div>
           </div>
         </div>
       </div>
 
       <!-- Topup Section Layout -->
-      <div style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 2rem; align-items: start;" class="product-layout-grid">
-        
+      <div class="product-layout-grid">
         <!-- Left: Deposit Request Form -->
-        <div class="product-card" style="padding: 2rem;">
-          <h3 style="color: #fff; margin-bottom: 0.4rem;">// SUBMIT DEPOSIT REQUEST</h3>
-          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem;">
-            Transfer the exact amount to the account on the right and upload the receipt screenshot.
+        <div class="card" style="padding: 1.85rem;">
+          <span class="section-eyebrow">Add Funds</span>
+          <h3 style="margin-bottom: 0.35rem;">Submit Deposit Request</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.4rem;">
+            Transfer the exact amount to the selected gateway and upload your payment proof.
           </p>
 
           <form id="topup-form">
             <div class="form-group">
-              <label class="form-label" for="topup-method">Select Payment Method</label>
+              <label class="form-label" for="topup-method">Payment Method</label>
               <select id="topup-method" class="form-select" required>
                 <option value="">-- Choose Gateway --</option>
               </select>
             </div>
 
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+            <div class="wallet-amount-grid">
               <div class="form-group">
                 <label class="form-label" for="topup-amount">Amount Sent</label>
                 <input type="number" id="topup-amount" class="form-input" placeholder="e.g. 1000" min="1" step="any" required>
@@ -103,95 +103,89 @@
 
               <div class="form-group">
                 <label class="form-label">Currency</label>
-                <input type="text" id="topup-currency-display" class="form-input" value="NPR" readonly style="background:#0a0a0f; color:var(--primary); font-weight:bold; text-align:center;">
+                <input type="text" id="topup-currency-display" class="form-input" value="NPR" readonly style="font-family: var(--font-mono); color: var(--primary); font-weight: 700; text-align: center;">
               </div>
             </div>
 
             <!-- Conversion estimation preview -->
-            <div id="conversion-preview" style="display: none; padding: 0.75rem 1rem; background: #0d0d15; border-radius: var(--radius-md); font-size: 0.85rem; margin-bottom: 1.25rem; border: 1px dashed var(--bg-card-border);">
-              <span style="color: var(--text-muted);">Credited to Wallet: </span>
-              <strong id="estimated-npr" style="color: #34d399;">NPR 0</strong>
+            <div id="conversion-preview" class="card-inner-box" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1.15rem; border-style: dashed !important;">
+              <span style="color: var(--text-muted);">Estimated Credit: </span>
+              <strong id="estimated-npr" style="color: var(--accent-emerald); font-family: var(--font-mono);">NPR 0</strong>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="topup-ref">Transaction ID / Reference / Remarks</label>
+              <label class="form-label" for="topup-ref">Transaction ID / Reference</label>
               <input type="text" id="topup-ref" class="form-input" placeholder="e.g. UPI Ref / Bank TxID" required>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="topup-screenshot">Transaction Proof (Screenshot / Voucher)</label>
+              <label class="form-label" for="topup-screenshot">Transaction Proof (Screenshot)</label>
               <input type="file" id="topup-screenshot" class="form-input" accept="image/jpeg,image/png,image/webp" required style="padding: 0.5rem;">
-              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">
-                * Max file size: 5MB (JPG, PNG, WEBP).
+              <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.3rem;">
+                Max file size: 5MB (JPG, PNG, WEBP).
               </div>
             </div>
 
-            <!-- Image Preview Box -->
-            <div id="screenshot-preview-box" style="display: none; margin-bottom: 1.25rem; text-align: center;">
+            <div id="screenshot-preview-box" style="display: none; margin-bottom: 1.15rem; text-align: center;">
               <img id="screenshot-preview-img" src="" alt="Proof Preview" style="max-height: 160px; max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--bg-card-border);">
             </div>
 
-            <!-- Fake Captcha -->
             <div id="captcha-slot"></div>
 
             <button type="submit" id="btn-topup-submit" class="btn btn-primary btn-block btn-lg btn-glow">
-              Submit Deposit for Approval ⚡
+              Submit Deposit for Approval
             </button>
           </form>
         </div>
 
         <!-- Right: Active Gateway Details & QR Display -->
         <div>
-          <div class="product-card" id="gateway-info-card" style="padding: 2rem;">
-            <div style="font-size: 0.75rem; color: var(--primary); text-transform: uppercase; font-weight: bold; margin-bottom: 0.35rem;">
-              Payment Gateway Instructions
-            </div>
-            <h3 id="gw-title" style="color: #fff; margin-bottom: 1rem;">Select a Payment Method</h3>
+          <div class="card" id="gateway-info-card" style="padding: 1.85rem;">
+            <span class="section-eyebrow">Gateway Instructions</span>
+            <h3 id="gw-title" style="margin-bottom: 1rem;">Select a Payment Method</h3>
 
             <div id="gw-details" style="display: none;">
-              <!-- QR Code if available -->
               <div id="gw-qr-wrap" style="text-align: center; margin-bottom: 1.25rem; display: none;">
-                <img id="gw-qr-img" src="" alt="Payment QR Code" style="max-width: 200px; border-radius: var(--radius-md); border: 2px solid var(--primary); padding: 5px; background: #fff;">
-                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.35rem;">Scan with your mobile banking app</div>
+                <img id="gw-qr-img" src="" alt="Payment QR Code" style="max-width: 200px; border-radius: var(--radius-md); border: 2px solid var(--primary); padding: 6px; background: #fff;">
+                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.4rem;">Scan with your banking app</div>
               </div>
 
-              <div style="background: #0d0d15; border: 1px solid var(--bg-card-border); border-radius: var(--radius-md); padding: 1.1rem; margin-bottom: 1.25rem;">
-                <div style="margin-bottom: 0.65rem;">
-                  <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">Account / Phone / UPI ID</span>
-                  <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <strong id="gw-acc-id" style="color: #fff; font-size: 1.15rem; font-family: monospace;">...</strong>
-                    <button type="button" class="btn btn-outline btn-sm" onclick="copyGatewayAccount()" style="padding: 0.25rem 0.65rem; font-size: 0.75rem;">Copy</button>
+              <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.1rem; margin-bottom: 1.15rem;">
+                <div style="margin-bottom: 0.7rem;">
+                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Account / Phone / UPI ID</span>
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-top: 0.2rem;">
+                    <strong id="gw-acc-id" style="color: var(--text-main); font-size: 1.08rem; font-family: var(--font-mono); word-break: break-all;">...</strong>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="copyGatewayAccount()">Copy</button>
                   </div>
                 </div>
 
                 <div>
-                  <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">Account Holder Name</span>
-                  <div id="gw-acc-name" style="color: #fff; font-weight: 600;">...</div>
+                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Account Holder</span>
+                  <div id="gw-acc-name" style="color: var(--text-main); font-weight: 600;">...</div>
                 </div>
-                <div style="margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px dashed var(--bg-card-border); display: flex; justify-content: space-between; align-items: center;">
-                  <span style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase;">Minimum Deposit</span>
-                  <strong id="gw-min-amount" style="color: var(--primary); font-size: 0.95rem;">...</strong>
+
+                <div style="margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--bg-card-border); display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Minimum Deposit</span>
+                  <strong id="gw-min-amount" style="color: var(--primary); font-family: var(--font-mono); font-size: 0.92rem;">...</strong>
                 </div>
               </div>
 
-              <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;" id="gw-instructions">
-                ...
-              </div>
+              <div style="font-size: 0.86rem; color: var(--text-muted); line-height: 1.55;" id="gw-instructions">...</div>
             </div>
 
-            <div id="gw-placeholder" style="text-align: center; padding: 2rem; color: var(--text-dim);">
-              <p>Select a payment method from the dropdown to view account details, QR code, and transfer instructions.</p>
+            <div id="gw-placeholder" style="text-align: center; padding: 2rem 1rem; color: var(--text-dim);">
+              <p>Choose a payment gateway from the dropdown to inspect account details, QR code, and transfer instructions.</p>
             </div>
           </div>
         </div>
-
       </div>
 
       <!-- Transaction History Table -->
-      <div class="product-card" style="padding: 2rem; margin-top: 2.5rem;">
-        <h3 style="color: #fff; margin-bottom: 0.4rem;">// WALLET TRANSACTION HISTORY</h3>
-        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.5rem;">
-          Real-time ledger of your top-up submissions, approvals, and order debit deductions.
+      <div class="card" style="padding: 1.85rem; margin-top: 2rem;">
+        <span class="section-eyebrow">Ledger</span>
+        <h3 style="margin-bottom: 0.35rem;">Wallet Transaction History</h3>
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.35rem;">
+          Real-time log of top-up submissions, approvals, and order deductions.
         </p>
 
         <div class="table-responsive">
@@ -225,16 +219,15 @@
   <footer class="footer">
     <div class="container">
       <div class="footer-bottom" style="border: none; padding: 0; justify-content: space-between;">
-        <div>&copy; 2025 White X Store. Elite Undetected Software.</div>
-        <div>24/7 Discord & WhatsApp Customer Support</div>
+        <div>&copy; 2026 White X Store. Elite Undetected Software.</div>
+        <div>24/7 Discord &amp; WhatsApp Customer Support</div>
       </div>
     </div>
   </footer>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js"></script>
-  <script src="/assets/js/vanta.globe.min.js"></script>
-  <script src="/assets/js/3d-scene.js"></script>
+  <script src="/assets/js/three.r134.min.js" defer></script>
+  <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let paymentMethods = [];
     let selectedMethod = null;
@@ -244,7 +237,6 @@
     document.addEventListener('DOMContentLoaded', async () => {
       setupCaptcha('captcha-slot');
 
-      // Authenticate
       const userRes = await fetch('/api/auth/me', { credentials: 'include' });
       const authData = await userRes.json();
 
@@ -284,7 +276,7 @@
           }
 
           const select = document.getElementById('topup-method');
-          select.innerHTML = '<option value="">-- Choose Gateway --</option>' + 
+          select.innerHTML = '<option value="">-- Choose Gateway --</option>' +
             paymentMethods.map(m => `<option value="${m.id}">${escapeHtml(m.method_name)} (${m.currency})</option>`).join('');
         }
       } catch (err) {
@@ -309,11 +301,10 @@
         document.getElementById('gw-title').textContent = selectedMethod.method_name;
         document.getElementById('gw-acc-id').textContent = selectedMethod.account_id;
         document.getElementById('gw-acc-name').textContent = selectedMethod.account_holder;
-        
-        // Use description if available, fallback to instructions
+
         const displayText = selectedMethod.description || selectedMethod.instructions || 'No instructions available.';
         document.getElementById('gw-instructions').textContent = displayText;
-        
+
         document.getElementById('topup-currency-display').value = selectedMethod.currency;
         const minAmt = parseFloat(selectedMethod.min_amount) || 100;
         document.getElementById('gw-min-amount').textContent = `${selectedMethod.currency} ${minAmt.toLocaleString()}`;
@@ -333,10 +324,8 @@
         updateEstimatedNpr();
       });
 
-      // Amount input live conversion preview
       document.getElementById('topup-amount').addEventListener('input', updateEstimatedNpr);
 
-      // Screenshot file upload preview & base64 conversion
       document.getElementById('topup-screenshot').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) {
@@ -360,13 +349,7 @@
         reader.readAsDataURL(file);
       });
 
-      // Form submission
       document.getElementById('topup-form').addEventListener('submit', handleTopupSubmit);
-    }
-
-    // Helper to get auth headers including cookie
-    function getAuthHeaders() {
-      return { 'Content-Type': 'application/json' };
     }
 
     function updateEstimatedNpr() {
@@ -393,7 +376,7 @@
       e.preventDefault();
 
       if (!Store.isCaptchaPassed) {
-        showToast('Please check the human verification shield.', 'warning');
+        showToast('Please complete the White X Security verification.', 'warning');
         return;
       }
 
@@ -417,7 +400,7 @@
       const btn = document.getElementById('btn-topup-submit');
 
       btn.disabled = true;
-      btn.textContent = 'Uploading & Submitting...';
+      btn.textContent = 'Submitting Request...';
 
       try {
         const res = await fetch('/api/wallet/submit', {
@@ -438,7 +421,7 @@
         if (!res.ok || !data.success) {
           showToast(data.message || 'Deposit submission failed.', 'error');
           btn.disabled = false;
-          btn.textContent = 'Submit Deposit for Approval ⚡';
+          btn.textContent = 'Submit Deposit for Approval';
           return;
         }
 
@@ -447,16 +430,14 @@
         document.getElementById('screenshot-preview-box').style.display = 'none';
         screenshotBase64 = null;
         btn.disabled = false;
-        btn.textContent = 'Submit Deposit for Approval ⚡';
+        btn.textContent = 'Submit Deposit for Approval';
 
-        // Refresh transaction list
         await loadTransactionHistory();
-
       } catch (err) {
         console.error('Submit error:', err);
         showToast('Server error while submitting request.', 'error');
         btn.disabled = false;
-        btn.textContent = 'Submit Deposit for Approval ⚡';
+        btn.textContent = 'Submit Deposit for Approval';
       }
     }
 
@@ -490,19 +471,19 @@
           if (t.status === 'approved') statusBadge = '<span class="badge badge-undetected">Approved</span>';
           if (t.status === 'rejected') statusBadge = `<span class="badge badge-danger" title="${escapeHtml(t.reject_reason || '')}">Rejected</span>`;
 
-          const typeTag = t.type === 'credit' 
-            ? `<span style="color: #34d399; font-weight: bold;">+ CREDIT</span>` 
-            : `<span style="color: var(--danger); font-weight: bold;">- DEBIT</span>`;
+          const typeTag = t.type === 'credit'
+            ? `<span style="color: var(--accent-emerald); font-weight: 700;">+ CREDIT</span>`
+            : `<span style="color: var(--danger); font-weight: 700;">- DEBIT</span>`;
 
-          const proofLink = t.screenshot 
-            ? `<a href="${t.screenshot}" target="_blank" style="color: var(--primary); font-size: 0.82rem;">View Proof ↗</a>` 
+          const proofLink = t.screenshot
+            ? `<a href="${t.screenshot}" target="_blank" style="color: var(--accent-cyan); font-size: 0.82rem;">View Proof</a>`
             : `<span style="color: var(--text-dim);">-</span>`;
 
           return `
             <tr>
-              <td>#${t.id}</td>
+              <td style="font-family:var(--font-mono);">#${t.id}</td>
               <td>${typeTag}</td>
-              <td><strong>${parseFloat(t.amount).toLocaleString()} ${t.currency}</strong></td>
+              <td style="font-family:var(--font-mono);"><strong>${parseFloat(t.amount).toLocaleString()} ${t.currency}</strong></td>
               <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 ${escapeHtml(t.description || t.method_name || 'Wallet Transfer')}
               </td>
@@ -512,7 +493,6 @@
             </tr>
           `;
         }).join('');
-
       } catch (err) {
         console.error('History error:', err);
       }

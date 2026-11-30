@@ -48,6 +48,116 @@ async function ensureSupplierVariantsTable() {
   }
 }
 
+/**
+ * upsertSupplierVariant — Clean helper that resolves supplier metadata
+ * and performs an atomic INSERT ... ON CONFLICT UPDATE.
+ *
+ * @param {Object} opts
+ * @param {number} opts.prodId - Store product ID
+ * @param {number} opts.planId - Store plan ID
+ * @param {string} opts.varId  - Supplier variant ID
+ * @param {number|null} opts.supplierApiId - Specific supplier API ID (optional)
+ * @param {Function} opts.detectSupplierType
+ * @param {Function} opts.fetchAuthzenProducts
+ * @param {Function} opts.fetchKeylicenseProducts
+ * @returns {{ mapping: Object, isUpdate: boolean }}
+ */
+async function upsertSupplierVariant(opts) {
+  const {
+    prodId, planId, varId,
+    supplierApiId: requestedApiId,
+    detectSupplierType, fetchAuthzenProducts, fetchKeylicenseProducts
+  } = opts;
+
+  // 1. Resolve target supplier API
+  let targetSupplier = null;
+  if (requestedApiId) {
+    const sRes = await query('SELECT * FROM supplier_apis WHERE id = $1', [requestedApiId]);
+    if (sRes.rows.length > 0) targetSupplier = sRes.rows[0];
+  }
+  if (!targetSupplier) {
+    const sRes = await query("SELECT * FROM supplier_apis WHERE status = 'active' ORDER BY id DESC LIMIT 1");
+    if (sRes.rows.length > 0) targetSupplier = sRes.rows[0];
+  }
+
+  // 2. Resolve variant metadata from live supplier catalog
+  let supplierDays = 30;
+  let supplierPrice = 0;
+  let supplierLabel = '30 Days';
+  let supplierProductId = 0;
+  let supplierProductName = 'Supplier Product';
+  const supplierName = targetSupplier ? targetSupplier.name : 'Supplier';
+  const supplierApiId = targetSupplier ? targetSupplier.id : null;
+  const sType = detectSupplierType(targetSupplier);
+
+  try {
+    if (sType === 'authzen') {
+      const permitted = await fetchAuthzenProducts(targetSupplier);
+      for (const sp of permitted) {
+        for (const spPlan of (sp.plans || [])) {
+          if (String(spPlan.id) === varId) {
+            supplierProductId = sp.id;
+            supplierProductName = sp.name;
+            supplierDays = parseInt(spPlan.duration_days, 10) || 1;
+            supplierLabel = spPlan.label || `${supplierDays} Days`;
+            supplierPrice = parseFloat(spPlan.price || 0);
+            break;
+          }
+        }
+        if (supplierProductId > 0) break;
+      }
+    } else {
+      const klProds = await fetchKeylicenseProducts(targetSupplier);
+      const found = klProds.find(p => String(p.variant_id) === varId || String(p.product_id) === varId);
+      if (found) {
+        supplierProductId = found.product_id || 0;
+        supplierProductName = found.product_name || (sType === 'whitex' ? 'WhiteX API Product' : 'KeyLicense Product');
+        supplierDays = parseInt(found.validity_days || found.duration_days || 1, 10) || 1;
+        supplierLabel = found.variant_name || `${supplierDays} Days`;
+        supplierPrice = parseFloat(found.price || 0);
+      }
+    }
+  } catch (catErr) {
+    console.warn('[upsertSupplierVariant] Live metadata lookup note:', catErr.message);
+  }
+
+  // 3. Atomic upsert using INSERT ... ON CONFLICT DO UPDATE
+  const upsertRes = await query(
+    `INSERT INTO supplier_variants
+       (product_id, plan_id, supplier_variant_id, supplier_product_id,
+        supplier_product_name, supplier_plan_days, supplier_plan_label,
+        supplier_plan_price, supplier_api_id, supplier_name,
+        auto_delivery, is_active, supplier_status, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true, true, 'active', NOW(), NOW())
+     ON CONFLICT (product_id, plan_id) DO UPDATE SET
+       supplier_variant_id   = EXCLUDED.supplier_variant_id,
+       supplier_product_id   = EXCLUDED.supplier_product_id,
+       supplier_product_name = EXCLUDED.supplier_product_name,
+       supplier_plan_days    = EXCLUDED.supplier_plan_days,
+       supplier_plan_label   = EXCLUDED.supplier_plan_label,
+       supplier_plan_price   = EXCLUDED.supplier_plan_price,
+       supplier_api_id       = COALESCE(EXCLUDED.supplier_api_id, supplier_variants.supplier_api_id),
+       supplier_name         = COALESCE(EXCLUDED.supplier_name, supplier_variants.supplier_name),
+       is_active             = true,
+       updated_at            = NOW()
+     RETURNING *, (xmax != 0) AS was_update`,
+    [
+      prodId, planId, varId, supplierProductId,
+      supplierProductName, supplierDays, supplierLabel,
+      supplierPrice, supplierApiId, supplierName
+    ]
+  );
+
+  const row = upsertRes.rows[0];
+  const isUpdate = row?.was_update === true || row?.was_update === 't';
+  // Remove the internal flag before returning
+  delete row.was_update;
+
+  console.log(`[upsertSupplierVariant] ${isUpdate ? 'Updated' : 'Created'} mapping ID: ${row.id}`);
+
+  return { mapping: row, isUpdate };
+}
+
 export default async function handler(req, res) {
   const admin = await getAuthAdmin(req);
   if (!admin) {
@@ -94,6 +204,10 @@ export default async function handler(req, res) {
       key.startsWith('sk_')
     ) {
       return 'authzen';
+    }
+
+    if (type === 'whitex' || url.includes('whitex.alwaysdata.net')) {
+      return 'whitex';
     }
 
     return 'keylicense';
@@ -231,14 +345,15 @@ export default async function handler(req, res) {
         try {
           const productsList = await fetchKeylicenseProducts(targetSupplier);
           for (const p of productsList) {
+            const days = parseInt(p.validity_days || p.duration_days || 1, 10) || 1;
             catalog.push({
-              variant_id: String(p.variant_id),
+              variant_id: String(p.variant_id || p.product_id),
               product_id: p.product_id,
               product_name: p.product_name,
-              code_prefix: p.platform || 'KEY',
+              code_prefix: p.platform || p.category || 'KEY',
               source_type: supplierName,
-              duration_days: parseInt(p.validity_days || 1, 10),
-              label: p.variant_name || `${p.validity_days || 1} Days`,
+              duration_days: days,
+              label: p.variant_name || `${days} Days`,
               price: parseFloat(p.price || 0),
               price_formatted: `$${parseFloat(p.price || 0).toFixed(2)}`,
               stock: p.in_stock !== undefined ? String(p.in_stock) : (p.unlimited ? '∞' : '-'),
@@ -325,7 +440,7 @@ export default async function handler(req, res) {
     }
   }
 
-  // 3. CREATE MAPPING (POST)
+  // 3. CREATE / UPDATE MAPPING via upsertSupplierVariant (POST)
   if (req.method === 'POST') {
     try {
       const { store_product_id, store_plan_id, supplier_variant_id, supplier_api_id } = req.body || {};
@@ -343,128 +458,22 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'Invalid product, plan, or variant ID.' });
       }
 
-      // Look up target supplier API
-      let targetSupplier = null;
-      if (supplier_api_id) {
-        const sRes = await query('SELECT * FROM supplier_apis WHERE id = $1', [parseInt(supplier_api_id, 10)]);
-        if (sRes.rows.length > 0) targetSupplier = sRes.rows[0];
-      }
-      if (!targetSupplier) {
-        const sRes = await query("SELECT * FROM supplier_apis WHERE status = 'active' ORDER BY id DESC LIMIT 1");
-        if (sRes.rows.length > 0) targetSupplier = sRes.rows[0];
-      }
+      // Resolve supplier + metadata, then upsert
+      const result = await upsertSupplierVariant({
+        prodId, planId, varId,
+        supplierApiId: supplier_api_id ? parseInt(supplier_api_id, 10) : null,
+        detectSupplierType, fetchAuthzenProducts, fetchKeylicenseProducts
+      });
 
-      // Look up variant metadata from live supplier
-      let supplierDays = 30;
-      let supplierPrice = 0;
-      let supplierLabel = '30 Days';
-      let supplierProductId = 0;
-      let supplierProductName = 'Supplier Product';
-      let supplierName = targetSupplier ? targetSupplier.name : 'Supplier';
-      let supplierApiId = targetSupplier ? targetSupplier.id : null;
-      const sType = detectSupplierType(targetSupplier);
-
-      try {
-        if (sType === 'authzen') {
-          const permitted = await fetchAuthzenProducts(targetSupplier);
-          for (const sp of permitted) {
-            for (const spPlan of (sp.plans || [])) {
-              if (String(spPlan.id) === varId) {
-                supplierProductId = sp.id;
-                supplierProductName = sp.name;
-                supplierDays = parseInt(spPlan.duration_days, 10) || 1;
-                supplierLabel = spPlan.label || `${supplierDays} Days`;
-                supplierPrice = parseFloat(spPlan.price || 0);
-                break;
-              }
-            }
-            if (supplierProductId > 0) break;
-          }
-        } else {
-          const klProds = await fetchKeylicenseProducts(targetSupplier);
-          const found = klProds.find(p => String(p.variant_id) === varId);
-          if (found) {
-            supplierProductId = found.product_id || 0;
-            supplierProductName = found.product_name || 'KeyLicense Product';
-            supplierDays = parseInt(found.validity_days || 1, 10);
-            supplierLabel = found.variant_name || `${supplierDays} Days`;
-            supplierPrice = parseFloat(found.price || 0);
-          }
-        }
-      } catch (catErr) {
-        console.warn('[supplier-variants] Live metadata check note:', catErr.message);
-      }
-
-      // Check if mapping for this product + plan already exists — if so, UPSERT (update it)
-      const existing = await query(
-        'SELECT id FROM supplier_variants WHERE product_id = $1 AND plan_id = $2',
-        [prodId, planId]
-      );
-
-      if (existing.rows.length > 0) {
-        const existingId = existing.rows[0].id;
-        const updateRes = await query(
-          `UPDATE supplier_variants 
-           SET supplier_variant_id = $1,
-               supplier_product_id = $2,
-               supplier_product_name = $3,
-               supplier_plan_days = $4,
-               supplier_plan_label = $5,
-               supplier_plan_price = $6,
-               supplier_api_id = COALESCE($7, supplier_api_id),
-               supplier_name = COALESCE($8, supplier_name),
-               is_active = true,
-               updated_at = NOW()
-           WHERE id = $9
-           RETURNING *`,
-          [
-            varId,
-            supplierProductId,
-            supplierProductName,
-            supplierDays,
-            supplierLabel,
-            supplierPrice,
-            supplierApiId,
-            supplierName,
-            existingId
-          ]
-        );
-
-        return res.status(200).json({
-          success: true,
-          message: 'Mapping updated successfully!',
-          mapping: updateRes.rows[0]
-        });
-      }
-
-      const insertRes = await query(
-        `INSERT INTO supplier_variants 
-         (product_id, plan_id, supplier_variant_id, supplier_product_id, supplier_product_name, supplier_plan_days, supplier_plan_label, supplier_plan_price, supplier_api_id, supplier_name, auto_delivery, is_active, supplier_status, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true, true, 'active', NOW(), NOW())
-         RETURNING *`,
-        [
-          prodId,
-          planId,
-          varId,
-          supplierProductId,
-          supplierProductName,
-          supplierDays,
-          supplierLabel,
-          supplierPrice,
-          supplierApiId,
-          supplierName
-        ]
-      );
-
-      console.log('[supplier-variants] Created mapping ID:', insertRes.rows[0]?.id);
-      return res.status(201).json({
+      const statusCode = result.isUpdate ? 200 : 201;
+      return res.status(statusCode).json({
         success: true,
-        message: 'Mapping created successfully!',
-        mapping: insertRes.rows[0]
+        message: result.isUpdate ? 'Mapping updated successfully!' : 'Mapping created successfully!',
+        mapping: result.mapping
       });
     } catch (err) {
-      console.error('[supplier-variants] Create mapping error:', err);
-      return res.status(500).json({ success: false, message: 'Failed to create mapping: ' + err.message });
+      console.error('[supplier-variants] Create/Update mapping error:', err);
+      return res.status(500).json({ success: false, message: 'Failed to save mapping: ' + err.message });
     }
   }
 

@@ -266,33 +266,40 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
     let expiresAt = null;
     let supplierResult = null;
 
-    const isKeyLicense = mapping.supplierApiType === 'keylicense'
+    const isWhitex = mapping.supplierApiType === 'whitex'
+      || (mapping.supplierApiUrl && mapping.supplierApiUrl.toLowerCase().includes('whitex.alwaysdata.net'));
+
+    const isKeyLicense = !isWhitex && (
+      mapping.supplierApiType === 'keylicense'
       || (mapping.supplierApiUrl && mapping.supplierApiUrl.toLowerCase().includes('keylicense'))
       || (mapping.supplierName && mapping.supplierName.toLowerCase().includes('keylicense'))
-      || (mapping.supplierProductName && mapping.supplierProductName.toLowerCase().includes('keylicense'));
+      || (mapping.supplierProductName && mapping.supplierProductName.toLowerCase().includes('keylicense'))
+    );
 
-    const isAuthZen = !isKeyLicense && (
+    const isAuthZen = !isKeyLicense && !isWhitex && (
       mapping.supplierApiType === 'authzen'
       || (mapping.supplierApiUrl && mapping.supplierApiUrl.toLowerCase().includes('authzen'))
       || (mapping.supplierApiKey && mapping.supplierApiKey.startsWith('sk_'))
       || (mapping.supplierProductName && mapping.supplierProductName.toLowerCase().includes('authzen'))
     );
 
-    if (isKeyLicense) {
-      console.log(`[Delivery] Using KeyLicense API for Order #${order.id}, variant: ${mapping.variantId}`);
+    if (isKeyLicense || isWhitex) {
+      console.log(`[Delivery] Using ${isWhitex ? 'WhiteX' : 'KeyLicense'} API for Order #${order.id}, product/variant: ${mapping.supplierProductId || mapping.variantId}`);
       const klRes = await callSupplierForKey(mapping.variantId, order.plan_id, {
         apiUrl: mapping.supplierApiUrl,
         apiKey: mapping.supplierApiKey,
-        apiType: mapping.supplierApiType
+        apiType: mapping.supplierApiType || (isWhitex ? 'whitex' : 'keylicense'),
+        productId: mapping.supplierProductId,
+        quantity: supCount
       });
 
-      // Flexible key extraction for all KeyLicense formats (key, license_key, license, code, keys)
+      // Flexible key extraction for KeyLicense / WhiteX formats (key, license_key, license, code, keys)
       const extractedKeys = (Array.isArray(klRes?.keys) && klRes.keys.length > 0)
         ? klRes.keys
         : (klRes?.key ? [klRes.key] : (klRes?.license_key ? [klRes.license_key] : (klRes?.license ? [klRes.license] : [])));
 
       if (!klRes || (!klRes.success && extractedKeys.length === 0)) {
-        throw new SupplierError('KeyLicense delivery error: ' + (klRes?.error || klRes?.message || 'No keys returned'));
+        throw new SupplierError(`${isWhitex ? 'WhiteX' : 'KeyLicense'} delivery error: ` + (klRes?.error || klRes?.message || 'No keys returned'));
       }
       keys = extractedKeys;
       unitPrice = parseFloat(mapping.supplierPlanPrice || 0);

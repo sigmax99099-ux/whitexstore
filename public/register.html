@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create Account — White X Store</title>
-  <meta name="description" content="Register for a free White X Store account. Instant cheat key delivery, secure wallet balance, and reseller opportunities.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+  <meta name="description" content="Register for a free White X Store account. Instant license key delivery, secure wallet balance, and reseller support.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Rajdhani:wght@600;700;800&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
 </head>
@@ -24,7 +25,7 @@
       </a>
       <ul class="nav-links">
         <li><a href="/index.html" class="nav-link">Home</a></li>
-        <li><a href="/products.html" class="nav-link">Cheats & Keys</a></li>
+        <li><a href="/products.html" class="nav-link">Panels</a></li>
       </ul>
       <div class="nav-actions">
         <a href="/login.html" class="btn btn-outline btn-sm">Sign In</a>
@@ -33,27 +34,28 @@
   </nav>
 
   <!-- Register Form Main -->
-  <main class="section" style="min-height: calc(100vh - 180px); display: flex; align-items: center;">
+  <main class="section" style="min-height: calc(100vh - 120px); display: flex; align-items: center;">
     <div class="container" style="max-width: 480px;">
-      
-      <div class="product-card" style="padding: 2.2rem;">
-        <div style="text-align: center; margin-bottom: 1.8rem;">
-          <img src="/assets/images/white-x-logo.png" alt="White X Logo" style="margin: 0 auto 0.75rem; width: 44px; height: 44px; font-size: 1.7rem; object-fit: contain; filter: drop-shadow(0 0 14px rgba(255,0,85,0.7));">
-          <h2 style="font-size: 1.8rem; color: #fff;">REGISTER ACCOUNT</h2>
-          <p style="color: var(--text-muted); font-size: 0.9rem;">Join thousands of competitive gamers & resellers</p>
+      <div class="card auth-card-shell">
+        <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--primary-gradient);"></div>
+
+        <div style="text-align: center; margin-bottom: 1.75rem;">
+          <img src="/assets/images/white-x-logo.png" alt="White X Logo" style="margin: 0 auto 0.85rem; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(244,63,94,0.45));">
+          <h2 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Create Account</h2>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">Join competitive gamers &amp; verified resellers</p>
         </div>
 
         <form id="register-form">
           <div class="form-group">
-            <label class="form-label" for="reg-name">Full Name or Gamer Tag</label>
+            <label class="form-label" for="reg-name">Full Name or Alias</label>
             <input type="text" id="reg-name" class="form-input" placeholder="e.g. ShadowViper" required autocomplete="name">
           </div>
 
           <div class="form-group">
             <label class="form-label" for="reg-email">Email Address</label>
             <input type="email" id="reg-email" class="form-input" placeholder="permanent@gmail.com" required autocomplete="email">
-            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">
-              * Note: Disposable/temporary email providers are prohibited.
+            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.28rem;">
+              Disposable or temporary email addresses are not permitted.
             </div>
           </div>
 
@@ -74,58 +76,53 @@
 
           <!-- Referral Code Input Field (Optional) -->
           <div class="form-group" style="position: relative;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-              <label class="form-label" for="reg-referral-code" style="margin-bottom: 0;">🎁 Referral Code (Optional)</label>
-              <span id="ref-bonus-badge" style="font-size: 0.72rem; color: #34d399; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 4px; padding: 1px 6px; font-weight: 600;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.38rem;">
+              <label class="form-label" for="reg-referral-code" style="margin-bottom: 0;">Referral Code (Optional)</label>
+              <span id="ref-bonus-badge" class="badge badge-undetected" style="font-size: 0.68rem;">
                 + Both Get Wallet Bonus
               </span>
             </div>
             <div style="display: flex; gap: 0.5rem;">
-              <input type="text" id="reg-referral-code" class="form-input" placeholder="e.g. WX-A1B2C3" style="text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 1px;" autocomplete="off">
-              <button type="button" id="btn-verify-referral" class="btn btn-outline btn-sm" style="padding: 0.5rem 0.85rem; font-size: 0.8rem; white-space: nowrap;">
-                Verify Code
+              <input type="text" id="reg-referral-code" class="form-input" placeholder="e.g. WX-A1B2C3" style="text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.06em;" autocomplete="off">
+              <button type="button" id="btn-verify-referral" class="btn btn-outline btn-sm" style="white-space: nowrap;">
+                Verify
               </button>
             </div>
-            <div id="referral-status-msg" style="font-size: 0.75rem; margin-top: 0.35rem; display: none;"></div>
+            <div id="referral-status-msg" style="font-size: 0.76rem; margin-top: 0.38rem; display: none;"></div>
           </div>
 
-          <!-- Fake Captcha Widget -->
           <div id="captcha-slot"></div>
 
           <button type="submit" id="btn-register-submit" class="btn btn-primary btn-block btn-lg btn-glow">
-            Create Free Account ⚡
+            Create Free Account
           </button>
         </form>
 
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: var(--text-muted);">
-          Already have an account? <a href="/login.html" style="color: var(--primary); font-weight: 600;">Login Here</a>
+        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.86rem; color: var(--text-muted);">
+          Already have an account? <a href="/login.html" style="color: var(--primary); font-weight: 600;">Sign In</a>
         </div>
       </div>
-
     </div>
   </main>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js"></script>
-  <script src="/assets/js/vanta.globe.min.js"></script>
-  <script src="/assets/js/3d-scene.js"></script>
+  <script src="/assets/js/three.r134.min.js" defer></script>
+  <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       setupCaptcha('captcha-slot');
 
-      // Check and pre-fill referral code from URL query parameter (e.g. ?ref=CODE or ?referral=CODE)
       const urlParams = new URLSearchParams(window.location.search);
       const refParam = urlParams.get('ref') || urlParams.get('referral');
       const refInput = document.getElementById('reg-referral-code');
       const refMsg = document.getElementById('referral-status-msg');
       const refBtn = document.getElementById('btn-verify-referral');
 
-      // Load dynamic public settings for exact prize amount
       fetch('/api/settings').then(r => r.json()).then(data => {
         if (data.settings && data.settings.referral_reward_referee_npr) {
           const badge = document.getElementById('ref-bonus-badge');
           if (badge) {
-            badge.textContent = `🎁 Both Get NPR ${data.settings.referral_reward_referee_npr} Bonus`;
+            badge.textContent = `Both Get NPR ${data.settings.referral_reward_referee_npr} Bonus`;
           }
         }
       }).catch(() => {});
@@ -143,35 +140,27 @@
           const res = await fetch(`/api/referrals/validate?code=${encodeURIComponent(codeVal.trim())}`);
           const data = await res.json();
           if (data.valid) {
-            refMsg.style.color = '#34d399';
-            refMsg.innerHTML = `🟢 <strong>Valid code from ${escapeHtml(data.referrer_name)}!</strong> When you buy or claim any product from the store, both you and your friend will instantly unlock <strong>NPR ${data.reward_referee_npr}</strong> wallet bonus!`;
+            refMsg.style.color = 'var(--accent-emerald)';
+            refMsg.innerHTML = `<strong>Valid code from ${escapeHtml(data.referrer_name)}!</strong> When you buy or claim any product, both wallets unlock <strong>NPR ${data.reward_referee_npr}</strong> bonus.`;
           } else if (data.limit_reached) {
-            refMsg.style.color = '#f87171';
-            refMsg.innerHTML = `🔴 <strong>Monthly Limit Reached:</strong> This referrer has already completed their limit of 1 referral this month. You can still register without this code.`;
+            refMsg.style.color = 'var(--danger)';
+            refMsg.innerHTML = `<strong>Monthly Limit Reached:</strong> This referrer reached their monthly quota. You can still register without this code.`;
           } else {
-            refMsg.style.color = '#f87171';
-            refMsg.textContent = `🔴 ${data.message || 'Invalid referral code.'}`;
+            refMsg.style.color = 'var(--danger)';
+            refMsg.textContent = data.message || 'Invalid referral code.';
           }
         } catch (e) {
-          refMsg.style.color = '#f87171';
+          refMsg.style.color = 'var(--danger)';
           refMsg.textContent = 'Could not verify referral code right now.';
         }
       }
 
-      if (refBtn) {
-        refBtn.addEventListener('click', () => {
-          verifyCode(refInput.value);
-        });
-      }
-
+      if (refBtn) refBtn.addEventListener('click', () => verifyCode(refInput.value));
       if (refInput) {
         refInput.addEventListener('blur', () => {
-          if (refInput.value.trim().length >= 4) {
-            verifyCode(refInput.value);
-          }
+          if (refInput.value.trim().length >= 4) verifyCode(refInput.value);
         });
       }
-
       if (refParam && refInput) {
         refInput.value = refParam.toUpperCase().trim();
         verifyCode(refInput.value);
@@ -182,7 +171,7 @@
         e.preventDefault();
 
         if (!Store.isCaptchaPassed) {
-          showToast('Please check the human verification box before proceeding.', 'warning');
+          showToast('Please complete the White X Security verification.', 'warning');
           return;
         }
 
@@ -226,13 +215,11 @@
           if (!res.ok || !data.success) {
             showToast(data.message || 'Registration failed.', 'error');
             btn.disabled = false;
-            btn.textContent = 'Create Free Account ⚡';
-            if (data.referral_invalid) {
-              if (refMsg) {
-                refMsg.style.display = 'block';
-                refMsg.style.color = '#f87171';
-                refMsg.textContent = `🔴 ${data.message}`;
-              }
+            btn.textContent = 'Create Free Account';
+            if (data.referral_invalid && refMsg) {
+              refMsg.style.display = 'block';
+              refMsg.style.color = 'var(--danger)';
+              refMsg.textContent = data.message;
             }
             return;
           }
@@ -242,7 +229,7 @@
           }
 
           if (data.referral_applied) {
-            showToast(`Account created! Buy or claim any store product to unlock your NPR ${data.bonus_amount || 50} referral bonus! 🎁`, 'success');
+            showToast(`Account created! Buy any store product to unlock your NPR ${data.bonus_amount || 50} referral bonus.`, 'success');
           } else {
             showToast('Account registered successfully! Welcome to White X.', 'success');
           }
@@ -250,12 +237,11 @@
           setTimeout(() => {
             window.location.href = '/dashboard.html';
           }, 800);
-
         } catch (err) {
           console.error('Registration error:', err);
           showToast('Server error while registering. Please try again.', 'error');
           btn.disabled = false;
-          btn.textContent = 'Create Free Account ⚡';
+          btn.textContent = 'Create Free Account';
         }
       });
     });

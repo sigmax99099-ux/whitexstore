@@ -88,12 +88,16 @@ import resellerOrders from '../server/reseller/orders.js';
 import resellerPortal from '../server/reseller/portal.js';
 import adminResellerApi from '../server/admin/reseller-api.js';
 
+// Security Verification
+import securityVerify from '../server/security/verify.js';
+
 const routes = {
   // Public Settings, Social Links & Banners
   '/api/settings': publicSettings,
   '/api/banners': publicBanners,
   '/api/social-links': publicSocialLinks,
   '/api/redeem/validate': redeemValidate,
+  '/api/security/verify': securityVerify,
 
   // Referrals (Public & Client)
   '/api/referrals/validate': referralValidate,
