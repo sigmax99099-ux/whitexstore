@@ -119,7 +119,20 @@ CREATE TABLE IF NOT EXISTS settings (
   setting_value TEXT NOT NULL
 );
 
--- 9. SUPPLIER VARIANTS TABLE
+-- 9. SUPPLIER APIS & SUPPLIER VARIANTS TABLES
+CREATE TABLE IF NOT EXISTS supplier_apis (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  api_url TEXT NOT NULL,
+  api_key TEXT DEFAULT '',
+  api_type TEXT DEFAULT 'keylicense',
+  status TEXT DEFAULT 'active',
+  notes TEXT DEFAULT '',
+  last_known_balance NUMERIC(10, 2) DEFAULT NULL,
+  last_checked_at TIMESTAMP WITH TIME ZONE DEFAULT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS supplier_variants (
   id SERIAL PRIMARY KEY,
   product_id INT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
@@ -130,6 +143,8 @@ CREATE TABLE IF NOT EXISTS supplier_variants (
   supplier_plan_days INT NOT NULL,          -- plan.duration_days as int (e.g., 1)
   supplier_plan_label TEXT,                 -- plan.label (e.g., "1 Days")
   supplier_plan_price NUMERIC,              -- plan.price as numeric (e.g., 0.38)
+  supplier_api_id INT,                      -- linked supplier_apis.id
+  supplier_name TEXT,                       -- cached supplier gateway name
   auto_delivery BOOLEAN DEFAULT true,       -- auto-dispatch keys
   is_active BOOLEAN DEFAULT true,           -- enable/disable this mapping
   supplier_status TEXT DEFAULT 'active' CHECK (supplier_status IN ('active', 'upcoming', 'disabled')),

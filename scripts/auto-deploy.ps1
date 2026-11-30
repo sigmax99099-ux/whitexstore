@@ -26,9 +26,9 @@ if ($envTracked) {
 
 # 3. Stage and commit clean changes if working tree is dirty
 Write-Host "[2/4] Checking git working tree..." -ForegroundColor Yellow
-$dirty = git status --porcelain -- api lib public server services scripts package.json vercel.json .github DEPLOYMENT.md
+$dirty = git status --porcelain -- api lib public server services scripts sql package.json vercel.json .github .gitignore .env.example DEPLOYMENT.md
 if ($dirty) {
-  git add api/ lib/ public/ server/ services/ scripts/verify-build.js scripts/auto-deploy.ps1 package.json vercel.json .github/ DEPLOYMENT.md
+  git add api/ lib/ public/ server/ services/ sql/ scripts/verify-build.js scripts/auto-deploy.ps1 package.json vercel.json .github/ .gitignore .env.example DEPLOYMENT.md
   if (-not $Message) {
     $stamp = Get-Date -Format "yyyy-MM-dd HH:mm"
     $Message = "chore: auto-deploy update ($stamp)"

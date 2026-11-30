@@ -41,3 +41,5 @@ scripts/test-*.cjs
 *.cjs
 *.mjs
 cookies.txt
+backups/
+*.sql.bak
