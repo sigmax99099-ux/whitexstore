@@ -587,6 +587,61 @@ body[data-theme="light"] {
   box-shadow: none;
   opacity: 0.78;
 }
+.wx-prism-card .card-buy-btn.is-maintenance-btn {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.48);
+  color: #fbbf24;
+  box-shadow: none;
+}
+[data-theme="light"] .wx-prism-card .card-buy-btn.is-maintenance-btn {
+  color: #b45309;
+}
+
+/* Per-Product Centered "IN MAINTENANCE" Image Overlay */
+.wx-prism-card .stock-pill.in-maintenance {
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fbbf24;
+}
+.wx-prism-card .stock-pill.in-maintenance .stock-dot {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+.wx-maint-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  background: rgba(5, 8, 18, 0.62);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  pointer-events: none;
+}
+.wx-maint-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1.5px solid rgba(245, 158, 11, 0.78);
+  color: #fbbf24;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 18px rgba(245, 158, 11, 0.32);
+}
+.wx-maint-overlay-lg .wx-maint-pill {
+  padding: 0.58rem 1.25rem;
+  font-size: 0.86rem;
+  gap: 8px;
+}
 
 /* ==============================================================
    FAQ ACCORDION CARDS (CLEAN INTERACTIVE UI)
@@ -1556,6 +1611,16 @@ body[data-theme="light"] {
 
   .card-cover-meta {
     display: none;
+  }
+  .wx-prism-card .wx-maint-pill {
+    padding: 0.28rem 0.55rem;
+    font-size: 0.56rem;
+    gap: 4px;
+    letter-spacing: 0.05em;
+  }
+  .wx-prism-card .wx-maint-pill svg {
+    width: 10px;
+    height: 10px;
   }
 
   .wx-prism-card .card-body {

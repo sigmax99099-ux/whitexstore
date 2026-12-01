@@ -2238,8 +2238,9 @@ function render7SProductCardHtml(p) {
   const maxDiscount = parseFloat(p.max_discount_percent || 0);
   const hasDiscount = maxDiscount > 0 && parseFloat(origPriceUsd) > parseFloat(lowestPriceUsd);
   const imgUrl = p.image || '/assets/images/store-hero-clean.png';
+  const isMaintenance = p.is_maintenance === true || p.is_maintenance === 'true';
   const isOutOfStock = p.is_in_stock === false || (p.available_keys_count === 0 && (p.total_plans > 0) && p.is_in_stock !== true);
-  const stockText = isOutOfStock ? 'OUT OF STOCK' : 'IN STOCK';
+  const stockText = isMaintenance ? 'MAINTENANCE' : (isOutOfStock ? 'OUT OF STOCK' : 'IN STOCK');
   const proof = getProductSocialProof(p);
 
   let durationList = [];
@@ -2265,12 +2266,20 @@ function render7SProductCardHtml(p) {
   `;
 
   return `
-    <article class="card product-card wx-prism-card" id="product-${p.id}">
+    <article class="card product-card wx-prism-card ${isMaintenance ? 'is-maintenance' : ''}" id="product-${p.id}">
       <div class="card-cover-wrap" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">
         <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" loading="lazy" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
         <div class="card-cover-scrim"></div>
-        ${hasDiscount ? `<span class="card-discount-pill">-${Math.round(maxDiscount)}% OFF</span>` : ''}
-        <span class="stock-pill ${isOutOfStock ? 'out-of-stock' : ''}">
+        ${isMaintenance ? `
+          <div class="wx-maint-overlay" aria-label="Product In Maintenance">
+            <div class="wx-maint-pill">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              <span>IN MAINTENANCE</span>
+            </div>
+          </div>
+        ` : ''}
+        ${hasDiscount && !isMaintenance ? `<span class="card-discount-pill">-${Math.round(maxDiscount)}% OFF</span>` : ''}
+        <span class="stock-pill ${isMaintenance ? 'in-maintenance' : (isOutOfStock ? 'out-of-stock' : '')}">
           <span class="stock-dot"></span>
           <span>${stockText}</span>
         </span>
@@ -2307,8 +2316,8 @@ function render7SProductCardHtml(p) {
             <a href="/product.html?id=${p.id}" class="card-details-btn" title="View Specifications" aria-label="View ${escapeHtml(pName)} details">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             </a>
-            <a href="/product.html?id=${p.id}" class="card-buy-btn ${isOutOfStock ? 'is-disabled' : ''}" title="${isOutOfStock ? 'Currently Out of Stock' : 'Purchase Key'}">
-              <span>${isOutOfStock ? 'Out of Stock' : 'Buy Key'}</span>
+            <a href="/product.html?id=${p.id}" class="card-buy-btn ${isMaintenance ? 'is-maintenance-btn' : (isOutOfStock ? 'is-disabled' : '')}" title="${isMaintenance ? 'Currently In Maintenance' : (isOutOfStock ? 'Currently Out of Stock' : 'Purchase Key')}">
+              <span>${isMaintenance ? 'Maintenance' : (isOutOfStock ? 'Out of Stock' : 'Buy Key')}</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
           </div>

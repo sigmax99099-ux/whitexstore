@@ -1,18 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product Details — White X Store</title>
-  <meta name="description" content="View software features, plan durations, compatibility specs, and instant key purchase options on White X Store.">
+  <meta name="description"
+    content="View software features, plan durations, compatibility specs, and instant key purchase options on White X Store.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
 </head>
+
 <body>
   <div id="vanta-3d-bg" aria-hidden="true"></div>
 
@@ -46,7 +51,8 @@
 
       <div id="product-view" style="display: none;">
         <!-- Breadcrumb -->
-        <nav aria-label="Breadcrumb" style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--text-dim); margin-bottom: 1.5rem;">
+        <nav aria-label="Breadcrumb"
+          style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; color: var(--text-dim); margin-bottom: 1.5rem;">
           <a href="/index.html">Home</a>
           <span>/</span>
           <a href="/products.html">Panels</a>
@@ -58,10 +64,18 @@
           <!-- 1. Product Picture -->
           <div class="product-media-column">
             <div class="card" style="position: relative; overflow: hidden;">
-              <img id="detail-img" src="" alt="Software Preview" style="width: 100%; height: 360px; object-fit: cover; display: block;">
+              <img id="detail-img" src="" alt="Software Preview"
+                style="width: 100%; height: 360px; object-fit: cover; display: block;">
+              <div id="detail-maint-overlay" class="wx-maint-overlay wx-maint-overlay-lg" style="display: none;" aria-label="Product In Maintenance">
+                <div class="wx-maint-pill">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  <span>IN MAINTENANCE</span>
+                </div>
+              </div>
               <div style="position: absolute; top: 14px; left: 14px; display: flex; gap: 0.5rem; z-index: 2;">
-                <span class="badge badge-undetected"><span class="pulse-dot"></span> Undetected</span>
-                <span class="badge" id="detail-cat-badge" style="background: rgba(7, 9, 15, 0.84); border-color: rgba(255,255,255,0.18); color: #f8fafc;">FPS</span>
+                <span class="badge badge-undetected" id="detail-status-badge"><span class="pulse-dot"></span> Undetected</span>
+                <span class="badge" id="detail-cat-badge"
+                  style="background: rgba(7, 9, 15, 0.84); border-color: rgba(255,255,255,0.18); color: #f8fafc;">FPS</span>
               </div>
             </div>
           </div>
@@ -78,20 +92,31 @@
 
               <!-- Rating & Reviews Row -->
               <div class="product-trust-rating-row" style="margin-bottom: 1rem;">
-                <div class="rating-stars" id="detail-rating-stars" style="color: #f59e0b; display:inline-flex; align-items:center; gap:2px;"></div>
-                <span id="detail-rating-score" style="color: var(--text-main); font-weight: 700; font-family: var(--font-mono);">4.9</span>
-                <span id="detail-reviews-count" style="color: var(--text-muted); font-size: 0.84rem;">(15,456 reviews)</span>
+                <div class="rating-stars" id="detail-rating-stars"
+                  style="color: #f59e0b; display:inline-flex; align-items:center; gap:2px;"></div>
+                <span id="detail-rating-score"
+                  style="color: var(--text-main); font-weight: 700; font-family: var(--font-mono);">4.9</span>
+                <span id="detail-reviews-count" style="color: var(--text-muted); font-size: 0.84rem;">(15,456
+                  reviews)</span>
                 <span style="color: var(--text-dim);">&middot;</span>
-                <div style="display: inline-flex; align-items: center; gap: 5px; color: var(--accent-cyan); font-weight: 600; font-size: 0.84rem;">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="6"/><polyline points="8.21 13.89 7 22 12 19 17 22 15.79 13.88"/></svg>
+                <div
+                  style="display: inline-flex; align-items: center; gap: 5px; color: var(--accent-cyan); font-weight: 600; font-size: 0.84rem;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <circle cx="12" cy="8" r="6" />
+                    <polyline points="8.21 13.89 7 22 12 19 17 22 15.79 13.88" />
+                  </svg>
                   <span id="detail-purchases-count">15,847 purchases</span>
                 </div>
               </div>
 
               <!-- Stock Alert -->
-              <div id="stock-status-alert-box" style="display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.95rem; background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: var(--radius-md); margin-bottom: 1.1rem;">
-                <div id="stock-delivery-text" style="display: flex; align-items: center; gap: 0.5rem; color: var(--accent-emerald); font-weight: 600; font-size: 0.84rem;">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <div id="stock-status-alert-box"
+                style="display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.95rem; background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: var(--radius-md); margin-bottom: 1.1rem;">
+                <div id="stock-delivery-text"
+                  style="display: flex; align-items: center; gap: 0.5rem; color: var(--accent-emerald); font-weight: 600; font-size: 0.84rem;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                  </svg>
                   <span>Instant Delivery Active</span>
                 </div>
                 <div style="font-size: 0.8rem; color: var(--text-muted);">
@@ -100,12 +125,15 @@
               </div>
 
               <!-- Plan Selector & Prices -->
-              <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: var(--text-main);">Select License Duration</label>
+              <label class="form-label" style="font-size: 0.84rem; font-weight: 700; color: var(--text-main);">Select
+                License Duration</label>
               <div class="plans-grid" id="plans-container"></div>
 
               <!-- Selected Plan Price Summary -->
-              <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.05rem 1.15rem; margin-bottom: 1.15rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+              <div class="card-inner-box"
+                style="border-radius: var(--radius-md); padding: 1.05rem 1.15rem; margin-bottom: 1.15rem;">
+                <div
+                  style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
                   <span style="color: var(--text-muted); font-size: 0.86rem;">Selected Plan</span>
                   <strong id="summary-plan-name" style="color: var(--text-main);">1 Day Access</strong>
                 </div>
@@ -116,9 +144,13 @@
               </div>
 
               <!-- Buy CTA -->
-              <button id="btn-proceed-checkout" class="btn btn-primary btn-block btn-lg btn-glow" style="margin-bottom: 0.7rem;">
+              <button id="btn-proceed-checkout" class="btn btn-primary btn-block btn-lg btn-glow"
+                style="margin-bottom: 0.7rem;">
                 <span>Proceed to Checkout</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
               </button>
 
               <div style="text-align: center; font-size: 0.76rem; color: var(--text-dim); margin-bottom: 1.25rem;">
@@ -127,26 +159,39 @@
 
               <!-- Secondary Details (Description & Telemetry Below Buy Process) -->
               <div style="border-top: 1px solid var(--bg-card-border); padding-top: 1.15rem;">
-                <p id="detail-desc" style="font-size: 0.9rem; margin-bottom: 1.1rem; color: var(--text-muted); line-height: 1.55;">Description</p>
+                <p id="detail-desc"
+                  style="font-size: 0.9rem; margin-bottom: 1.1rem; color: var(--text-muted); line-height: 1.55;">
+                  Description</p>
 
                 <div class="product-figures-grid" style="margin-bottom: 0;">
                   <div class="figure-card cyan-glow">
                     <div class="figure-icon-wrap">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
                     </div>
                     <div class="figure-label">SECURITY</div>
                     <div class="figure-val">UNDETECTED</div>
                   </div>
                   <div class="figure-card cyan-glow">
                     <div class="figure-icon-wrap">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2">
+                        <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                        <path d="M21 3v5h-5" />
+                        <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                        <path d="M3 21v-5h5" />
+                      </svg>
                     </div>
                     <div class="figure-label">UPDATES</div>
                     <div class="figure-val">DAILY SYNC</div>
                   </div>
                   <div class="figure-card purple-glow">
                     <div class="figure-icon-wrap">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2">
+                        <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                        <path
+                          d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                      </svg>
                     </div>
                     <div class="figure-label">SUPPORT</div>
                     <div class="figure-val">24/7 VIP</div>
@@ -162,7 +207,8 @@
             <div class="card" style="padding: 1.65rem; margin-bottom: 1.5rem;">
               <span class="section-eyebrow">Capabilities</span>
               <h3 style="margin-bottom: 1rem;">Included Features</h3>
-              <ul id="detail-features-list" style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem;"></ul>
+              <ul id="detail-features-list"
+                style="list-style: none; display: flex; flex-direction: column; gap: 0.65rem;"></ul>
             </div>
 
             <!-- System Compatibility -->
@@ -171,20 +217,31 @@
               <h3 style="margin-bottom: 1rem;">System Compatibility</h3>
               <div class="compat-spec-grid">
                 <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
-                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Operating System</span>
-                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Windows 10 &amp; 11 (All Builds)</div>
+                  <span
+                    style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Operating
+                    System</span>
+                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Windows 10 &amp; 11 (All
+                    Builds)</div>
                 </div>
                 <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
-                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Processor</span>
-                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Intel &amp; AMD Supported</div>
+                  <span
+                    style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Processor</span>
+                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Intel &amp; AMD Supported
+                  </div>
                 </div>
                 <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
-                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Overlay Mode</span>
-                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Borderless / Windowed</div>
+                  <span
+                    style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Overlay
+                    Mode</span>
+                  <div style="color: var(--text-main); font-weight: 600; margin-top: 0.2rem;">Borderless / Windowed
+                  </div>
                 </div>
                 <div class="card-inner-box" style="padding: 0.85rem; border-radius: var(--radius-sm);">
-                  <span style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Stream Proof</span>
-                  <div style="color: var(--accent-emerald); font-weight: 600; margin-top: 0.2rem;">OBS, Discord &amp; ShadowPlay</div>
+                  <span
+                    style="color: var(--text-dim); font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);">Stream
+                    Proof</span>
+                  <div style="color: var(--accent-emerald); font-weight: 600; margin-top: 0.2rem;">OBS, Discord &amp;
+                    ShadowPlay</div>
                 </div>
               </div>
             </div>
@@ -223,6 +280,10 @@
       loadProduct(prodId);
 
       document.getElementById('btn-proceed-checkout').addEventListener('click', () => {
+        if (currentProduct && currentProduct.is_maintenance === true) {
+          showToast('This product is currently in maintenance. Please check back soon.', 'warning');
+          return;
+        }
         if (currentProduct && currentProduct.is_in_stock === false) {
           showToast('This product is currently out of stock.', 'warning');
           return;
@@ -318,13 +379,39 @@
         document.getElementById('detail-desc').textContent = currentProduct.description;
         document.getElementById('detail-img').src = currentProduct.image;
 
+        const isMaintenance = currentProduct.is_maintenance === true;
         const isInStock = currentProduct.is_in_stock !== false;
         const stockCountEl = document.getElementById('detail-stock-count');
         const alertBox = document.getElementById('stock-status-alert-box');
         const deliveryText = document.getElementById('stock-delivery-text');
         const checkoutBtn = document.getElementById('btn-proceed-checkout');
+        const maintOverlay = document.getElementById('detail-maint-overlay');
+        const statusBadge = document.getElementById('detail-status-badge');
 
-        if (!isInStock) {
+        if (maintOverlay) {
+          maintOverlay.style.display = isMaintenance ? 'flex' : 'none';
+        }
+
+        if (isMaintenance) {
+          if (statusBadge) {
+            statusBadge.className = 'badge badge-warning';
+            statusBadge.innerHTML = '<span class="pulse-dot" style="background:#f59e0b;"></span> Maintenance';
+          }
+          stockCountEl.textContent = 'In Maintenance';
+          stockCountEl.style.color = '#fbbf24';
+          if (alertBox) {
+            alertBox.style.background = 'rgba(245, 158, 11, 0.14)';
+            alertBox.style.borderColor = 'rgba(245, 158, 11, 0.42)';
+          }
+          if (deliveryText) {
+            deliveryText.textContent = 'Under Maintenance — Purchases Paused';
+            deliveryText.style.color = '#fbbf24';
+          }
+          if (checkoutBtn) {
+            checkoutBtn.disabled = true;
+            checkoutBtn.textContent = 'In Maintenance';
+          }
+        } else if (!isInStock) {
           stockCountEl.textContent = 'Out of Stock';
           stockCountEl.style.color = '#f87171';
           if (alertBox) {
@@ -439,4 +526,5 @@
     }
   </script>
 </body>
+
 </html>

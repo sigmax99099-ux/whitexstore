@@ -21,6 +21,7 @@ export default async function handler(req, res) {
         p.featured,
         p.sort_order,
         COALESCE(p.is_in_stock, TRUE) as is_in_stock,
+        COALESCE(p.is_maintenance, FALSE) as is_maintenance,
         COALESCE(
           MIN(pl.price_usd * (1 - pl.discount_percent / 100.0)),
           0
@@ -86,6 +87,7 @@ export default async function handler(req, res) {
         original_lowest_price_usd: parseFloat(prod.original_lowest_price_usd || prod.lowest_price_usd).toFixed(2),
         max_discount_percent: parseFloat(prod.max_discount_percent || 0),
         is_in_stock: prod.is_in_stock !== false,
+        is_maintenance: prod.is_maintenance === true,
         features_list: prod.features ? prod.features.split('\n').map(f => f.trim()).filter(Boolean) : []
       }))
     });

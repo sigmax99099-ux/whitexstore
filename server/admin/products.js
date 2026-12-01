@@ -46,7 +46,8 @@ export default async function handler(req, res) {
   // PUT: Update an existing product
   if (req.method === 'PUT') {
     try {
-      const { id, name, category, description, features, image, status, featured, sort_order, is_in_stock } = req.body || {};
+      await ensureProductCascadeSchema().catch(() => {});
+      const { id, name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance } = req.body || {};
 
       if (!id) {
         return res.status(400).json({ success: false, message: 'Product ID is required' });
@@ -78,8 +79,9 @@ export default async function handler(req, res) {
              status = COALESCE($6, status),
              featured = COALESCE($7, featured),
              sort_order = COALESCE($8, sort_order),
-             is_in_stock = COALESCE($9, is_in_stock)
-         WHERE id = $10
+             is_in_stock = COALESCE($9, is_in_stock),
+             is_maintenance = COALESCE($10, is_maintenance)
+         WHERE id = $11
          RETURNING *`,
         [
           name ? String(name).trim() : null,
@@ -91,6 +93,7 @@ export default async function handler(req, res) {
           featured !== undefined ? (featured === true || featured === 'true') : null,
           sort_order !== undefined ? parseInt(sort_order, 10) : null,
           is_in_stock !== undefined ? (is_in_stock === true || is_in_stock === 'true' || is_in_stock === 1 || is_in_stock === '1') : null,
+          is_maintenance !== undefined ? (is_maintenance === true || is_maintenance === 'true' || is_maintenance === 1 || is_maintenance === '1') : null,
           id
         ]
       );

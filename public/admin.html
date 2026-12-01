@@ -2863,6 +2863,9 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
             <input type="checkbox" id="prod-in-stock" checked> <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#10b981;vertical-align:middle;flex-shrink:0;"></span> In Stock (Available for Instant Delivery)
           </label>
+          <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+            <input type="checkbox" id="prod-maintenance"> <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;vertical-align:middle;flex-shrink:0;"></span> Maintenance Mode (Show "In Maintenance" on Product Picture)
+          </label>
         </div>
 
         <!-- Auto-generate plans for Reseller API & Store -->
@@ -5160,6 +5163,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           const isActive = p.status === 'active';
           const isFeatured = p.featured === true || p.featured === 'true';
           const isInStock = p.is_in_stock !== false;
+          const isMaintenance = p.is_maintenance === true || p.is_maintenance === 'true';
           return `
           <tr>
             <td>
@@ -5207,6 +5211,9 @@ X-API-Key: wx_live_YOUR_KEY</pre>
                 <button type="button" class="btn-action-edit" onclick="openEditProductModal(${p.id})">Edit</button>
                 <button type="button" class="btn-action-toggle" onclick="toggleProductStock(${p.id}, ${isInStock})" title="Quick Toggle Stock" style="border-color: ${isInStock ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)'}; color: ${isInStock ? '#34d399' : '#f87171'}; font-weight: 700;">
                   ${isInStock ? 'Stock: ON' : 'Stock: OFF'}
+                </button>
+                <button type="button" id="maint-btn-${p.id}" class="btn-action-toggle" onclick="toggleProductMaintenance(${p.id}, ${isMaintenance})" title="Toggle Per-Product Maintenance Mode" style="border-color: ${isMaintenance ? 'rgba(245, 158, 11, 0.65)' : 'rgba(148, 163, 184, 0.35)'}; background: ${isMaintenance ? 'rgba(245, 158, 11, 0.22)' : 'rgba(30, 58, 138, 0.16)'}; color: ${isMaintenance ? '#fbbf24' : '#94a3b8'}; font-weight: 700;">
+                  ${isMaintenance ? 'Maintenance: ON' : 'Maintenance: OFF'}
                 </button>
                 <button type="button" class="btn-action-toggle" onclick="toggleProductStatus(${p.id}, '${p.status}')" title="Toggle Active/Hidden">
                   ${isActive ? 'Hide' : 'Show'}
@@ -5330,6 +5337,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       if (previewBox) previewBox.style.display = 'none';
       const inStockEl = document.getElementById('prod-in-stock');
       if (inStockEl) inStockEl.checked = true;
+      const maintEl = document.getElementById('prod-maintenance');
+      if (maintEl) maintEl.checked = false;
 
       // Show and reset auto-plans container for new product
       const autoPlansCont = document.getElementById('prod-auto-plans-container');
@@ -5374,6 +5383,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       document.getElementById('prod-featured').checked = (p.featured === true || p.featured === 'true');
       const inStockEl = document.getElementById('prod-in-stock');
       if (inStockEl) inStockEl.checked = (p.is_in_stock !== false);
+      const maintEl = document.getElementById('prod-maintenance');
+      if (maintEl) maintEl.checked = (p.is_maintenance === true || p.is_maintenance === 'true');
       document.getElementById('prod-img-url').value = p.image || '';
 
       const previewBox = document.getElementById('prod-img-preview');
@@ -5660,6 +5671,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         }
 
         const isInStock = document.getElementById('prod-in-stock') ? document.getElementById('prod-in-stock').checked : true;
+        const isMaintenance = document.getElementById('prod-maintenance') ? document.getElementById('prod-maintenance').checked : false;
 
         if (editId) {
           await sendUpdateProduct({
@@ -5670,7 +5682,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             features,
             image: imageUrl || undefined,
             featured,
-            is_in_stock: isInStock
+            is_in_stock: isInStock,
+            is_maintenance: isMaintenance
           });
         } else {
           if (!imageUrl) {
@@ -5689,6 +5702,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             image: imageUrl, 
             featured, 
             is_in_stock: isInStock,
+            is_maintenance: isMaintenance,
             auto_generate_plans: autoPlans,
             price_1d: isNaN(price1d) ? 2.00 : price1d,
             price_7d: isNaN(price7d) ? 7.00 : price7d,
@@ -5799,6 +5813,34 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         await loadAdminProducts();
       } catch (err) {
         showToast('Error updating stock status', 'error');
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function toggleProductMaintenance(id, currentMaintenance) {
+      const nextMaint = !currentMaintenance;
+      const btn = document.getElementById(`maint-btn-${id}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+      }
+      try {
+        const res = await fetch('/api/admin/products', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, is_maintenance: nextMaint })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'Failed to update maintenance mode', 'error');
+          if (btn) btn.disabled = false;
+          return;
+        }
+        showToast(`Product Maintenance Mode turned ${nextMaint ? 'ON' : 'OFF'}`, 'success');
+        await loadAdminProducts();
+      } catch (err) {
+        showToast('Error updating maintenance mode', 'error');
         if (btn) btn.disabled = false;
       }
     }
