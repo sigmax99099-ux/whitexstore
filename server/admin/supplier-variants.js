@@ -410,6 +410,7 @@ export default async function handler(req, res) {
           sv.updated_at,
           sv.product_id,
           COALESCE(p.name, 'Unknown Product') as product_name,
+          COALESCE(p.fulfillment_mode, 'auto') as product_fulfillment_mode,
           sv.plan_id,
           COALESCE(pl.plan_name, 'Unknown Plan') as plan_name,
           COALESCE(pl.days, sv.supplier_plan_days, 1) as days,
@@ -440,11 +441,60 @@ export default async function handler(req, res) {
     }
   }
 
-  // 3. CREATE / UPDATE MAPPING via upsertSupplierVariant (POST)
+  // 3. CREATE / UPDATE MAPPING via upsertSupplierVariant (POST) - supports single or batch mappings[]
   if (req.method === 'POST') {
     try {
-      const { store_product_id, store_plan_id, supplier_variant_id, supplier_api_id } = req.body || {};
-      console.log('[supplier-variants] POST request:', { store_product_id, store_plan_id, supplier_variant_id, supplier_api_id });
+      const { store_product_id, store_plan_id, supplier_variant_id, supplier_api_id, switch_to_api_mode, mappings } = req.body || {};
+      const shouldSwitchMode = switch_to_api_mode === true || switch_to_api_mode === 'true' || switch_to_api_mode === 1 || switch_to_api_mode === '1';
+
+      // Batch mapping mode: mappings: [{ store_product_id, store_plan_id, supplier_variant_id, supplier_api_id }]
+      if (Array.isArray(mappings) && mappings.length > 0) {
+        const saved = [];
+        const failed = [];
+        const touchedProducts = new Set();
+
+        for (const item of mappings) {
+          const pId = parseInt(item.store_product_id || store_product_id, 10);
+          const plId = parseInt(item.store_plan_id, 10);
+          const vId = String(item.supplier_variant_id || '').trim();
+          const apiId = item.supplier_api_id ? parseInt(item.supplier_api_id, 10) : (supplier_api_id ? parseInt(supplier_api_id, 10) : null);
+
+          if (isNaN(pId) || isNaN(plId) || !vId) {
+            failed.push({ store_plan_id: item.store_plan_id, error: 'Invalid product, plan, or variant ID' });
+            continue;
+          }
+
+          try {
+            const resItem = await upsertSupplierVariant({
+              prodId: pId,
+              planId: plId,
+              varId: vId,
+              supplierApiId: apiId,
+              detectSupplierType, fetchAuthzenProducts, fetchKeylicenseProducts
+            });
+            saved.push(resItem.mapping);
+            touchedProducts.add(pId);
+          } catch (itemErr) {
+            failed.push({ store_plan_id: plId, error: itemErr.message });
+          }
+        }
+
+        if (shouldSwitchMode && touchedProducts.size > 0) {
+          for (const pid of touchedProducts) {
+            await query("UPDATE products SET fulfillment_mode = 'api_key' WHERE id = $1", [pid]).catch(() => {});
+          }
+        }
+
+        return res.status(200).json({
+          success: saved.length > 0,
+          message: `Saved ${saved.length} mapping(s)${failed.length ? `, ${failed.length} failed` : ''}.${shouldSwitchMode && saved.length > 0 ? ' Switched product to API Key mode.' : ''}`,
+          saved_count: saved.length,
+          failed,
+          mappings: saved
+        });
+      }
+
+      console.log('[supplier-variants] POST request:', { store_product_id, store_plan_id, supplier_variant_id, supplier_api_id, shouldSwitchMode });
 
       if (!store_product_id || !store_plan_id || !supplier_variant_id) {
         return res.status(400).json({ success: false, message: 'Store Product, Store Plan, and Supplier Variant ID are required.' });
@@ -465,10 +515,14 @@ export default async function handler(req, res) {
         detectSupplierType, fetchAuthzenProducts, fetchKeylicenseProducts
       });
 
+      if (shouldSwitchMode) {
+        await query("UPDATE products SET fulfillment_mode = 'api_key' WHERE id = $1", [prodId]).catch(() => {});
+      }
+
       const statusCode = result.isUpdate ? 200 : 201;
       return res.status(statusCode).json({
         success: true,
-        message: result.isUpdate ? 'Mapping updated successfully!' : 'Mapping created successfully!',
+        message: (result.isUpdate ? 'Mapping updated successfully!' : 'Mapping created successfully!') + (shouldSwitchMode ? ' Product switched to API Key mode.' : ''),
         mapping: result.mapping
       });
     } catch (err) {

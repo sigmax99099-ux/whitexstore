@@ -14,7 +14,7 @@ export default async function handler(req, res) {
 
   try {
     await ensureProductCascadeSchema();
-    const { product_id, plan_id, duration_type, days, keys_text } = req.body || {};
+    const { product_id, plan_id, duration_type, days, keys_text, switch_to_bulk_mode } = req.body || {};
 
     if (!product_id || !days || !keys_text) {
       return res.status(400).json({
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
 
     // Split keys line by line and sanitize
     const lines = String(keys_text)
-      .split('\n')
+      .split(/\r?\n/)
       .map(line => line.trim())
       .filter(line => line.length > 0);
 
@@ -59,11 +59,18 @@ export default async function handler(req, res) {
       }
     }
 
+    let modeSwitched = false;
+    if (switch_to_bulk_mode === true || switch_to_bulk_mode === 'true' || switch_to_bulk_mode === 1 || switch_to_bulk_mode === '1') {
+      await query("UPDATE products SET fulfillment_mode = 'bulk_keys' WHERE id = $1", [parseInt(product_id, 10)]).catch(() => {});
+      modeSwitched = true;
+    }
+
     return res.status(200).json({
       success: true,
-      message: `Successfully imported ${insertedCount} keys (${duplicateCount} skipped/duplicates).`,
+      message: `Successfully imported ${insertedCount} keys (${duplicateCount} skipped/duplicates).${modeSwitched ? ' Product set to Bulk Keys Only.' : ''}`,
       inserted_count: insertedCount,
-      duplicate_count: duplicateCount
+      duplicate_count: duplicateCount,
+      mode_switched: modeSwitched
     });
   } catch (err) {
     console.error('Add keys error:', err);

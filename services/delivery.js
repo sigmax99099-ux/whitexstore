@@ -98,6 +98,7 @@ export async function deliverOrder(orderId) {
       `SELECT o.id, o.order_code, o.user_id, o.product_id, o.plan_id, o.status,
               u.name as user_name, u.email as user_email,
               COALESCE(p.name, o.product_name, 'Product') as product_name,
+              COALESCE(p.fulfillment_mode, 'auto') as fulfillment_mode,
               COALESCE(pl.plan_name, o.plan_name, 'Standard') as plan_name,
               COALESCE(pl.days, 0) as days
        FROM orders o
@@ -124,69 +125,81 @@ export async function deliverOrder(orderId) {
       return { success: false, error: 'Auto-delivery is disabled globally', code: 'AUTO_DELIVERY_DISABLED' };
     }
     
-    // 2.5. Check if pre-stocked available key exists in license_keys for this product
+    // 2.5. Enforce product fulfillment_mode ('auto', 'bulk_keys', 'api_key')
+    const fulfillmentMode = String(order.fulfillment_mode || 'auto').toLowerCase();
     const orderDays = parseInt(order.days, 10) || 0;
     const orderPlanId = order.plan_id ? parseInt(order.plan_id, 10) : null;
-    const localStockRes = await client.query(
-      `SELECT id, key_code, days, plan_id FROM license_keys 
-       WHERE product_id = $1 
-         AND status = 'available' 
-         AND (
-           ($2::int IS NOT NULL AND plan_id = $2::int)
-           OR 
-           (days = $3 OR days IS NULL OR days = 0 OR $3 = 0)
-         )
-       ORDER BY (CASE WHEN $2::int IS NOT NULL AND plan_id = $2::int THEN 0 ELSE 1 END), id ASC 
-       LIMIT 1 
-       FOR UPDATE SKIP LOCKED`,
-      [order.product_id, orderPlanId, orderDays]
-    );
 
-    if (localStockRes.rows.length > 0) {
-      const localKey = localStockRes.rows[0];
-      await client.query(
-        `UPDATE license_keys 
-         SET status = 'sold', assigned_order_id = $1, assigned_user_id = $2 
-         WHERE id = $3`,
-        [order.id, order.user_id, localKey.id]
+    if (fulfillmentMode !== 'api_key') {
+      const localStockRes = await client.query(
+        `SELECT id, key_code, days, plan_id FROM license_keys 
+         WHERE product_id = $1 
+           AND status = 'available' 
+           AND (
+             ($2::int IS NOT NULL AND plan_id = $2::int)
+             OR 
+             (days = $3 OR days IS NULL OR days = 0 OR $3 = 0)
+           )
+         ORDER BY (CASE WHEN $2::int IS NOT NULL AND plan_id = $2::int THEN 0 ELSE 1 END), id ASC 
+         LIMIT 1 
+         FOR UPDATE SKIP LOCKED`,
+        [order.product_id, orderPlanId, orderDays]
       );
 
-      const upsertRes = await client.query(
-        `INSERT INTO deliveries (order_id, status, keys, unit_price, total_cost, delivered_at)
-         VALUES ($1, 'delivered', $2, 0, 0, NOW())
-         ON CONFLICT (order_id) DO UPDATE SET
-           status = 'delivered',
-           keys = $2,
-           unit_price = 0,
-           total_cost = 0,
-           delivered_at = NOW(),
-           last_error = NULL,
-           next_retry_at = NULL
-         RETURNING id`,
-        [order.id, [localKey.key_code]]
-      );
+      if (localStockRes.rows.length > 0) {
+        const localKey = localStockRes.rows[0];
+        await client.query(
+          `UPDATE license_keys 
+           SET status = 'sold', assigned_order_id = $1, assigned_user_id = $2 
+           WHERE id = $3`,
+          [order.id, order.user_id, localKey.id]
+        );
 
-      await client.query(
-        "UPDATE orders SET status = 'approved', reject_reason = NULL WHERE id = $1",
-        [order.id]
-      );
+        const upsertRes = await client.query(
+          `INSERT INTO deliveries (order_id, status, keys, unit_price, total_cost, delivered_at)
+           VALUES ($1, 'delivered', $2, 0, 0, NOW())
+           ON CONFLICT (order_id) DO UPDATE SET
+             status = 'delivered',
+             keys = $2,
+             unit_price = 0,
+             total_cost = 0,
+             delivered_at = NOW(),
+             last_error = NULL,
+             next_retry_at = NULL
+           RETURNING id`,
+          [order.id, [localKey.key_code]]
+        );
 
-      try {
-        await processReferralRewardOnPurchase({
-          userId: order.user_id,
-          orderId: order.id,
-          orderCode: order.order_code
-        });
-      } catch (refErr) {}
+        await client.query(
+          "UPDATE orders SET status = 'approved', reject_reason = NULL WHERE id = $1",
+          [order.id]
+        );
 
-      await notifyDiscordDelivery(order, [localKey.key_code], order.product_name, order.plan_name);
+        try {
+          await processReferralRewardOnPurchase({
+            userId: order.user_id,
+            orderId: order.id,
+            orderCode: order.order_code
+          });
+        } catch (refErr) {}
 
-      return {
-        success: true,
-        keys: [localKey.key_code],
-        deliveryId: upsertRes.rows[0]?.id,
-        source: 'local_stock'
-      };
+        await notifyDiscordDelivery(order, [localKey.key_code], order.product_name, order.plan_name);
+
+        return {
+          success: true,
+          keys: [localKey.key_code],
+          deliveryId: upsertRes.rows[0]?.id,
+          source: 'local_stock'
+        };
+      }
+
+      if (fulfillmentMode === 'bulk_keys') {
+        return {
+          success: false,
+          error: 'Out of bulk license keys in local stock for this product/plan (product is set to Bulk Keys Only)',
+          code: 'OUT_OF_BULK_STOCK'
+        };
+      }
     }
     
     // 3. Get product mapping (checks supplier_variants first, then product_mappings)

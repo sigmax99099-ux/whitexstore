@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS products (
   sort_order INT NOT NULL DEFAULT 0,
   is_in_stock BOOLEAN NOT NULL DEFAULT TRUE,
   is_maintenance BOOLEAN NOT NULL DEFAULT FALSE,
+  fulfillment_mode TEXT NOT NULL DEFAULT 'auto',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 

@@ -24,11 +24,14 @@ export default async function handler(req, res) {
       const productsRes = await query(`
         SELECT 
           p.*,
+          COALESCE(p.fulfillment_mode, 'auto') as fulfillment_mode,
           COUNT(DISTINCT pl.id)::int as total_plans,
-          COUNT(DISTINCT CASE WHEN lk.status = 'available' THEN lk.id END)::int as available_keys
+          COUNT(DISTINCT CASE WHEN lk.status = 'available' THEN lk.id END)::int as available_keys,
+          COUNT(DISTINCT CASE WHEN sv.is_active = true THEN sv.id END)::int as mapped_plans
         FROM products p
         LEFT JOIN plans pl ON p.id = pl.product_id
         LEFT JOIN license_keys lk ON p.id = lk.product_id
+        LEFT JOIN supplier_variants sv ON p.id = sv.product_id
         GROUP BY p.id
         ORDER BY p.sort_order ASC, p.id ASC
       `);
@@ -47,7 +50,16 @@ export default async function handler(req, res) {
   if (req.method === 'PUT') {
     try {
       await ensureProductCascadeSchema().catch(() => {});
-      const { id, name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance } = req.body || {};
+      const { id, name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance, fulfillment_mode } = req.body || {};
+
+      let normalizedFulfillmentMode = null;
+      if (fulfillment_mode !== undefined && fulfillment_mode !== null && fulfillment_mode !== '') {
+        const modeVal = String(fulfillment_mode).trim().toLowerCase();
+        if (!['auto', 'bulk_keys', 'api_key'].includes(modeVal)) {
+          return res.status(400).json({ success: false, message: 'Invalid fulfillment_mode. Must be auto, bulk_keys, or api_key.' });
+        }
+        normalizedFulfillmentMode = modeVal;
+      }
 
       if (!id) {
         return res.status(400).json({ success: false, message: 'Product ID is required' });
@@ -80,8 +92,9 @@ export default async function handler(req, res) {
              featured = COALESCE($7, featured),
              sort_order = COALESCE($8, sort_order),
              is_in_stock = COALESCE($9, is_in_stock),
-             is_maintenance = COALESCE($10, is_maintenance)
-         WHERE id = $11
+             is_maintenance = COALESCE($10, is_maintenance),
+             fulfillment_mode = COALESCE($11, fulfillment_mode)
+         WHERE id = $12
          RETURNING *`,
         [
           name ? String(name).trim() : null,
@@ -94,6 +107,7 @@ export default async function handler(req, res) {
           sort_order !== undefined ? parseInt(sort_order, 10) : null,
           is_in_stock !== undefined ? (is_in_stock === true || is_in_stock === 'true' || is_in_stock === 1 || is_in_stock === '1') : null,
           is_maintenance !== undefined ? (is_maintenance === true || is_maintenance === 'true' || is_maintenance === 1 || is_maintenance === '1') : null,
+          normalizedFulfillmentMode,
           id
         ]
       );

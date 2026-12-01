@@ -857,13 +857,14 @@
                 <th style="width:70px;">IMAGE</th>
                 <th>NAME</th>
                 <th>CATEGORY</th>
+                <th style="width:185px; text-align:center;">KEY SYSTEM</th>
                 <th style="width:130px; text-align:center;">STOCK</th>
                 <th style="width:80px; text-align:center;">STATUS</th>
-                <th style="width:235px;">ACTIONS</th>
+                <th style="width:255px;">ACTIONS</th>
               </tr>
             </thead>
             <tbody id="admin-products-tbody">
-              <tr><td colspan="8" style="text-align: center; padding: 2rem;">Loading products...</td></tr>
+              <tr><td colspan="9" style="text-align: center; padding: 2rem;">Loading products...</td></tr>
             </tbody>
           </table>
         </div>
@@ -927,10 +928,19 @@
 
       <!-- TAB 6: LICENSE KEYS -->
       <section id="tab-keys" class="admin-tab-content">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-          <h2 style="color: #fff;">// LICENSE KEYS INVENTORY</h2>
-          <button class="btn btn-primary btn-sm" onclick="openAddKeysModal()">+ Bulk Import Keys</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="color: #fff; margin: 0;">// LICENSE KEYS & BULK KEY SYSTEM</h2>
+            <p style="margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--text-dim);">Click any product card below to filter stock, toggle Bulk Keys vs API Key mode, or import keys directly.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openAddKeysModal(document.getElementById('keys-filter-product')?.value !== 'all' ? document.getElementById('keys-filter-product').value : null)">+ Bulk Import Keys</button>
         </div>
+
+        <!-- Quick Product Key-Source Switcher Strip -->
+        <div id="keys-quick-products" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.65rem; margin-bottom: 1.15rem;"></div>
+
+        <!-- Active Product Delivery Mode Banner -->
+        <div id="keys-active-product-bar" style="display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: var(--radius-md); padding: 0.75rem 1rem; margin-bottom: 1.1rem;"></div>
 
         <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
           <select id="keys-filter-product" class="form-select" style="width: auto;">
@@ -991,8 +1001,52 @@
           </table>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
-          <h2 style="color: #fff;">// PLAN TO SUPPLIER VARIANT MAPPING</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h2 style="color: #fff; margin: 0;">// FAST API MAPPING SYSTEM</h2>
+            <p style="margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--text-dim);">Pick any Store Product to view all plans, auto-match all durations in 1 click, or map directly from the synced Supplier Catalog.</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <span id="sv-catalog-status-pill" style="font-size:0.74rem; padding:0.3rem 0.65rem; border-radius:999px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:#38bdf8; font-weight:700;">Catalog: Not Synced</span>
+          </div>
+        </div>
+
+        <!-- FAST PRODUCT -> ALL PLANS MAPPER CARD -->
+        <div class="admin-card" id="card-fast-product-mapper" style="margin-bottom: 1.5rem; border: 1px solid rgba(56, 189, 248, 0.28); background: linear-gradient(180deg, rgba(15, 23, 42, 0.92), rgba(8, 12, 27, 0.96));">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <h3 style="color:#38bdf8; margin:0;">// 1-CLICK ALL-PLANS PRODUCT MAPPER</h3>
+              <div style="font-size:0.76rem; color:var(--text-dim); margin-top:0.2rem;">Map every duration of a product on one screen — auto-match from supplier or pick per plan.</div>
+            </div>
+            <div id="sv-quick-mapper-mode-bar" style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;"></div>
+          </div>
+
+          <!-- Clickable Product Selector Strip -->
+          <div id="sv-quick-product-pills" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1rem;"></div>
+
+          <div style="display:grid; grid-template-columns: 1fr 1.2fr auto; gap:0.75rem; align-items:end; margin-bottom:1rem;" class="admin-modal-grid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">STORE PRODUCT *</label>
+              <select id="sv-quick-mapper-product" class="form-select" onchange="renderProductAllPlansMapper()">
+                <option value="">-- Select Store Product --</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">SUPPLIER PRODUCT (for 1-Click Auto-Match)</label>
+              <select id="sv-quick-supplier-product" class="form-select">
+                <option value="">-- Sync Supplier Catalog Below First --</option>
+              </select>
+            </div>
+            <button type="button" id="btn-auto-match-plans" class="btn btn-primary" onclick="autoMatchAllPlansFromSupplierProduct()" style="height:42px; white-space:nowrap;">
+              Auto-Match Durations
+            </button>
+          </div>
+
+          <div id="sv-quick-mapper-plans-container">
+            <div style="text-align:center; padding:1.5rem; color:var(--text-dim); border:1px dashed rgba(255,255,255,0.1); border-radius:8px;">
+              Choose a Store Product above to configure all its plan mappings cleanly.
+            </div>
+          </div>
         </div>
 
         <!-- SUPPLIER CATALOG TABLE (read-only, from supplier API) -->
@@ -1000,7 +1054,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
             <div>
               <h3 style="color: var(--primary); margin: 0;">// SUPPLIER CATALOG (from API)</h3>
-              <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem;">Choose a supplier to view and sync its live variant details</div>
+              <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem;">Choose a supplier and click Sync to populate both the 1-Click Auto-Matcher above and instant + Map buttons below</div>
             </div>
             <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -1024,7 +1078,7 @@
                   <th>DURATION</th>
                   <th>PRICE</th>
                   <th>STOCK</th>
-                  <th style="width: 90px; text-align: center;">ACTION</th>
+                  <th style="width: 110px; text-align: center;">ACTION</th>
                 </tr>
               </thead>
               <tbody id="sv-catalog-tbody">
@@ -1034,10 +1088,10 @@
           </div>
         </div>
 
-        <!-- ADD MAPPING FORM -->
-        <div class="admin-card" style="margin-bottom: 1.5rem;" id="card-add-sv-mapping">
-          <h3 style="color: var(--primary); margin-bottom: 1rem;">// MAP YOUR PRODUCT &rarr; SUPPLIER VARIANT</h3>
-          <form id="form-sv-mapping" onsubmit="event.preventDefault(); handleSvmMappingSubmit(event); return false;">
+        <!-- ADD MAPPING FORM (Manual Single Variant ID) -->
+        <details class="admin-card" style="margin-bottom: 1.5rem;" id="card-add-sv-mapping">
+          <summary style="color: var(--primary); font-weight:700; font-size:0.95rem; cursor:pointer; list-style:none;">// MANUAL SINGLE VARIANT ID ENTRY (Click to Expand / Collapse)</summary>
+          <form id="form-sv-mapping" onsubmit="event.preventDefault(); handleSvmMappingSubmit(event); return false;" style="margin-top: 1rem;">
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;" class="admin-modal-grid">
               <div class="form-group">
                 <label class="form-label">SUPPLIER GATEWAY *</label>
@@ -1063,11 +1117,11 @@
             <div class="form-group">
               <label class="form-label">SUPPLIER VARIANT ID *</label>
               <input type="text" id="svm-variant-id" class="form-input" required placeholder="e.g. 380" style="font-family: monospace;">
-              <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.35rem;">Copy from the catalog table above or click "[+ Map This]" in the catalog.</div>
+              <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 0.35rem;">Use the 1-Click Mapper above or enter a raw Variant ID directly here.</div>
             </div>
             <button type="button" id="btn-svm-save" onclick="handleSvmMappingSubmit(event)" class="btn btn-primary btn-block btn-lg btn-glow">Save Mapping <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><polygon points='13 2 3 14 12 14 11 22 21 10 12 10 13 2'/></svg></button>
           </form>
-        </div>
+        </details>
 
         <!-- SAVED MAPPINGS LIST -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
@@ -1076,9 +1130,10 @@
             <div style="font-size: 0.78rem; color: var(--text-dim); margin-top: 0.2rem;">Showing configured product variant mappings</div>
           </div>
           <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="sv-mappings-search" class="form-input" placeholder="Filter by product or variant..." style="width: 210px; padding: 0.45rem 0.75rem;" oninput="filterAdminSupplierMappings()">
             <div style="display: flex; align-items: center; gap: 0.4rem;">
-              <label style="font-size: 0.8rem; color: var(--text-dim); white-space: nowrap;">Show 1 Supplier Only:</label>
-              <select id="sv-mappings-filter-supplier" class="form-select" style="min-width: 190px; padding: 0.45rem 0.75rem;" onchange="filterAdminSupplierMappings()">
+              <label style="font-size: 0.8rem; color: var(--text-dim); white-space: nowrap;">Supplier:</label>
+              <select id="sv-mappings-filter-supplier" class="form-select" style="min-width: 170px; padding: 0.45rem 0.75rem;" onchange="filterAdminSupplierMappings()">
                 <option value="all">All Suppliers</option>
               </select>
             </div>
@@ -2856,6 +2911,18 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           </div>
         </div>
 
+        <div class="form-group" style="background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+          <label class="form-label" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+            <span>DELIVERY KEY SYSTEM *</span>
+            <span style="font-size:0.72rem; color:#38bdf8; font-weight:600;">Choose Bulk Keys vs Supplier API</span>
+          </label>
+          <select id="prod-fulfillment-mode" class="form-select">
+            <option value="auto">Auto Hybrid (Local Bulk Keys First -&gt; Supplier API Fallback)</option>
+            <option value="bulk_keys">Bulk Keys Only (Pre-Imported Stock Only — Never Hit Supplier API)</option>
+            <option value="api_key">API Key System Only (Live Supplier API Only — Skip Local Stock)</option>
+          </select>
+        </div>
+
         <div style="display: flex; gap: 1.5rem; margin-bottom: 1.25rem; align-items: center; flex-wrap: wrap;">
           <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
             <input type="checkbox" id="prod-featured"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><polygon points='12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2'/></svg> Featured on Homepage
@@ -3054,16 +3121,21 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
   <!-- 3. Add Keys Modal -->
   <div id="modal-add-keys" class="modal-backdrop">
-    <div class="modal-box" style="max-width: 560px; width: 95%;">
+    <div class="modal-box" style="max-width: 620px; width: 95%; max-height: 92vh; overflow-y: auto;">
       <button class="modal-close" onclick="closeModal('modal-add-keys')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><line x1='18' y1='6' x2='6' y2='18'/><line x1='6' y1='6' x2='18' y2='18'/></svg></button>
-      <h3 style="color: #fff; margin-bottom: 1.25rem;">+ Bulk Import License Keys</h3>
+      <h3 style="color: #fff; margin-bottom: 0.35rem;">+ Bulk Import License Keys</h3>
+      <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0 0 1rem 0;">Pick your product and tap any plan card below to stock bulk keys fast.</p>
       <form id="form-add-keys">
         <div class="form-group">
-          <label class="form-label">Select Product *</label>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+            <label class="form-label" style="margin:0;">Select Product *</label>
+            <span id="keys-import-mode-badge" style="font-size:0.72rem; font-weight:700;"></span>
+          </div>
           <select id="keys-import-product" class="form-select" required onchange="onKeysImportProductChange()"></select>
         </div>
         <div class="form-group">
           <label class="form-label">Select Plan *</label>
+          <div id="keys-import-plan-pills" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.5rem; margin-bottom: 0.55rem;"></div>
           <select id="keys-import-plan" class="form-select" required onchange="onKeysImportPlanChange()">
             <option value="">-- Choose Product First --</option>
           </select>
@@ -3085,9 +3157,16 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">License Keys (One per line) *</label>
-          <textarea id="keys-import-text" class="form-textarea" style="min-height: 160px; font-family: monospace;" required placeholder="WHITEX-KEY-1D-XXXX&#10;WHITEX-KEY-1D-YYYY&#10;WHITEX-KEY-1D-ZZZZ"></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+            <label class="form-label" style="margin:0;">License Keys (One per line) *</label>
+            <span id="keys-import-count" style="font-size:0.74rem; color:#38bdf8; font-weight:700;">0 keys detected</span>
+          </div>
+          <textarea id="keys-import-text" class="form-textarea" style="min-height: 160px; font-family: monospace;" required oninput="updateImportKeysCounter()" placeholder="WHITEX-KEY-1D-XXXX&#10;WHITEX-KEY-1D-YYYY&#10;WHITEX-KEY-1D-ZZZZ"></textarea>
         </div>
+        <label style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 1rem; padding: 0.65rem 0.85rem; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); cursor: pointer;">
+          <input type="checkbox" id="keys-import-switch-bulk">
+          <span>Switch this product to <strong style="color:#34d399;">Bulk Keys Only</strong> (deliver strictly from local stock, never call Supplier API)</span>
+        </label>
         <button type="submit" id="btn-import-keys" class="btn btn-primary btn-block btn-lg btn-glow">Import License Keys <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><polygon points='13 2 3 14 12 14 11 22 21 10 12 10 13 2'/></svg></button>
       </form>
     </div>
@@ -3292,6 +3371,43 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         </div>
         <button type="button" id="btn-svm-modal-save" onclick="handleModalSvmMappingSubmit(event)" class="btn btn-primary btn-block btn-lg btn-glow">Update Mapping <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><polygon points='13 2 3 14 12 14 11 22 21 10 12 10 13 2'/></svg></button>
       </form>
+    </div>
+  </div>
+
+  <!-- QUICK 1-CLICK MAP PICKER MODAL (From Catalog + Map Button) -->
+  <div id="modal-quick-map-picker" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 580px; width: 95%; max-height: 90vh; overflow-y: auto;">
+      <button class="modal-close" onclick="closeModal('modal-quick-map-picker')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><line x1='18' y1='6' x2='6' y2='18'/><line x1='6' y1='6' x2='18' y2='18'/></svg></button>
+      <h3 style="color: #fff; margin-bottom: 0.35rem;">Quick Assign Supplier Variant</h3>
+      <div id="qm-variant-summary" style="font-size: 0.84rem; color: #38bdf8; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.28); padding: 0.65rem 0.85rem; border-radius: 8px; margin-bottom: 1rem;"></div>
+      <input type="hidden" id="qm-variant-id">
+      <input type="hidden" id="qm-supplier-id">
+      <input type="hidden" id="qm-supplier-prod-name">
+      <input type="hidden" id="qm-duration-label">
+
+      <div class="form-group">
+        <label class="form-label">1. PICK YOUR STORE PRODUCT *</label>
+        <select id="qm-store-product" class="form-select" onchange="renderQuickMapModalPlans()">
+          <option value="">-- Select Store Product --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">2. CLICK STORE PLAN TO MAP TO THIS VARIANT *</label>
+        <div id="qm-plan-buttons" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap:0.5rem;"></div>
+      </div>
+
+      <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.84rem; color:#cbd5e1; margin-bottom:1rem; padding:0.6rem 0.8rem; background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.22); border-radius:8px; cursor:pointer;">
+        <input type="checkbox" id="qm-switch-api-mode">
+        <span>Switch selected product to <strong style="color:#38bdf8;">API Key Only</strong> mode</span>
+      </label>
+
+      <div style="display:flex; flex-direction:column; gap:0.55rem;">
+        <button type="button" id="btn-qm-map-all" class="btn btn-primary btn-block" onclick="autoMapPairFromQuickModal()" style="background: linear-gradient(135deg, #0ea5e9, #6366f1);">
+          Auto-Map ALL Durations of This Supplier Product -&gt; Selected Store Product
+        </button>
+        <button type="button" class="btn btn-outline btn-block" onclick="closeModal('modal-quick-map-picker')">Close</button>
+      </div>
     </div>
   </div>
 
@@ -5154,7 +5270,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         updateProductDropdowns();
 
         if (globalProducts.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 2rem;">No products configured. Click "+ Add New Cheat Software" above to add one.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding: 2rem;">No products configured. Click "+ Add New Cheat Software" above to add one.</td></tr>`;
           return;
         }
 
@@ -5164,6 +5280,17 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           const isFeatured = p.featured === true || p.featured === 'true';
           const isInStock = p.is_in_stock !== false;
           const isMaintenance = p.is_maintenance === true || p.is_maintenance === 'true';
+          const fMode = String(p.fulfillment_mode || 'auto').toLowerCase();
+          const availKeys = parseInt(p.available_keys || 0, 10);
+          const mappedPlans = parseInt(p.mapped_plans || 0, 10);
+          const totalPlans = parseInt(p.total_plans || 0, 10);
+          const pillStyle = (mode) => {
+            const active = fMode === mode;
+            if (!active) return 'background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.25); color:#94a3b8;';
+            if (mode === 'bulk_keys') return 'background:rgba(16,185,129,0.22); border:1px solid rgba(16,185,129,0.7); color:#34d399; font-weight:700;';
+            if (mode === 'api_key') return 'background:rgba(56,189,248,0.22); border:1px solid rgba(56,189,248,0.7); color:#38bdf8; font-weight:700;';
+            return 'background:rgba(139,92,246,0.22); border:1px solid rgba(139,92,246,0.7); color:#c4b5fd; font-weight:700;';
+          };
           return `
           <tr>
             <td>
@@ -5189,6 +5316,18 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             </td>
             <td><strong style="color:#ffffff; font-weight:700; font-size:0.95rem; letter-spacing:0.3px;">${escapeHtml(p.name)}</strong></td>
             <td><span style="color:#94a3b8; font-size:0.85rem; font-weight:500; text-transform:uppercase; letter-spacing:0.5px;">${escapeHtml(p.category)}</span></td>
+            <td style="text-align:center;">
+              <div style="display:inline-flex; gap:3px; padding:3px; border-radius:7px; background:rgba(8,12,27,0.75); border:1px solid rgba(255,255,255,0.08); margin-bottom:4px;">
+                <button type="button" onclick="setProductFulfillmentMode(${p.id}, 'auto')" title="Auto: Local Bulk Keys first, then Supplier API" style="${pillStyle('auto')} padding:3px 7px; border-radius:5px; font-size:0.7rem; cursor:pointer;">Auto</button>
+                <button type="button" onclick="setProductFulfillmentMode(${p.id}, 'bulk_keys')" title="Bulk Keys Only: Strictly local stock" style="${pillStyle('bulk_keys')} padding:3px 7px; border-radius:5px; font-size:0.7rem; cursor:pointer;">Bulk</button>
+                <button type="button" onclick="setProductFulfillmentMode(${p.id}, 'api_key')" title="API Key Only: Live Supplier API" style="${pillStyle('api_key')} padding:3px 7px; border-radius:5px; font-size:0.7rem; cursor:pointer;">API Key</button>
+              </div>
+              <div style="display:flex; justify-content:center; gap:6px; font-size:0.7rem; color:#94a3b8;">
+                <a href="javascript:void(0)" onclick="openAddKeysModal(${p.id})" style="color:#34d399; text-decoration:none; font-weight:600;" title="Import bulk keys for this product">+Keys (${availKeys})</a>
+                <span>·</span>
+                <a href="javascript:void(0)" onclick="openApiMappingForProduct(${p.id})" style="color:#38bdf8; text-decoration:none; font-weight:600;" title="Configure API mapping for all plans">API (${mappedPlans}/${totalPlans})</a>
+              </div>
+            </td>
             <td style="text-align:center;">
               <button
                 type="button"
@@ -5232,7 +5371,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         });
 
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--danger); text-align:center;">Failed to load products.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="color:var(--danger); text-align:center;">Failed to load products.</td></tr>`;
       }
     }
 
@@ -5339,6 +5478,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       if (inStockEl) inStockEl.checked = true;
       const maintEl = document.getElementById('prod-maintenance');
       if (maintEl) maintEl.checked = false;
+      const fModeEl = document.getElementById('prod-fulfillment-mode');
+      if (fModeEl) fModeEl.value = 'auto';
 
       // Show and reset auto-plans container for new product
       const autoPlansCont = document.getElementById('prod-auto-plans-container');
@@ -5385,6 +5526,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       if (inStockEl) inStockEl.checked = (p.is_in_stock !== false);
       const maintEl = document.getElementById('prod-maintenance');
       if (maintEl) maintEl.checked = (p.is_maintenance === true || p.is_maintenance === 'true');
+      const fModeEl = document.getElementById('prod-fulfillment-mode');
+      if (fModeEl) fModeEl.value = p.fulfillment_mode || 'auto';
       document.getElementById('prod-img-url').value = p.image || '';
 
       const previewBox = document.getElementById('prod-img-preview');
@@ -5672,6 +5815,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
         const isInStock = document.getElementById('prod-in-stock') ? document.getElementById('prod-in-stock').checked : true;
         const isMaintenance = document.getElementById('prod-maintenance') ? document.getElementById('prod-maintenance').checked : false;
+        const fulfillmentMode = document.getElementById('prod-fulfillment-mode') ? document.getElementById('prod-fulfillment-mode').value : 'auto';
 
         if (editId) {
           await sendUpdateProduct({
@@ -5683,7 +5827,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             image: imageUrl || undefined,
             featured,
             is_in_stock: isInStock,
-            is_maintenance: isMaintenance
+            is_maintenance: isMaintenance,
+            fulfillment_mode: fulfillmentMode
           });
         } else {
           if (!imageUrl) {
@@ -5703,6 +5848,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             featured, 
             is_in_stock: isInStock,
             is_maintenance: isMaintenance,
+            fulfillment_mode: fulfillmentMode,
             auto_generate_plans: autoPlans,
             price_1d: isNaN(price1d) ? 2.00 : price1d,
             price_7d: isNaN(price7d) ? 7.00 : price7d,
@@ -5843,6 +5989,61 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         showToast('Error updating maintenance mode', 'error');
         if (btn) btn.disabled = false;
       }
+    }
+
+    async function setProductFulfillmentMode(id, mode) {
+      const valid = ['auto', 'bulk_keys', 'api_key'];
+      const targetMode = valid.includes(mode) ? mode : 'auto';
+      const labelMap = {
+        auto: 'Auto Hybrid (Bulk Keys -> API Fallback)',
+        bulk_keys: 'Bulk Keys Only',
+        api_key: 'API Key System Only'
+      };
+      try {
+        const res = await fetch('/api/admin/products', {
+          method: 'PUT',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, fulfillment_mode: targetMode })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'Failed to update key system mode', 'error');
+          return;
+        }
+        const prod = (globalProducts || []).find(x => x.id === id);
+        if (prod) prod.fulfillment_mode = targetMode;
+        showToast(`Key System set to: ${labelMap[targetMode]}`, 'success');
+        if (document.getElementById('tab-products')?.classList.contains('active')) {
+          await loadAdminProducts();
+        }
+        if (document.getElementById('tab-keys')?.classList.contains('active')) {
+          renderKeysQuickProductsBar();
+        }
+        if (document.getElementById('tab-supplier-apis')?.classList.contains('active') && typeof renderProductAllPlansMapper === 'function') {
+          renderProductAllPlansMapper();
+        }
+      } catch (err) {
+        showToast('Error updating key system mode', 'error');
+      }
+    }
+
+    function openApiMappingForProduct(productId) {
+      if (typeof switchAdminTab === 'function') {
+        switchAdminTab('tab-supplier-apis');
+      } else {
+        document.querySelector('#admin-nav-tabs button[data-tab="tab-supplier-apis"]')?.click();
+      }
+      setTimeout(async () => {
+        await ensureProductsLoaded(false);
+        await ensurePlansLoaded(false);
+        const mapperSel = document.getElementById('sv-quick-mapper-product');
+        if (mapperSel) {
+          mapperSel.value = String(productId);
+          if (typeof renderProductAllPlansMapper === 'function') renderProductAllPlansMapper();
+          mapperSel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 150);
     }
 
     async function deleteProduct(id) {
@@ -6032,7 +6233,80 @@ X-API-Key: wx_live_YOUR_KEY</pre>
     /* ==============================================================
        6. LICENSE KEYS
        ============================================================== */
+    function renderKeysQuickProductsBar() {
+      const stripEl = document.getElementById('keys-quick-products');
+      const barEl = document.getElementById('keys-active-product-bar');
+      const filterEl = document.getElementById('keys-filter-product');
+      if (!stripEl || !globalProducts) return;
+
+      const selectedProd = filterEl ? String(filterEl.value || 'all') : 'all';
+
+      stripEl.innerHTML = [
+        `<button type="button" onclick="selectKeysProductFilter('all')" style="text-align:left; padding:0.65rem 0.85rem; border-radius:8px; cursor:pointer; background:${selectedProd === 'all' ? 'rgba(56,189,248,0.18)' : 'rgba(15,23,42,0.55)'}; border:1px solid ${selectedProd === 'all' ? 'rgba(56,189,248,0.7)' : 'rgba(255,255,255,0.08)'}; color:#fff;">
+          <div style="font-size:0.82rem; font-weight:700;">All Products (${globalProducts.length})</div>
+          <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">Click a product card to manage its Bulk Keys</div>
+        </button>`,
+        ...globalProducts.map(p => {
+          const isSel = selectedProd === String(p.id);
+          const fMode = String(p.fulfillment_mode || 'auto').toLowerCase();
+          const modeLabel = fMode === 'bulk_keys' ? 'BULK ONLY' : (fMode === 'api_key' ? 'API ONLY' : 'AUTO HYBRID');
+          const modeColor = fMode === 'bulk_keys' ? '#34d399' : (fMode === 'api_key' ? '#38bdf8' : '#c4b5fd');
+          const avail = parseInt(p.available_keys || 0, 10);
+          return `<div onclick="selectKeysProductFilter('${p.id}')" style="text-align:left; padding:0.65rem 0.85rem; border-radius:8px; cursor:pointer; transition:all 0.15s; background:${isSel ? 'rgba(16,185,129,0.16)' : 'rgba(15,23,42,0.55)'}; border:1px solid ${isSel ? 'rgba(16,185,129,0.7)' : 'rgba(255,255,255,0.08)'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="color:#fff; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}</strong>
+              <span style="font-size:0.66rem; font-weight:800; color:${modeColor}; background:rgba(0,0,0,0.35); padding:2px 6px; border-radius:4px;">${modeLabel}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; font-size:0.72rem; color:#94a3b8;">
+              <span>Stock: <strong style="color:${avail > 0 ? '#34d399' : '#fbbf24'};">${avail}</strong></span>
+              <span onclick="event.stopPropagation(); openAddKeysModal(${p.id});" style="color:#38bdf8; font-weight:700; text-decoration:underline;">+ Import Keys</span>
+            </div>
+          </div>`;
+        })
+      ].join('');
+
+      if (barEl) {
+        if (selectedProd === 'all') {
+          barEl.style.display = 'none';
+        } else {
+          const p = globalProducts.find(x => String(x.id) === selectedProd);
+          if (!p) {
+            barEl.style.display = 'none';
+            return;
+          }
+          const fMode = String(p.fulfillment_mode || 'auto').toLowerCase();
+          const btnStyle = (m) => fMode === m
+            ? 'background:rgba(56,189,248,0.22); border:1px solid #38bdf8; color:#fff; font-weight:700;'
+            : 'background:rgba(8,12,27,0.7); border:1px solid rgba(148,163,184,0.3); color:#94a3b8;';
+          barEl.style.display = 'flex';
+          barEl.innerHTML = `
+            <div>
+              <strong style="color:#fff; font-size:0.9rem;">${escapeHtml(p.name)}</strong>
+              <span style="margin-left:0.5rem; font-size:0.76rem; color:#94a3b8;">Bulk Stock: <strong style="color:#34d399;">${p.available_keys || 0}</strong> · API Mapped Plans: <strong style="color:#38bdf8;">${p.mapped_plans || 0}/${p.total_plans || 0}</strong></span>
+            </div>
+            <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
+              <span style="font-size:0.74rem; color:#94a3b8; margin-right:4px;">Delivery System:</span>
+              <button type="button" onclick="setProductFulfillmentMode(${p.id}, 'auto')" style="${btnStyle('auto')} padding:4px 10px; border-radius:6px; font-size:0.74rem; cursor:pointer;">Auto Hybrid</button>
+              <button type="button" onclick="setProductFulfillmentMode(${p.id}, 'bulk_keys')" style="${btnStyle('bulk_keys')} padding:4px 10px; border-radius:6px; font-size:0.74rem; cursor:pointer;">Bulk Keys Only</button>
+              <button type="button" onclick="setProductFulfillmentMode(${p.id}, 'api_key')" style="${btnStyle('api_key')} padding:4px 10px; border-radius:6px; font-size:0.74rem; cursor:pointer;">API Key Only</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openAddKeysModal(${p.id})">+ Add Bulk Keys</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openApiMappingForProduct(${p.id})">Map API Plans</button>
+            </div>
+          `;
+        }
+      }
+    }
+
+    function selectKeysProductFilter(productId) {
+      const sel = document.getElementById('keys-filter-product');
+      if (sel) sel.value = String(productId);
+      renderKeysQuickProductsBar();
+      loadAdminKeys();
+    }
+
     async function loadAdminKeys() {
+      await ensureProductsLoaded(false);
+      renderKeysQuickProductsBar();
       const product_id = document.getElementById('keys-filter-product').value;
       const status = document.getElementById('keys-filter-status').value;
       const search = document.getElementById('keys-search-input').value.trim();
@@ -6078,10 +6352,13 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
     async function openAddKeysModal(preselectedProductId = null, preselectedPlanId = null) {
       document.getElementById('form-add-keys').reset();
-      
+      updateImportKeysCounter();
+
       const prodSelect = document.getElementById('keys-import-product');
       const planSelect = document.getElementById('keys-import-plan');
-      
+      const pillsEl = document.getElementById('keys-import-plan-pills');
+      if (pillsEl) pillsEl.innerHTML = '';
+
       if (prodSelect) {
         prodSelect.innerHTML = '<option value="">Loading products...</option>';
         prodSelect.disabled = true;
@@ -6103,7 +6380,10 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         prodSelect.disabled = false;
         if (globalProducts && globalProducts.length > 0) {
           prodSelect.innerHTML = '<option value="">-- Choose Product --</option>' + 
-            globalProducts.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.category || 'General')})</option>`).join('');
+            globalProducts.map(p => {
+              const modeTag = p.fulfillment_mode === 'bulk_keys' ? ' [Bulk]' : (p.fulfillment_mode === 'api_key' ? ' [API]' : ' [Auto]');
+              return `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.category || 'General')})${modeTag}</option>`;
+            }).join('');
         } else {
           prodSelect.innerHTML = '<option value="">No products available (Add Product first)</option>';
         }
@@ -6117,15 +6397,70 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       }
     }
 
+    function updateImportKeysCounter() {
+      const el = document.getElementById('keys-import-count');
+      const txt = document.getElementById('keys-import-text')?.value || '';
+      if (!el) return;
+      const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      el.textContent = `${lines.length} valid key${lines.length === 1 ? '' : 's'} detected`;
+    }
+
+    function selectImportPlanPill(planId) {
+      const planSelect = document.getElementById('keys-import-plan');
+      if (!planSelect) return;
+      planSelect.value = String(planId);
+      onKeysImportPlanChange();
+    }
+
+    function renderKeysImportPlanPills(plans, selectedPlanId) {
+      const pillsEl = document.getElementById('keys-import-plan-pills');
+      if (!pillsEl) return;
+      if (!plans || plans.length === 0) {
+        pillsEl.innerHTML = '';
+        return;
+      }
+      pillsEl.innerHTML = plans.map(pl => {
+        const active = String(pl.id) === String(selectedPlanId);
+        const price = parseFloat(pl.price_usd || 0).toFixed(2);
+        const stock = parseInt(pl.available_keys || 0, 10);
+        return `<button type="button" onclick="selectImportPlanPill(${pl.id})" style="text-align:left; padding:0.55rem 0.7rem; border-radius:8px; cursor:pointer; background:${active ? 'rgba(56,189,248,0.2)' : 'rgba(15,23,42,0.65)'}; border:1px solid ${active ? '#38bdf8' : 'rgba(255,255,255,0.1)'}; color:#fff;">
+          <div style="font-size:0.8rem; font-weight:700; display:flex; justify-content:space-between; gap:4px;">
+            <span>${escapeHtml(pl.plan_name)}</span>
+            <span style="color:#38bdf8;">$${price}</span>
+          </div>
+          <div style="font-size:0.7rem; color:${stock > 0 ? '#34d399' : '#fbbf24'}; margin-top:2px; font-weight:600;">
+            ${pl.days} ${pl.duration_type} · Stock: ${stock}
+          </div>
+        </button>`;
+      }).join('');
+    }
+
     function onKeysImportProductChange(preselectedPlanId = null) {
       const prodSelect = document.getElementById('keys-import-product');
       const planSelect = document.getElementById('keys-import-plan');
+      const modeBadge = document.getElementById('keys-import-mode-badge');
+      const switchBulkCb = document.getElementById('keys-import-switch-bulk');
       if (!planSelect) return;
 
       const productId = prodSelect ? parseInt(prodSelect.value, 10) : null;
+      const prodObj = (globalProducts || []).find(p => p.id === productId);
+      if (modeBadge) {
+        if (!prodObj) {
+          modeBadge.textContent = '';
+        } else {
+          const fm = prodObj.fulfillment_mode || 'auto';
+          modeBadge.textContent = fm === 'bulk_keys' ? 'Mode: Bulk Keys Only' : (fm === 'api_key' ? 'Mode: API Key Only' : 'Mode: Auto Hybrid');
+          modeBadge.style.color = fm === 'bulk_keys' ? '#34d399' : (fm === 'api_key' ? '#38bdf8' : '#c4b5fd');
+        }
+      }
+      if (switchBulkCb && prodObj) {
+        switchBulkCb.checked = (prodObj.fulfillment_mode === 'bulk_keys');
+      }
+
       if (!productId) {
         planSelect.innerHTML = '<option value="">-- Choose Product First --</option>';
         planSelect.disabled = true;
+        renderKeysImportPlanPills([], null);
         return;
       }
 
@@ -6134,11 +6469,12 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
       if (plans.length === 0) {
         planSelect.innerHTML = '<option value="none">No plans configured for this product (Custom Duration)</option>';
+        renderKeysImportPlanPills([], null);
       } else {
         let html = '<option value="">-- Choose Plan --</option>';
         html += plans.map(pl => {
           const price = parseFloat(pl.price_usd || 0).toFixed(2);
-          return `<option value="${pl.id}" data-days="${pl.days}" data-duration-type="${pl.duration_type}">${escapeHtml(pl.plan_name)} (${pl.days} ${pl.duration_type} - $${price})</option>`;
+          return `<option value="${pl.id}" data-days="${pl.days}" data-duration-type="${pl.duration_type}">${escapeHtml(pl.plan_name)} (${pl.days} ${pl.duration_type} - $${price}) [Stock: ${pl.available_keys ?? 0}]</option>`;
         }).join('');
         html += '<option value="custom">-- Custom Duration (No specific plan) --</option>';
         planSelect.innerHTML = html;
@@ -6146,9 +6482,11 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         if (preselectedPlanId) {
           planSelect.value = preselectedPlanId;
           onKeysImportPlanChange();
-        } else if (plans.length === 1) {
+        } else if (plans.length > 0) {
           planSelect.value = plans[0].id;
           onKeysImportPlanChange();
+        } else {
+          renderKeysImportPlanPills(plans, null);
         }
       }
     }
@@ -6157,6 +6495,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       const planSelect = document.getElementById('keys-import-plan');
       const durationTypeSelect = document.getElementById('keys-import-duration-type');
       const daysInput = document.getElementById('keys-import-days');
+      const productId = parseInt(document.getElementById('keys-import-product')?.value || '', 10);
       if (!planSelect) return;
 
       const selectedOption = planSelect.options[planSelect.selectedIndex];
@@ -6169,6 +6508,10 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         if (days && daysInput) daysInput.value = days;
         if (durationType && durationTypeSelect) durationTypeSelect.value = durationType;
       }
+      if (productId) {
+        const plans = (globalPlans || []).filter(pl => pl.product_id === productId);
+        renderKeysImportPlanPills(plans, planVal);
+      }
     }
 
     async function handleAddKeysSubmit(e) {
@@ -6178,6 +6521,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       const duration_type = document.getElementById('keys-import-duration-type')?.value || 'days';
       const days = parseInt(document.getElementById('keys-import-days').value, 10);
       const keys_text = document.getElementById('keys-import-text').value;
+      const switch_to_bulk_mode = document.getElementById('keys-import-switch-bulk')?.checked || false;
 
       if (!product_id) {
         showToast('Please select a product first', 'warning');
@@ -6195,7 +6539,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ product_id, plan_id, duration_type, days, keys_text })
+          body: JSON.stringify({ product_id, plan_id, duration_type, days, keys_text, switch_to_bulk_mode })
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
@@ -6205,8 +6549,11 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
         showToast(data.message, 'success');
         closeModal('modal-add-keys');
+        await ensureProductsLoaded(true);
+        await ensurePlansLoaded(true);
         loadAdminKeys();
         loadAdminPlans();
+        if (document.getElementById('tab-products')?.classList.contains('active')) loadAdminProducts();
         loadDashboardData();
       } catch (err) {
         showToast('Error importing keys: ' + err.message, 'error');
@@ -6422,15 +6769,400 @@ X-API-Key: wx_live_YOUR_KEY</pre>
     let globalSupplierCatalog = [];
     let globalSavedMappings = [];
     
-    async function loadSupplierCatalog() {
+    function parseSupplierDuration(item) {
+      if (!item) return null;
+      const rawDays = parseInt(item.days || item.duration_days || 0, 10);
+      const label = String(item.label || '').toLowerCase();
+      if (label) {
+        const hrMatch = label.match(/(\d+)\s*(?:hour|hr|h\b)/i);
+        if (hrMatch) {
+          const h = parseInt(hrMatch[1], 10);
+          return { days: h, duration_type: 'hours', equivDays: h / 24 };
+        }
+        const dayMatch = label.match(/(\d+)\s*(?:day|d\b)/i);
+        if (dayMatch) {
+          const d = parseInt(dayMatch[1], 10);
+          return { days: d, duration_type: 'days', equivDays: d };
+        }
+        if (/lifetime|perm/i.test(label)) {
+          return { days: 3650, duration_type: 'days', equivDays: 3650 };
+        }
+      }
+      if (rawDays > 0) {
+        return { days: rawDays, duration_type: 'days', equivDays: rawDays };
+      }
+      return null;
+    }
+
+    function selectQuickMapperProduct(productId) {
+      const sel = document.getElementById('sv-quick-mapper-product');
+      if (sel) sel.value = String(productId);
+      renderProductAllPlansMapper();
+    }
+
+    function renderQuickMapperProductPills() {
+      const stripEl = document.getElementById('sv-quick-product-pills');
+      const selEl = document.getElementById('sv-quick-mapper-product');
+      if (!stripEl || !globalProducts) return;
+      const selectedId = selEl ? String(selEl.value || '') : '';
+
+      stripEl.innerHTML = globalProducts.map(p => {
+        const isSel = String(p.id) === selectedId;
+        const plans = (globalPlans || []).filter(pl => pl.product_id === p.id);
+        const mappedCount = plans.filter(pl => (globalSavedMappings || []).some(m => m.plan_id === pl.id && m.is_active !== false)).length;
+        const fMode = String(p.fulfillment_mode || 'auto').toLowerCase();
+        const modeTag = fMode === 'bulk_keys' ? 'BULK' : (fMode === 'api_key' ? 'API' : 'AUTO');
+        const modeColor = fMode === 'bulk_keys' ? '#34d399' : (fMode === 'api_key' ? '#38bdf8' : '#c4b5fd');
+        return `<button type="button" onclick="selectQuickMapperProduct(${p.id})" style="padding:0.4rem 0.7rem; border-radius:8px; cursor:pointer; font-size:0.78rem; display:inline-flex; align-items:center; gap:0.45rem; background:${isSel ? 'rgba(56,189,248,0.22)' : 'rgba(15,23,42,0.72)'}; border:1px solid ${isSel ? '#38bdf8' : 'rgba(255,255,255,0.1)'}; color:#fff;">
+          <strong style="font-weight:700;">${escapeHtml(p.name)}</strong>
+          <span style="font-size:0.65rem; font-weight:800; color:${modeColor};">[${modeTag}]</span>
+          <span style="font-size:0.68rem; color:${mappedCount === plans.length && plans.length > 0 ? '#34d399' : '#94a3b8'};">${mappedCount}/${plans.length}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function populateQuickSupplierProductDropdown() {
+      const supProdSel = document.getElementById('sv-quick-supplier-product');
+      const statusPill = document.getElementById('sv-catalog-status-pill');
+      if (statusPill) {
+        if (globalSupplierCatalog && globalSupplierCatalog.length > 0) {
+          statusPill.textContent = `Catalog Ready: ${globalSupplierCatalog.length} Variants`;
+          statusPill.style.color = '#34d399';
+          statusPill.style.borderColor = 'rgba(16,185,129,0.4)';
+          statusPill.style.background = 'rgba(16,185,129,0.12)';
+        } else {
+          statusPill.textContent = 'Catalog: Not Synced Yet';
+          statusPill.style.color = '#fbbf24';
+          statusPill.style.borderColor = 'rgba(245,158,11,0.35)';
+          statusPill.style.background = 'rgba(245,158,11,0.12)';
+        }
+      }
+      if (!supProdSel) return;
+
+      const prevVal = supProdSel.value;
+      const groups = new Map();
+      (globalSupplierCatalog || []).forEach(item => {
+        const key = `${item.supplier_id || ''}::${item.product_name || 'Unknown'}`;
+        if (!groups.has(key)) {
+          groups.set(key, {
+            key,
+            supplier_id: item.supplier_id || '',
+            supplier_name: item.supplier_name || 'Supplier',
+            product_name: item.product_name || 'Unknown',
+            count: 0
+          });
+        }
+        groups.get(key).count++;
+      });
+
+      if (groups.size === 0) {
+        supProdSel.innerHTML = '<option value="">-- Sync Supplier Catalog Below First --</option>';
+        return;
+      }
+
+      supProdSel.innerHTML = '<option value="">-- Pick Supplier Product to Auto-Match --</option>' +
+        Array.from(groups.values()).map(g =>
+          `<option value="${escapeHtml(g.key)}">[${escapeHtml(g.supplier_name)}] ${escapeHtml(g.product_name)} (${g.count} variants)</option>`
+        ).join('');
+
+      if (prevVal && groups.has(prevVal)) supProdSel.value = prevVal;
+    }
+
+    function renderProductAllPlansMapper() {
+      renderQuickMapperProductPills();
+      const prodSel = document.getElementById('sv-quick-mapper-product');
+      const container = document.getElementById('sv-quick-mapper-plans-container');
+      const modeBar = document.getElementById('sv-quick-mapper-mode-bar');
+      if (!container) return;
+
+      const productId = parseInt(prodSel?.value || '', 10);
+      const product = (globalProducts || []).find(p => p.id === productId);
+      if (!product) {
+        if (modeBar) modeBar.innerHTML = '';
+        container.innerHTML = '<div style="text-align:center; padding:1.5rem; color:var(--text-dim); border:1px dashed rgba(255,255,255,0.1); border-radius:8px;">Choose a Store Product above to view and map all of its plans at once.</div>';
+        return;
+      }
+
+      const fMode = String(product.fulfillment_mode || 'auto').toLowerCase();
+      if (modeBar) {
+        const btnCls = (m) => fMode === m
+          ? 'background:rgba(56,189,248,0.22); border:1px solid #38bdf8; color:#fff; font-weight:700;'
+          : 'background:rgba(8,12,27,0.75); border:1px solid rgba(148,163,184,0.3); color:#94a3b8;';
+        modeBar.innerHTML = `
+          <span style="font-size:0.75rem; color:#94a3b8;">Mode:</span>
+          <button type="button" onclick="setProductFulfillmentMode(${product.id}, 'auto')" style="${btnCls('auto')} padding:4px 9px; border-radius:6px; font-size:0.74rem; cursor:pointer;">Auto Hybrid</button>
+          <button type="button" onclick="setProductFulfillmentMode(${product.id}, 'bulk_keys')" style="${btnCls('bulk_keys')} padding:4px 9px; border-radius:6px; font-size:0.74rem; cursor:pointer;">Bulk Keys (${product.available_keys || 0})</button>
+          <button type="button" onclick="setProductFulfillmentMode(${product.id}, 'api_key')" style="${btnCls('api_key')} padding:4px 9px; border-radius:6px; font-size:0.74rem; cursor:pointer;">API Key Only</button>
+        `;
+      }
+
+      const plans = (globalPlans || []).filter(pl => pl.product_id === productId);
+      if (plans.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:1.25rem; color:#fbbf24; border:1px dashed rgba(245,158,11,0.35); border-radius:8px;">
+          This product has no plans yet. Create plans in <strong>Plans &amp; Pricing</strong> first.
+        </div>`;
+        return;
+      }
+
+      const defaultSupId = document.getElementById('sv-catalog-supplier-select')?.value || (globalSupplierApis?.[0]?.id || '');
+      const catalogOptsHtml = (globalSupplierCatalog || []).length > 0
+        ? '<option value="">-- Pick from Synced Catalog --</option>' + (globalSupplierCatalog || []).map(c =>
+            `<option value="${escapeHtml(String(c.supplier_id || ''))}::${escapeHtml(String(c.variant_id))}">#${escapeHtml(String(c.variant_id))} · ${escapeHtml(c.product_name)} (${escapeHtml(c.label)}) - ${escapeHtml(c.price_formatted || '')}</option>`
+          ).join('')
+        : '<option value="">Sync Catalog Below to Pick</option>';
+
+      const rowsHtml = plans.map(pl => {
+        const existingMap = (globalSavedMappings || []).find(m => m.plan_id === pl.id);
+        const curVarId = existingMap?.supplier_variant_id || pl.supplier_variant_id || '';
+        const curSupId = existingMap?.supplier_api_id || defaultSupId;
+        const supOpts = (globalSupplierApis || []).map(a =>
+          `<option value="${a.id}" ${String(a.id) === String(curSupId) ? 'selected' : ''}>${escapeHtml(a.name)}</option>`
+        ).join('');
+        const mapStatusBadge = existingMap
+          ? `<span style="font-size:0.72rem; padding:2px 7px; border-radius:999px; background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.4); color:#34d399; font-weight:700;">Mapped: ${escapeHtml(existingMap.supplier_name || 'API')} #${escapeHtml(existingMap.supplier_variant_id)}</span>`
+          : `<span style="font-size:0.72rem; padding:2px 7px; border-radius:999px; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.35); color:#fbbf24; font-weight:600;">Not Mapped</span>`;
+
+        return `<tr data-qm-plan-row="${pl.id}">
+          <td>
+            <strong style="color:#fff;">${escapeHtml(pl.plan_name)}</strong>
+            <div style="font-size:0.74rem; color:#94a3b8;">${pl.days} ${escapeHtml(pl.duration_type || 'days')} · <span style="color:#38bdf8;">$${parseFloat(pl.price_usd || 0).toFixed(2)}</span> · Bulk Stock: <strong>${pl.available_keys ?? 0}</strong></div>
+          </td>
+          <td>${mapStatusBadge}</td>
+          <td>
+            <select id="qm-row-sup-${pl.id}" class="form-select" style="padding:0.35rem 0.55rem; font-size:0.8rem; min-width:140px;">
+              ${supOpts || '<option value="">Default</option>'}
+            </select>
+          </td>
+          <td>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <input type="text" id="qm-row-var-${pl.id}" class="form-input" value="${escapeHtml(curVarId)}" placeholder="Variant ID" style="width:105px; padding:0.35rem 0.55rem; font-family:monospace; font-size:0.82rem;">
+              <select class="form-select" onchange="if(this.value) pickCatalogVariantForPlanRow(${pl.id}, this.value)" style="flex:1; min-width:190px; padding:0.35rem 0.55rem; font-size:0.78rem;">
+                ${catalogOptsHtml}
+              </select>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex; gap:0.35rem;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveSinglePlanMappingFromMatrix(${pl.id})" style="padding:0.3rem 0.65rem; font-size:0.74rem;">Save</button>
+              ${existingMap ? `<button type="button" class="btn btn-outline btn-sm" onclick="unmapPlanFromMatrix(${existingMap.id}, ${pl.id})" style="padding:0.3rem 0.55rem; font-size:0.74rem; color:#f87171;">Clear</button>` : ''}
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="table-responsive" style="margin-bottom:0.85rem;">
+          <table class="table-custom">
+            <thead>
+              <tr>
+                <th>STORE PLAN</th>
+                <th>CURRENT STATUS</th>
+                <th>SUPPLIER GATEWAY</th>
+                <th>VARIANT ID / PICK FROM CATALOG</th>
+                <th style="width:125px;">ACTION</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding:0.75rem 1rem; border-radius:8px; background:rgba(15,23,42,0.7); border:1px solid rgba(56,189,248,0.2);">
+          <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.84rem; color:#cbd5e1; cursor:pointer;">
+            <input type="checkbox" id="sv-matrix-switch-api" ${fMode === 'api_key' ? 'checked' : ''}>
+            <span>Switch <strong style="color:#fff;">${escapeHtml(product.name)}</strong> to <strong style="color:#38bdf8;">API Key Only</strong> mode on save</span>
+          </label>
+          <button type="button" id="btn-sv-matrix-save-all" class="btn btn-primary btn-glow" onclick="saveAllPlanMappingsFromMatrix()">
+            Save All Mapped Plans for ${escapeHtml(product.name)}
+          </button>
+        </div>
+      `;
+    }
+
+    function pickCatalogVariantForPlanRow(planId, packedVal) {
+      const idx = packedVal.indexOf('::');
+      if (idx === -1) return;
+      const supId = packedVal.slice(0, idx);
+      const varId = packedVal.slice(idx + 2);
+      const varInput = document.getElementById(`qm-row-var-${planId}`);
+      const supSelect = document.getElementById(`qm-row-sup-${planId}`);
+      if (varInput) varInput.value = varId;
+      if (supSelect && supId) supSelect.value = supId;
+    }
+
+    function autoMatchAllPlansFromSupplierProduct() {
+      const prodSel = document.getElementById('sv-quick-mapper-product');
+      const supProdSel = document.getElementById('sv-quick-supplier-product');
+      const productId = parseInt(prodSel?.value || '', 10);
+      if (!productId) {
+        showToast('Pick a Store Product first.', 'warning');
+        return;
+      }
+      const groupKey = supProdSel?.value || '';
+      if (!groupKey || !groupKey.includes('::')) {
+        showToast('Pick a Supplier Product from the synced catalog dropdown (click Sync from Supplier first if empty).', 'warning');
+        return;
+      }
+
+      const sepIdx = groupKey.indexOf('::');
+      const supId = groupKey.slice(0, sepIdx);
+      const supProdName = groupKey.slice(sepIdx + 2);
+      const variants = (globalSupplierCatalog || []).filter(item =>
+        String(item.supplier_id || '') === supId && String(item.product_name || 'Unknown') === supProdName
+      );
+      if (variants.length === 0) {
+        showToast('No variants found for selected supplier product.', 'error');
+        return;
+      }
+
+      const plans = (globalPlans || []).filter(pl => pl.product_id === productId);
+      let matchedCount = 0;
+
+      plans.forEach(pl => {
+        const plType = String(pl.duration_type || 'days').toLowerCase();
+        const plDays = parseInt(pl.days || 0, 10);
+        const plEquivDays = plType === 'hours' ? plDays / 24 : plDays;
+
+        let best = variants.find(v => {
+          const parsed = parseSupplierDuration(v);
+          return parsed && parsed.duration_type === plType && parsed.days === plDays;
+        });
+        if (!best) {
+          best = variants.find(v => {
+            const parsed = parseSupplierDuration(v);
+            return parsed && Math.abs(parsed.equivDays - plEquivDays) < 0.01;
+          });
+        }
+        if (best) {
+          const varInp = document.getElementById(`qm-row-var-${pl.id}`);
+          const supSel = document.getElementById(`qm-row-sup-${pl.id}`);
+          if (varInp) varInp.value = best.variant_id;
+          if (supSel && (best.supplier_id || supId)) supSel.value = best.supplier_id || supId;
+          matchedCount++;
+        }
+      });
+
+      if (matchedCount > 0) {
+        showToast(`Auto-matched ${matchedCount} of ${plans.length} plan(s)! Click "Save All" below to apply.`, 'success');
+      } else {
+        showToast('Could not match durations automatically — pick variants per row from the dropdown.', 'warning');
+      }
+    }
+
+    async function saveSinglePlanMappingFromMatrix(planId) {
+      const storeProductId = parseInt(document.getElementById('sv-quick-mapper-product')?.value || '', 10);
+      const variantId = document.getElementById(`qm-row-var-${planId}`)?.value?.trim();
+      const supplierApiId = parseInt(document.getElementById(`qm-row-sup-${planId}`)?.value || '', 10) || null;
+      const switchMode = document.getElementById('sv-matrix-switch-api')?.checked || false;
+
+      if (!storeProductId || !variantId) {
+        showToast('Enter or pick a Variant ID for this plan first.', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/admin/supplier-variants', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            store_product_id: storeProductId,
+            store_plan_id: planId,
+            supplier_variant_id: variantId,
+            supplier_api_id: supplierApiId,
+            switch_to_api_mode: switchMode
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'Failed to save mapping', 'error');
+          return;
+        }
+        showToast(data.message || 'Plan mapping saved!', 'success');
+        await Promise.all([loadAdminSupplierMappings(), ensureProductsLoaded(true), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
+      } catch (err) {
+        showToast('Error saving mapping: ' + err.message, 'error');
+      }
+    }
+
+    async function saveAllPlanMappingsFromMatrix() {
+      const storeProductId = parseInt(document.getElementById('sv-quick-mapper-product')?.value || '', 10);
+      const switchMode = document.getElementById('sv-matrix-switch-api')?.checked || false;
+      const btn = document.getElementById('btn-sv-matrix-save-all');
+      if (!storeProductId) return;
+
+      const plans = (globalPlans || []).filter(pl => pl.product_id === storeProductId);
+      const mappings = [];
+      plans.forEach(pl => {
+        const varId = document.getElementById(`qm-row-var-${pl.id}`)?.value?.trim();
+        const supId = parseInt(document.getElementById(`qm-row-sup-${pl.id}`)?.value || '', 10) || null;
+        if (varId) {
+          mappings.push({
+            store_product_id: storeProductId,
+            store_plan_id: pl.id,
+            supplier_variant_id: varId,
+            supplier_api_id: supId
+          });
+        }
+      });
+
+      if (mappings.length === 0) {
+        showToast('Fill at least one plan Variant ID (or click Auto-Match Durations first).', 'warning');
+        return;
+      }
+
+      const prevLabel = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = `Saving ${mappings.length} mapping(s)...`; }
+      try {
+        const res = await fetch('/api/admin/supplier-variants', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            store_product_id: storeProductId,
+            switch_to_api_mode: switchMode,
+            mappings
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'Batch mapping save failed', 'error');
+          return;
+        }
+        showToast(data.message || 'All plan mappings saved!', 'success');
+        await Promise.all([loadAdminSupplierMappings(), ensureProductsLoaded(true), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
+      } catch (err) {
+        showToast('Error saving mappings: ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prevLabel; }
+      }
+    }
+
+    async function unmapPlanFromMatrix(mappingId, planId) {
+      if (!confirm('Remove API variant mapping from this plan?')) return;
+      try {
+        await fetch(`/api/admin/supplier-variants?id=${mappingId}`, { method: 'DELETE', credentials: 'include' });
+        const varInp = document.getElementById(`qm-row-var-${planId}`);
+        if (varInp) varInp.value = '';
+        showToast('Plan mapping removed', 'info');
+        await Promise.all([loadAdminSupplierMappings(), ensureProductsLoaded(true), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
+      } catch (err) {
+        showToast('Failed to remove mapping', 'error');
+      }
+    }
+
+    async function loadSupplierCatalog(silent = false) {
       const tbody = document.getElementById('sv-catalog-tbody');
       const btn = document.querySelector('button[onclick="loadSupplierCatalog()"]');
       const searchInput = document.getElementById('sv-catalog-search');
       const supplierSelect = document.getElementById('sv-catalog-supplier-select');
       const supplierId = supplierSelect?.value || '';
       
-      if (btn) { btn.disabled = true; btn.textContent = ' Syncing...'; }
-      if (searchInput) searchInput.value = '';
+      if (btn && !silent) { btn.disabled = true; btn.textContent = ' Syncing...'; }
       
       try {
         const queryParam = supplierId ? `&supplier_id=${encodeURIComponent(supplierId)}` : '';
@@ -6438,30 +7170,34 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         const data = await res.json();
         
         if (!data.success && (!data.catalog || data.catalog.length === 0)) {
-          showToast(data.message || 'Failed to load supplier catalog', 'error');
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--danger);">${escapeHtml(data.message)}</td></tr>`;
+          if (!silent) showToast(data.message || 'Failed to load supplier catalog', 'error');
+          if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--danger);">${escapeHtml(data.message)}</td></tr>`;
+          populateQuickSupplierProductDropdown();
           return;
         }
         
         globalSupplierCatalog = data.catalog || [];
-        
+        populateQuickSupplierProductDropdown();
+        renderProductAllPlansMapper();
+
         if (globalSupplierCatalog.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">No variants found for this supplier.</td></tr>`;
+          if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">No variants found for this supplier.</td></tr>`;
           return;
         }
         
         renderSupplierCatalog();
-        showToast(`Loaded ${globalSupplierCatalog.length} variants from ${data.supplier?.name || 'supplier'}.`, 'success');
+        if (!silent) showToast(`Loaded ${globalSupplierCatalog.length} variants from ${data.supplier?.name || 'supplier'}.`, 'success');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="8" style="color:var(--danger); text-align:center;">Failed to load supplier catalog: ${escapeHtml(err.message)}</td></tr>`;
-        showToast('Error: ' + err.message, 'error');
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="color:var(--danger); text-align:center;">Failed to load supplier catalog: ${escapeHtml(err.message)}</td></tr>`;
+        if (!silent) showToast('Error: ' + err.message, 'error');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = ' Sync from Supplier'; }
+        if (btn && !silent) { btn.disabled = false; btn.textContent = ' Sync from Supplier'; }
       }
     }
     
     function renderSupplierCatalog() {
       const tbody = document.getElementById('sv-catalog-tbody');
+      if (!tbody) return;
       const searchTerm = document.getElementById('sv-catalog-search')?.value.toLowerCase().trim() || '';
       
       let catalog = globalSupplierCatalog;
@@ -6474,17 +7210,24 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       }
       
       if (catalog.length === 0) {
+        window._renderedSupplierCatalog = [];
         tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">No matching variants found.</td></tr>`;
         return;
       }
-      
-      tbody.innerHTML = catalog.map((item, idx) => `
+
+      window._renderedSupplierCatalog = catalog;
+      tbody.innerHTML = catalog.map((item, idx) => {
+        const linkedMappings = (globalSavedMappings || []).filter(m => String(m.supplier_variant_id) === String(item.variant_id));
+        const mappedPill = linkedMappings.length > 0
+          ? `<div style="font-size:0.68rem; color:#34d399; font-weight:700; margin-top:3px;">Mapped: ${escapeHtml(linkedMappings.map(m => `${m.product_name} (${m.plan_name})`).join(', '))}</div>`
+          : '';
+        return `
         <tr>
           <td style="color: #94a3b8;">${idx + 1}</td>
           <td>
             <div style="display: flex; align-items: center; gap: 0.5rem;">
               <code style="font-family: monospace; font-size: 0.85rem; background: #0d0d15; padding: 0.2rem 0.4rem; border-radius: 4px; border: 1px solid var(--bg-card-border);">${escapeHtml(item.variant_id)}</code>
-              <button class="btn btn-outline btn-sm" onclick="copyToClipboard('${escapeHtml(item.variant_id)}')" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;" title="Copy Variant ID"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><rect x='9' y='9' width='13' height='13' rx='2' ry='2'/><path d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/></svg></button>
+              <button class="btn btn-outline btn-sm" onclick="quickCopyCatalogVariant(${idx})" style="padding: 0.2rem 0.5rem; font-size: 0.7rem;" title="Copy Variant ID"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><rect x='9' y='9' width='13' height='13' rx='2' ry='2'/><path d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/></svg></button>
             </div>
           </td>
           <td>
@@ -6493,26 +7236,224 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           <td>
             <strong style="color: #fff;">${escapeHtml(item.product_name)}</strong>
             <div style="font-size: 0.7rem; color: var(--text-dim);">${escapeHtml(item.source_type)} | ${escapeHtml(item.code_prefix)}</div>
+            ${mappedPill}
           </td>
           <td>${escapeHtml(item.label)}</td>
           <td style="color: #34d399; font-weight: 600;">${item.price_formatted}</td>
           <td style="color: var(--text-dim);">${item.stock}</td>
           <td style="text-align: center;">
-            <button class="btn btn-primary btn-sm" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="quickMapVariant('${escapeHtml(item.variant_id)}', '${escapeHtml(item.supplier_id || '')}', '${escapeHtml(item.product_name)}')">+ Map</button>
+            <button class="btn btn-primary btn-sm" style="padding: 0.28rem 0.65rem; font-size: 0.75rem;" onclick="quickMapCatalogIndex(${idx})">${linkedMappings.length > 0 ? 'Re-Map' : '+ Map'}</button>
           </td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
+    }
+
+    function quickCopyCatalogVariant(idx) {
+      const item = (window._renderedSupplierCatalog || [])[idx];
+      if (item && item.variant_id) copyToClipboard(String(item.variant_id));
+    }
+
+    function quickMapCatalogIndex(idx) {
+      const item = (window._renderedSupplierCatalog || [])[idx];
+      if (!item) return;
+      quickMapVariant(item.variant_id, item.supplier_id || '', item.product_name || '', item.label || '');
     }
     
-    function quickMapVariant(variantId, supplierId, prodName) {
+    async function quickMapVariant(variantId, supplierId, prodName, durLabel = '') {
+      // Also pre-fill legacy manual form for completeness
       const varInput = document.getElementById('svm-variant-id');
       const supSelect = document.getElementById('svm-supplier');
       if (varInput) varInput.value = variantId;
       if (supSelect && supplierId) supSelect.value = supplierId;
-      
-      const formEl = document.getElementById('card-add-sv-mapping');
-      if (formEl) formEl.scrollIntoView({ behavior: 'smooth' });
-      showToast(`Variant ID ${variantId} selected for ${prodName}! Now pick your Store Product & Plan.`, 'info');
+
+      await Promise.all([ensureProductsLoaded(false), ensurePlansLoaded(false)]);
+
+      document.getElementById('qm-variant-id').value = variantId;
+      document.getElementById('qm-supplier-id').value = supplierId || '';
+      document.getElementById('qm-supplier-prod-name').value = prodName || '';
+      document.getElementById('qm-duration-label').value = durLabel || '';
+
+      const supName = (globalSupplierApis || []).find(a => String(a.id) === String(supplierId))?.name || 'Supplier';
+      const summaryEl = document.getElementById('qm-variant-summary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `<strong>${escapeHtml(supName)}</strong> · ${escapeHtml(prodName)} · <strong>${escapeHtml(durLabel || 'Variant')}</strong> <code style="margin-left:6px; background:#0d0d15; padding:2px 6px; border-radius:4px;">#${escapeHtml(variantId)}</code>`;
+      }
+
+      const prodSel = document.getElementById('qm-store-product');
+      const activeMatrixProdId = document.getElementById('sv-quick-mapper-product')?.value || '';
+      if (prodSel) {
+        // Smart default: match product name or keep current matrix product selected
+        const normName = String(prodName || '').toLowerCase().trim();
+        const nameMatch = (globalProducts || []).find(p => normName && p.name.toLowerCase().includes(normName.split(/\s+/)[0]));
+        const defaultProdId = activeMatrixProdId || (nameMatch ? String(nameMatch.id) : (globalProducts?.[0]?.id ? String(globalProducts[0].id) : ''));
+
+        prodSel.innerHTML = '<option value="">-- Select Store Product --</option>' +
+          (globalProducts || []).map(p => `<option value="${p.id}" ${String(p.id) === defaultProdId ? 'selected' : ''}>${escapeHtml(p.name)}</option>`).join('');
+      }
+
+      renderQuickMapModalPlans();
+      openModal('modal-quick-map-picker');
+    }
+
+    function renderQuickMapModalPlans() {
+      const prodSel = document.getElementById('qm-store-product');
+      const plansBox = document.getElementById('qm-plan-buttons');
+      const switchCb = document.getElementById('qm-switch-api-mode');
+      if (!plansBox) return;
+
+      const productId = parseInt(prodSel?.value || '', 10);
+      const product = (globalProducts || []).find(p => p.id === productId);
+      if (switchCb && product) {
+        switchCb.checked = product.fulfillment_mode === 'api_key';
+      }
+
+      if (!productId) {
+        plansBox.innerHTML = '<div style="grid-column:1/-1; color:var(--text-dim); font-size:0.8rem;">Choose a store product above.</div>';
+        return;
+      }
+
+      const plans = (globalPlans || []).filter(pl => pl.product_id === productId);
+      if (plans.length === 0) {
+        plansBox.innerHTML = '<div style="grid-column:1/-1; color:#fbbf24; font-size:0.8rem;">No plans found for this product.</div>';
+        return;
+      }
+
+      const targetParsed = parseSupplierDuration({ label: document.getElementById('qm-duration-label')?.value || '' });
+      plansBox.innerHTML = plans.map(pl => {
+        const plType = String(pl.duration_type || 'days').toLowerCase();
+        const plDays = parseInt(pl.days || 0, 10);
+        const plEquiv = plType === 'hours' ? plDays / 24 : plDays;
+        const isMatch = targetParsed && ((targetParsed.duration_type === plType && targetParsed.days === plDays) || Math.abs(targetParsed.equivDays - plEquiv) < 0.01);
+        const existingMap = (globalSavedMappings || []).find(m => m.plan_id === pl.id);
+
+        return `<button type="button" onclick="assignVariantFromQuickModal(${pl.id})" style="text-align:left; padding:0.65rem 0.75rem; border-radius:8px; cursor:pointer; background:${isMatch ? 'rgba(16,185,129,0.2)' : 'rgba(15,23,42,0.75)'}; border:1px solid ${isMatch ? '#10b981' : 'rgba(255,255,255,0.12)'}; color:#fff;">
+          <div style="font-size:0.84rem; font-weight:700; display:flex; justify-content:space-between; gap:4px;">
+            <span>${escapeHtml(pl.plan_name)}</span>
+            ${isMatch ? '<span style="font-size:0.66rem; color:#34d399;">MATCH</span>' : ''}
+          </div>
+          <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">${pl.days} ${pl.duration_type} · $${parseFloat(pl.price_usd || 0).toFixed(2)}</div>
+          <div style="font-size:0.68rem; color:${existingMap ? '#38bdf8' : '#64748b'}; margin-top:3px;">${existingMap ? `Currently #${escapeHtml(existingMap.supplier_variant_id)}` : 'Click to map now'}</div>
+        </button>`;
+      }).join('');
+    }
+
+    async function assignVariantFromQuickModal(planId) {
+      const storeProductId = parseInt(document.getElementById('qm-store-product')?.value || '', 10);
+      const variantId = document.getElementById('qm-variant-id')?.value?.trim();
+      const supplierId = parseInt(document.getElementById('qm-supplier-id')?.value || '', 10) || null;
+      const switchMode = document.getElementById('qm-switch-api-mode')?.checked || false;
+
+      if (!storeProductId || !planId || !variantId) return;
+
+      try {
+        const res = await fetch('/api/admin/supplier-variants', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            store_product_id: storeProductId,
+            store_plan_id: planId,
+            supplier_variant_id: variantId,
+            supplier_api_id: supplierId,
+            switch_to_api_mode: switchMode
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'Mapping failed', 'error');
+          return;
+        }
+        showToast(data.message || 'Mapped successfully!', 'success');
+        closeModal('modal-quick-map-picker');
+
+        // Keep matrix synced to this product
+        const matrixProd = document.getElementById('sv-quick-mapper-product');
+        if (matrixProd) matrixProd.value = String(storeProductId);
+
+        await Promise.all([loadAdminSupplierMappings(), ensureProductsLoaded(true), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
+      } catch (err) {
+        showToast('Error mapping variant: ' + err.message, 'error');
+      }
+    }
+
+    async function autoMapPairFromQuickModal() {
+      const storeProductId = parseInt(document.getElementById('qm-store-product')?.value || '', 10);
+      const supId = document.getElementById('qm-supplier-id')?.value || '';
+      const supProdName = document.getElementById('qm-supplier-prod-name')?.value || '';
+      const switchMode = document.getElementById('qm-switch-api-mode')?.checked || false;
+      const btn = document.getElementById('btn-qm-map-all');
+
+      if (!storeProductId || !supProdName) {
+        showToast('Select a Store Product first.', 'warning');
+        return;
+      }
+
+      const variants = (globalSupplierCatalog || []).filter(item =>
+        String(item.supplier_id || '') === String(supId) && String(item.product_name || '') === String(supProdName)
+      );
+      const plans = (globalPlans || []).filter(pl => pl.product_id === storeProductId);
+      const mappings = [];
+
+      plans.forEach(pl => {
+        const plType = String(pl.duration_type || 'days').toLowerCase();
+        const plDays = parseInt(pl.days || 0, 10);
+        const plEquiv = plType === 'hours' ? plDays / 24 : plDays;
+        let best = variants.find(v => {
+          const p = parseSupplierDuration(v);
+          return p && p.duration_type === plType && p.days === plDays;
+        });
+        if (!best) {
+          best = variants.find(v => {
+            const p = parseSupplierDuration(v);
+            return p && Math.abs(p.equivDays - plEquiv) < 0.01;
+          });
+        }
+        if (best) {
+          mappings.push({
+            store_product_id: storeProductId,
+            store_plan_id: pl.id,
+            supplier_variant_id: best.variant_id,
+            supplier_api_id: supId ? parseInt(supId, 10) : null
+          });
+        }
+      });
+
+      if (mappings.length === 0) {
+        showToast('No matching plan durations found automatically. Click individual plan card above instead.', 'warning');
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = `Mapping ${mappings.length} plans...`; }
+      try {
+        const res = await fetch('/api/admin/supplier-variants', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            store_product_id: storeProductId,
+            switch_to_api_mode: switchMode,
+            mappings
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showToast(data.message || 'Auto-map failed', 'error');
+          return;
+        }
+        showToast(data.message || 'All matching plans mapped!', 'success');
+        closeModal('modal-quick-map-picker');
+        const matrixProd = document.getElementById('sv-quick-mapper-product');
+        if (matrixProd) matrixProd.value = String(storeProductId);
+        await Promise.all([loadAdminSupplierMappings(), ensureProductsLoaded(true), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Auto-Map ALL Durations of This Supplier Product -> Selected Store Product'; }
+      }
     }
     
     document.getElementById('sv-catalog-search')?.addEventListener('input', renderSupplierCatalog);
@@ -6526,6 +7467,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         const data = await res.json();
         globalSavedMappings = data.mappings || [];
         renderAdminSupplierMappings();
+        renderQuickMapperProductPills();
       } catch (err) {
         console.error('[SVC] Error loading mappings:', err);
         tbody.innerHTML = `<tr><td colspan="8" style="color:var(--danger); text-align:center;">Failed to load mappings: ${err.message}</td></tr>`;
@@ -6541,21 +7483,37 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       if (!tbody) return;
 
       const filterVal = document.getElementById('sv-mappings-filter-supplier')?.value || 'all';
+      const searchQ = document.getElementById('sv-mappings-search')?.value.toLowerCase().trim() || '';
       let mappings = globalSavedMappings;
 
       if (filterVal !== 'all') {
         mappings = mappings.filter(m => String(m.supplier_api_id) === filterVal || String(m.supplier_name) === filterVal);
       }
+      if (searchQ) {
+        mappings = mappings.filter(m =>
+          String(m.product_name || '').toLowerCase().includes(searchQ) ||
+          String(m.plan_name || '').toLowerCase().includes(searchQ) ||
+          String(m.supplier_variant_id || '').toLowerCase().includes(searchQ) ||
+          String(m.supplier_product_name || '').toLowerCase().includes(searchQ)
+        );
+      }
 
       if (mappings.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">No mappings found for selected supplier.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 2rem; color: var(--text-dim);">No mappings found for current filter.</td></tr>`;
         return;
       }
 
-      tbody.innerHTML = mappings.map(m => `
+      tbody.innerHTML = mappings.map(m => {
+        const pm = String(m.product_fulfillment_mode || 'auto').toLowerCase();
+        const pmBadge = pm === 'bulk_keys'
+          ? '<span style="font-size:0.65rem; color:#34d399; border:1px solid rgba(16,185,129,0.35); padding:1px 5px; border-radius:4px; margin-left:6px;">BULK ONLY</span>'
+          : (pm === 'api_key'
+            ? '<span style="font-size:0.65rem; color:#38bdf8; border:1px solid rgba(56,189,248,0.35); padding:1px 5px; border-radius:4px; margin-left:6px;">API ONLY</span>'
+            : '<span style="font-size:0.65rem; color:#c4b5fd; border:1px solid rgba(139,92,246,0.35); padding:1px 5px; border-radius:4px; margin-left:6px;">AUTO</span>');
+        return `
         <tr>
           <td>
-            <strong style="color: #fff;">${escapeHtml(m.product_name || 'Unknown Product')}</strong>
+            <strong style="color: #fff;">${escapeHtml(m.product_name || 'Unknown Product')}</strong>${pmBadge}
             <div style="font-size: 0.78rem; color: var(--primary);">${escapeHtml(m.plan_name || 'Unknown Plan')} (${m.days || m.supplier_plan_days || '?'} ${m.duration_type || 'days'})</div>
           </td>
           <td>
@@ -6580,8 +7538,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
               <button class="btn btn-outline btn-sm" style="color: var(--danger)" onclick="deleteSvmMapping(${m.id})">Delete</button>
             </div>
           </td>
-        </tr>
-      `).join('');
+        </tr>`;
+      }).join('');
     }
     
     async function loadSvmDropdowns() {
@@ -6598,8 +7556,9 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
       if (catSupplierSelect) {
         if (globalSupplierApis && globalSupplierApis.length > 0) {
+          const prevCat = catSupplierSelect.value;
           catSupplierSelect.innerHTML = globalSupplierApis.map((a, idx) => 
-            `<option value="${a.id}" ${idx === 0 || a.name.toLowerCase().includes('keylicense') ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.api_type)})</option>`
+            `<option value="${a.id}" ${(prevCat && String(a.id) === String(prevCat)) || (!prevCat && (idx === 0 || a.is_active)) ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.api_type)})</option>`
           ).join('');
         } else {
           catSupplierSelect.innerHTML = '<option value="">-- No Suppliers Configured --</option>';
@@ -6625,7 +7584,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         }
       }
 
-      // Populate product dropdown
+      // Populate product dropdown (both manual form & fast all-plans matrix)
       const productSelect = document.getElementById('svm-store-product');
       if (productSelect) {
         productSelect.innerHTML = '<option value="">-- Select Store Product --</option>' + 
@@ -6634,12 +7593,32 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           productSelect.innerHTML += '<option value="" disabled style="color: var(--danger);">No products found - check Admin > Products</option>';
         }
       }
+
+      const quickMapperSel = document.getElementById('sv-quick-mapper-product');
+      if (quickMapperSel) {
+        const prevQProd = quickMapperSel.value;
+        quickMapperSel.innerHTML = '<option value="">-- Select Store Product --</option>' +
+          (globalProducts || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.category || 'General')})</option>`).join('');
+        if (prevQProd && (globalProducts || []).some(p => String(p.id) === String(prevQProd))) {
+          quickMapperSel.value = prevQProd;
+        } else if (globalProducts && globalProducts.length > 0) {
+          quickMapperSel.value = String(globalProducts[0].id);
+        }
+      }
+      renderProductAllPlansMapper();
       
       // Reset plan dropdown
       const planSelect = document.getElementById('svm-store-plan');
       if (planSelect) {
         planSelect.innerHTML = '<option value="">-- Select Store Product First --</option>';
         planSelect.disabled = true;
+      }
+
+      // Auto-sync catalog silently on first visit so 1-click Auto-Match is ready right away
+      if (globalSupplierCatalog.length === 0 && catSupplierSelect?.value) {
+        loadSupplierCatalog(true);
+      } else {
+        populateQuickSupplierProductDropdown();
       }
     }
     
@@ -6743,9 +7722,10 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         // Reset variant input so another can be added quickly
         if (variantIdEl) variantIdEl.value = '';
         
-        // Refresh ONLY mappings table and catalog (never whole page, never dashboard)
-        await loadAdminSupplierMappings();
-        loadSupplierCatalog();
+        // Refresh mappings, matrix, and catalog view cleanly without wiping search
+        await Promise.all([loadAdminSupplierMappings(), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
       } catch (err) {
         console.error('[SVC] Save error:', err);
         showToast('Error: ' + err.message, 'error');
@@ -6811,7 +7791,9 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         
         showToast(data.message || 'Mapping updated successfully! ', 'success');
         closeModal('modal-sv-mapping');
-        await loadAdminSupplierMappings();
+        await Promise.all([loadAdminSupplierMappings(), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
       } catch (err) {
         showToast('Error: ' + err.message, 'error');
       } finally {
@@ -6839,7 +7821,9 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       try {
         await fetch(`/api/admin/supplier-variants?id=${id}`, { method: 'DELETE', credentials: 'include' });
         showToast('Mapping deleted', 'info');
-        loadAdminSupplierMappings();
+        await Promise.all([loadAdminSupplierMappings(), ensurePlansLoaded(true)]);
+        renderProductAllPlansMapper();
+        renderSupplierCatalog();
       } catch (err) {
         showToast('Failed to delete mapping', 'error');
       }
@@ -6848,6 +7832,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
     function toggleAutoDelivery(id, enabled) {
       fetch('/api/admin/supplier-variants', {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, auto_delivery: enabled })
       }).then(() => loadAdminSupplierMappings());

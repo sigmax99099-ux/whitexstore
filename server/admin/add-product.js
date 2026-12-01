@@ -14,9 +14,13 @@ export default async function handler(req, res) {
 
   try {
     const { 
-      name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance,
+      name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance, fulfillment_mode,
       auto_generate_plans, plans, price_1d, price_7d, price_30d
     } = req.body || {};
+
+    const normalizedMode = ['auto', 'bulk_keys', 'api_key'].includes(String(fulfillment_mode || 'auto').trim().toLowerCase())
+      ? String(fulfillment_mode || 'auto').trim().toLowerCase()
+      : 'auto';
 
     if (!name || !category || !description) {
       return res.status(400).json({ success: false, message: 'Name, category, and description are required.' });
@@ -48,9 +52,9 @@ export default async function handler(req, res) {
     }
 
     const insertRes = await query(
-      `INSERT INTO products (name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE(NULLIF($8::int, 0), (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products)), $9, $10)
-       RETURNING id, name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance, created_at`,
+      `INSERT INTO products (name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance, fulfillment_mode)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE(NULLIF($8::int, 0), (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM products)), $9, $10, $11)
+       RETURNING id, name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance, fulfillment_mode, created_at`,
       [
         String(name).trim(),
         String(category).trim(),
@@ -61,7 +65,8 @@ export default async function handler(req, res) {
         featured === true || featured === 'true',
         parseInt(sort_order, 10) || 0,
         is_in_stock !== undefined ? (is_in_stock === true || is_in_stock === 'true') : true,
-        is_maintenance === true || is_maintenance === 'true'
+        is_maintenance === true || is_maintenance === 'true',
+        normalizedMode
       ]
     );
 

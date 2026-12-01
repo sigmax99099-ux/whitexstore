@@ -77,14 +77,24 @@ export default async function handler(req, res) {
         return res.status(404).json({ success: false, message: 'Plan not found' });
       }
 
-      // Update or insert supplier variant
+      // Update or insert supplier variant safely by (product_id, plan_id)
       if (supplier_variant_id !== undefined) {
+        const updatedPlan = updateRes.rows[0];
         if (supplier_variant_id && String(supplier_variant_id).trim()) {
           await query(
-            `INSERT INTO supplier_variants (product_id, plan_id, supplier_variant_id)
-             VALUES ($1, $2, $3)
-             ON CONFLICT (id) DO UPDATE SET supplier_variant_id = EXCLUDED.supplier_variant_id`,
-            [updateRes.rows[0].product_id, id, String(supplier_variant_id).trim()]
+            `INSERT INTO supplier_variants (product_id, plan_id, supplier_variant_id, supplier_product_id, supplier_product_name, supplier_plan_days, supplier_plan_label)
+             VALUES ($1, $2, $3, 0, $4, $5, $4)
+             ON CONFLICT (product_id, plan_id) DO UPDATE SET
+               supplier_variant_id = EXCLUDED.supplier_variant_id,
+               is_active = true,
+               updated_at = NOW()`,
+            [
+              updatedPlan.product_id,
+              id,
+              String(supplier_variant_id).trim(),
+              updatedPlan.plan_name || `${updatedPlan.days || 1} Days`,
+              parseInt(updatedPlan.days, 10) || 1
+            ]
           );
         } else {
           await query('DELETE FROM supplier_variants WHERE plan_id = $1', [id]);
@@ -131,18 +141,18 @@ export default async function handler(req, res) {
         .catch(e => console.warn('Disassociate orders plan_id notice:', e.message));
 
       // Clean up mappings, variants, and reseller prices
-      await query('DELETE FROM product_mappings WHERE plan_id = $1', [planId]).catch(() => {});
-      await query('DELETE FROM supplier_variants WHERE plan_id = $1', [planId]).catch(() => {});
-      await query('DELETE FROM reseller_prices WHERE plan_id = $1', [planId]).catch(() => {});
+      await query('DELETE FROM product_mappings WHERE plan_id = $1', [planId]).catch(() => { });
+      await query('DELETE FROM supplier_variants WHERE plan_id = $1', [planId]).catch(() => { });
+      await query('DELETE FROM reseller_prices WHERE plan_id = $1', [planId]).catch(() => { });
 
       const delRes = await query('DELETE FROM plans WHERE id = $1 RETURNING id, plan_name', [planId]);
       if (delRes.rows.length === 0) {
         return res.status(404).json({ success: false, message: 'Plan not found' });
       }
 
-      return res.status(200).json({ 
-        success: true, 
-        message: `Plan "${delRes.rows[0].plan_name}" deleted successfully` 
+      return res.status(200).json({
+        success: true,
+        message: `Plan "${delRes.rows[0].plan_name}" deleted successfully`
       });
     } catch (err) {
       console.error('Delete plan error:', err);

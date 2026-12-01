@@ -33,7 +33,9 @@ export default async function handler(req, res) {
     // 2. Fetch Plan and Product details
     const planRes = await client.query(
       `SELECT pl.id as plan_id, pl.product_id, pl.plan_name, pl.duration_type, pl.days, pl.price_usd,
-              p.name as product_name, p.status as product_status, p.is_in_stock
+              p.name as product_name, p.status as product_status, p.is_in_stock,
+              COALESCE(p.is_maintenance, FALSE) as is_maintenance,
+              COALESCE(p.fulfillment_mode, 'auto') as fulfillment_mode
        FROM plans pl
        JOIN products p ON pl.product_id = p.id
        WHERE pl.id = $1`,
@@ -50,6 +52,11 @@ export default async function handler(req, res) {
     if (plan.product_status !== 'active') {
       client.release && client.release();
       return res.status(400).json({ success: false, error: 'This product is currently inactive.' });
+    }
+
+    if (plan.is_maintenance) {
+      client.release && client.release();
+      return res.status(400).json({ success: false, error: 'This product is currently under maintenance.' });
     }
 
     // 3. Compute wholesale price for this reseller
@@ -136,22 +143,26 @@ export default async function handler(req, res) {
       [user.id, totalNpr, txNote, order.id]
     );
 
-    // 6. Allocate / Create License Keys
+    // 6. Allocate / Create License Keys (respecting product fulfillment_mode)
     let allocatedKeys = [];
+    const fulfillmentMode = String(plan.fulfillment_mode || 'auto').toLowerCase();
 
-    // Strategy A: Check local available keys in stock
-    const localKeysRes = await client.query(
-      `SELECT id, key_code FROM license_keys 
-       WHERE product_id = $1 
-         AND status = 'available' 
-         AND days = $2 
-       ORDER BY id ASC 
-       LIMIT $3 
-       FOR UPDATE`,
-      [plan.product_id, plan.days, count]
-    );
+    let localKeysRes = { rows: [] };
+    if (fulfillmentMode !== 'api_key') {
+      // Strategy A: Check local available keys in stock
+      localKeysRes = await client.query(
+        `SELECT id, key_code FROM license_keys 
+         WHERE product_id = $1 
+           AND status = 'available' 
+           AND (($4::int IS NOT NULL AND plan_id = $4::int) OR days = $2)
+         ORDER BY (CASE WHEN $4::int IS NOT NULL AND plan_id = $4::int THEN 0 ELSE 1 END), id ASC 
+         LIMIT $3 
+         FOR UPDATE SKIP LOCKED`,
+        [plan.product_id, plan.days, count, planId]
+      );
+    }
 
-    if (localKeysRes.rows.length >= count) {
+    if (fulfillmentMode !== 'api_key' && localKeysRes.rows.length >= count) {
       // We have all keys in local stock!
       const keyIds = localKeysRes.rows.map(k => k.id);
       allocatedKeys = localKeysRes.rows.map(k => k.key_code);
@@ -162,8 +173,45 @@ export default async function handler(req, res) {
          WHERE id = ANY($3::int[])`,
         [order.id, user.id, keyIds]
       );
+    } else if (fulfillmentMode === 'bulk_keys') {
+      // Locked to Bulk Keys Only: refund wallet & do not hit supplier API
+      await client.query(
+        'UPDATE users SET wallet_balance = wallet_balance + $1 WHERE id = $2',
+        [totalNpr, user.id]
+      );
+      await client.query(
+        "UPDATE orders SET status = 'rejected', reject_reason = 'Out of bulk license keys in local stock' WHERE id = $1",
+        [order.id]
+      );
+      await client.query(
+        `INSERT INTO wallet_transactions (user_id, type, amount, currency, status, description, order_id)
+         VALUES ($1, 'credit', $2, 'NPR', 'approved', $3, $4)`,
+        [user.id, totalNpr, `Refund: Out of bulk stock on order ${orderCode}`, order.id]
+      );
+      try { await client.query('COMMIT'); } catch (e) {}
+      client.release && client.release();
+
+      await logResellerApiCall({
+        userId: user.id,
+        endpoint: '/api/v1/reseller/create-key',
+        ipAddress: clientIp,
+        status: 'failed',
+        planId,
+        productId: plan.product_id,
+        keysCount: count,
+        amountUsd: totalUsd,
+        amountNpr: totalNpr,
+        orderId: order.id,
+        orderCode,
+        errorMessage: 'Out of bulk license keys in local stock'
+      });
+
+      return res.status(400).json({
+        success: false,
+        error: 'Out of stock: This product uses Bulk Keys Only and has insufficient stock in local inventory.'
+      });
     } else {
-      // Local stock not enough. Try auto-delivery through supplier mapping if configured
+      // Try auto-delivery through supplier mapping if configured
       // Commit the order creation so deliverOrder service can access order record
       try { await client.query('COMMIT'); } catch (e) {}
 
