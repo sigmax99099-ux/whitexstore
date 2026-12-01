@@ -1467,7 +1467,11 @@ body[data-theme="light"] {
   }
 
   #detail-img {
-    height: 225px !important;
+    height: auto !important;
+    max-height: 250px;
+    aspect-ratio: 16 / 10;
+    object-fit: contain !important;
+    background: #060913;
   }
 
   .plans-grid {
@@ -1505,51 +1509,53 @@ body[data-theme="light"] {
 
   .wx-prism-card .card-cover-wrap {
     margin: 0;
-    height: 102px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
     border-radius: 12px 12px 0 0;
     border: none;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: radial-gradient(circle at center, rgba(24, 34, 62, 0.65) 0%, #060913 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  [data-theme="light"] .wx-prism-card .card-cover-wrap {
+    background: #eef2f8;
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+  }
+  .wx-prism-card .card-cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain !important;
+    object-position: center;
   }
   .card-cover-scrim {
-    background: linear-gradient(180deg, rgba(4, 6, 13, 0.03) 0%, rgba(4, 6, 13, 0) 58%, rgba(4, 6, 13, 0.36) 100%);
+    display: none;
   }
 
   .wx-prism-card .stock-pill {
-    top: 5px;
-    right: 5px;
-    padding: 2px 5px;
-    font-size: 0.52rem;
+    top: 4px;
+    right: 4px;
+    padding: 1.5px 5px;
+    font-size: 0.48rem;
     gap: 3px;
+    opacity: 0.92;
   }
   .wx-prism-card .stock-dot {
     width: 4px;
     height: 4px;
   }
   .wx-prism-card .card-discount-pill {
-    top: 5px;
-    left: 5px;
-    padding: 2px 5px;
-    font-size: 0.52rem;
+    top: 4px;
+    left: 4px;
+    padding: 1.5px 5px;
+    font-size: 0.5rem;
     border-radius: 5px;
   }
 
   .card-cover-meta {
-    bottom: 5px;
-    left: 5px;
-    right: 5px;
-    justify-content: flex-end;
-  }
-  .card-cover-meta .card-cat-tag.cat-glow {
     display: none;
-  }
-  .card-rating-chip {
-    padding: 1.5px 5px;
-    font-size: 0.56rem;
-    gap: 2.5px;
-  }
-  .card-rating-chip svg {
-    width: 8px;
-    height: 8px;
   }
 
   .wx-prism-card .card-body {
@@ -1725,7 +1731,8 @@ body[data-theme="light"] {
     gap: 0.48rem !important;
   }
   .wx-prism-card .card-cover-wrap {
-    height: 94px;
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
   .wx-prism-card .card-body {
     padding: 0.4rem 0.44rem 0.46rem;
