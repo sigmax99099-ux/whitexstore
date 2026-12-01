@@ -397,16 +397,11 @@
             ${p.discount_percent > 0 ? `<div class="plan-discount-tag">-${Math.round(p.discount_percent)}%</div>` : ''}
             ${p.custom_reseller_applied ? `<div class="plan-discount-tag" style="background:var(--warning); color:#000;">RESELLER</div>` : ''}
             <div class="plan-duration">${escapeHtml(p.plan_name)}</div>
-            <div style="margin: 5px 0 6px;">
-              <span class="badge" style="font-size: 0.68rem; color: var(--accent-cyan); border-color: rgba(34,211,238,0.28); background: var(--accent-cyan-soft);">
-                ${durationText}
-              </span>
-            </div>
-            <div class="plan-price" style="display: flex; align-items: baseline; justify-content: center; gap: 6px;">
-              ${hasDiscount ? `<span style="text-decoration: line-through; opacity: 0.55; font-size: 0.8em; color: var(--text-dim);">${formatPrice(origUsd)}</span>` : ''}
+            <div class="plan-dur-sub">${durationText}</div>
+            <div class="plan-price">
+              ${hasDiscount ? `<span class="plan-price-orig">${formatPrice(origUsd)}</span>` : ''}
               <span>${formatted}</span>
             </div>
-            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">Instant Key Delivery</div>
           </div>
         `;
       }).join('');
