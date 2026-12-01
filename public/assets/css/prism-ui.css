@@ -674,6 +674,26 @@ body[data-theme="light"] {
   gap: 0.9rem;
   font-size: 0.9rem;
 }
+
+/* Product Detail Page: Picture -> Reviews/Price/Buy Process -> Specs */
+.product-layout-grid.product-buy-first {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
+  grid-template-areas:
+    "media buy"
+    "specs buy";
+  gap: 1.5rem 2rem;
+  align-items: start;
+}
+.product-media-column {
+  grid-area: media;
+}
+.product-purchase-column {
+  grid-area: buy;
+}
+.product-specs-column {
+  grid-area: specs;
+}
 .wallet-amount-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -1314,6 +1334,14 @@ body[data-theme="light"] {
    MOBILE-FIRST RESPONSIVENESS & FLOATING PILL DOCK
    ============================================================== */
 @media (max-width: 992px) {
+  .product-layout-grid.product-buy-first {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "media"
+      "buy"
+      "specs";
+    gap: 1.15rem;
+  }
   .product-purchase-column .card {
     position: static !important;
   }
