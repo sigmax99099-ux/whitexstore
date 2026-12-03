@@ -48,6 +48,178 @@ async function ensureSupplierVariantsTable() {
   }
 }
 
+export function formatDurationLabel(value, unit = 'days') {
+  const n = Math.max(1, Math.round(Number(value) || 1));
+  if (String(unit).toLowerCase() === 'hours') {
+    return `${n} Hour${n === 1 ? '' : 's'}`;
+  }
+  return `${n} Day${n === 1 ? '' : 's'}`;
+}
+
+/**
+ * Normalizes supplier catalog items so hour-based plans are tagged and labeled
+ * in Hours ('hours') rather than Days ('days'), without breaking integer
+ * duration_days compatibility for upstream APIs like AuthZen.
+ */
+export function normalizeSupplierCatalogDurations(items = []) {
+  if (!Array.isArray(items) || items.length === 0) return [];
+
+  const normalized = items.map(item => {
+    const rawDaysFloat = parseFloat(item.duration_days ?? item.validity_days ?? 0) || 0;
+    const rawDays = Math.max(1, Math.round(rawDaysFloat) || 1);
+    const explicitHoursField = parseFloat(item.duration_hours ?? item.validity_hours ?? item.hours ?? 0);
+    const unitField = String(item.duration_type || item.unit || item.duration_unit || '').trim().toLowerCase();
+    const labelText = String(item.label || item.variant_name || '').trim();
+    const labelHourMatch = labelText.match(/(\d+)\s*(?:hours?|hrs?|h)\b/i);
+
+    let durationType = 'days';
+    let durationValue = rawDays;
+    let durationHours = rawDays * 24;
+    let label = labelText || formatDurationLabel(rawDays, 'days');
+    let isExplicit = false;
+
+    if (explicitHoursField > 0) {
+      const h = Math.max(1, Math.round(explicitHoursField));
+      durationType = 'hours';
+      durationValue = h;
+      durationHours = h;
+      label = formatDurationLabel(h, 'hours');
+      isExplicit = true;
+    } else if (/^h(our|r)?s?$/i.test(unitField)) {
+      const h = Math.max(1, Math.round(parseFloat(item.duration_value ?? rawDaysFloat) || 1));
+      durationType = 'hours';
+      durationValue = h;
+      durationHours = h;
+      label = formatDurationLabel(h, 'hours');
+      isExplicit = true;
+    } else if (labelHourMatch) {
+      const h = Math.max(1, parseInt(labelHourMatch[1], 10) || 1);
+      durationType = 'hours';
+      durationValue = h;
+      durationHours = h;
+      label = formatDurationLabel(h, 'hours');
+      isExplicit = true;
+    } else if (rawDaysFloat > 0 && rawDaysFloat < 1) {
+      const h = Math.max(1, Math.round(rawDaysFloat * 24));
+      durationType = 'hours';
+      durationValue = h;
+      durationHours = h;
+      label = formatDurationLabel(h, 'hours');
+      isExplicit = true;
+    } else if (/\b(year|yr|lifetime|perm|permanent)\b/i.test(labelText)) {
+      isExplicit = true;
+    }
+
+    return {
+      ...item,
+      duration_days: rawDays,
+      duration_type: durationType,
+      duration_value: durationValue,
+      duration_hours: durationHours,
+      label,
+      _rawDays: rawDays,
+      _explicit: isExplicit
+    };
+  });
+
+  // Group non-explicit items by product_name to detect supplier API hour encoding patterns
+  const groups = new Map();
+  for (const it of normalized) {
+    if (it._explicit) continue;
+    const key = String(it.product_name || it.supplier_product_name || '').trim().toLowerCase();
+    if (!key) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(it);
+  }
+
+  for (const group of groups.values()) {
+    group.sort((a, b) =>
+      (parseFloat(a.price || 0) - parseFloat(b.price || 0)) ||
+      ((Number(a.product_id || 0) || 0) - (Number(b.product_id || 0) || 0)) ||
+      ((Number(a.variant_id || 0) || 0) - (Number(b.variant_id || 0) || 0))
+    );
+
+    // Pattern 1: Split-sequence reset back to 1 (e.g. 1, 3, 6, 12 followed by 1, 3, 7, 30)
+    let resetIdx = -1;
+    for (let i = 1; i < group.length; i++) {
+      if (group[i]._rawDays === 1 && group[i - 1]._rawDays > 1) {
+        const prefixAllHourRange = group.slice(0, i).every(x => x._rawDays <= 24);
+        if (prefixAllHourRange) {
+          resetIdx = i;
+          break;
+        }
+      }
+    }
+
+    if (resetIdx > 0) {
+      for (let i = 0; i < resetIdx; i++) {
+        const h = group[i]._rawDays;
+        group[i].duration_type = 'hours';
+        group[i].duration_value = h;
+        group[i].duration_hours = h;
+        group[i].label = formatDurationLabel(h, 'hours');
+      }
+      continue;
+    }
+
+    // Pattern 2: Pure hour-ladder (e.g. [1, 3, 6, 12, 24, 48, 72, 168] with no standard day-only steps)
+    const subDayCount = group.filter(x => [1, 2, 3, 6, 12].includes(x._rawDays)).length;
+    const mult24Count = group.filter(x => [24, 48, 72, 168].includes(x._rawDays)).length;
+    const hasDayOnly = group.some(x => [7, 14, 15, 28, 30].includes(x._rawDays));
+
+    if (group.length >= 3 && subDayCount >= 2 && mult24Count >= 1 && !hasDayOnly) {
+      for (const it of group) {
+        const h = it._rawDays;
+        it.duration_type = 'hours';
+        it.duration_value = h;
+        it.duration_hours = h;
+        if (h < 24) {
+          it.label = formatDurationLabel(h, 'hours');
+        } else if (h % 24 === 0) {
+          it.label = `${h} Hours (${formatDurationLabel(h / 24, 'days')})`;
+        } else {
+          it.label = `${h} Hours`;
+        }
+      }
+      continue;
+    }
+
+    // Pattern 3: Clamped duplicate '1 Day' rows sorted by price (cheaper ones are Hours, priciest is 1 Day)
+    const oneDayItems = group.filter(x => x._rawDays === 1);
+    if (oneDayItems.length >= 2) {
+      const dayItem = oneDayItems[oneDayItems.length - 1];
+      const cheaper = oneDayItems.slice(0, -1);
+      const dayPrice = parseFloat(dayItem.price || 0) || 1;
+      const k = cheaper.length;
+
+      let mappedHours;
+      if (k === 4) {
+        mappedHours = [1, 3, 6, 12];
+      } else if (k === 3) {
+        mappedHours = (parseFloat(cheaper[0].price || 0) / dayPrice > 0.16) ? [3, 6, 12] : [1, 6, 12];
+      } else if (k === 2) {
+        mappedHours = (parseFloat(cheaper[0].price || 0) / dayPrice > 0.25) ? [6, 12] : [1, 12];
+      } else if (k === 1) {
+        const ratio = parseFloat(cheaper[0].price || 0) / dayPrice;
+        mappedHours = [ratio < 0.2 ? 1 : ratio < 0.35 ? 3 : ratio < 0.6 ? 6 : 12];
+      } else {
+        const defaults = [1, 2, 3, 6, 12];
+        mappedHours = cheaper.map((_, idx) => defaults[idx] || (idx + 1));
+      }
+
+      cheaper.forEach((it, idx) => {
+        const h = mappedHours[idx] || 1;
+        it.duration_type = 'hours';
+        it.duration_value = h;
+        it.duration_hours = h;
+        it.label = formatDurationLabel(h, 'hours');
+      });
+    }
+  }
+
+  return normalized.map(({ _rawDays, _explicit, ...clean }) => clean);
+}
+
 /**
  * upsertSupplierVariant — Clean helper that resolves supplier metadata
  * and performs an atomic INSERT ... ON CONFLICT UPDATE.
@@ -93,27 +265,52 @@ async function upsertSupplierVariant(opts) {
   try {
     if (sType === 'authzen') {
       const permitted = await fetchAuthzenProducts(targetSupplier);
+      const rawAuthzen = [];
       for (const sp of permitted) {
         for (const spPlan of (sp.plans || [])) {
-          if (String(spPlan.id) === varId) {
-            supplierProductId = sp.id;
-            supplierProductName = sp.name;
-            supplierDays = parseInt(spPlan.duration_days, 10) || 1;
-            supplierLabel = spPlan.label || `${supplierDays} Days`;
-            supplierPrice = parseFloat(spPlan.price || 0);
-            break;
-          }
+          rawAuthzen.push({
+            variant_id: String(spPlan.id),
+            product_id: sp.id,
+            product_name: sp.name,
+            duration_days: spPlan.duration_days,
+            duration_hours: spPlan.duration_hours,
+            validity_hours: spPlan.validity_hours,
+            duration_type: spPlan.duration_type,
+            unit: spPlan.unit,
+            label: spPlan.label,
+            price: parseFloat(spPlan.price || 0)
+          });
         }
-        if (supplierProductId > 0) break;
+      }
+      const normAuthzen = normalizeSupplierCatalogDurations(rawAuthzen);
+      const found = normAuthzen.find(item => String(item.variant_id) === varId);
+      if (found) {
+        supplierProductId = found.product_id || 0;
+        supplierProductName = found.product_name || 'AuthZen Product';
+        supplierDays = parseInt(found.duration_days, 10) || 1;
+        supplierLabel = found.label || formatDurationLabel(found.duration_value, found.duration_type);
+        supplierPrice = parseFloat(found.price || 0);
       }
     } else {
       const klProds = await fetchKeylicenseProducts(targetSupplier);
-      const found = klProds.find(p => String(p.variant_id) === varId || String(p.product_id) === varId);
+      const rawKl = klProds.map(p => ({
+        variant_id: String(p.variant_id || p.product_id),
+        product_id: p.product_id || 0,
+        product_name: p.product_name || (sType === 'whitex' ? 'WhiteX API Product' : 'KeyLicense Product'),
+        duration_days: p.validity_days ?? p.duration_days ?? 1,
+        duration_hours: p.duration_hours ?? p.validity_hours,
+        duration_type: p.duration_type,
+        unit: p.unit,
+        label: p.variant_name || p.label,
+        price: parseFloat(p.price || 0)
+      }));
+      const normKl = normalizeSupplierCatalogDurations(rawKl);
+      const found = normKl.find(p => String(p.variant_id) === varId || String(p.product_id) === varId);
       if (found) {
         supplierProductId = found.product_id || 0;
         supplierProductName = found.product_name || (sType === 'whitex' ? 'WhiteX API Product' : 'KeyLicense Product');
-        supplierDays = parseInt(found.validity_days || found.duration_days || 1, 10) || 1;
-        supplierLabel = found.variant_name || `${supplierDays} Days`;
+        supplierDays = parseInt(found.duration_value || found.duration_days || 1, 10) || 1;
+        supplierLabel = found.label || formatDurationLabel(supplierDays, found.duration_type);
         supplierPrice = parseFloat(found.price || 0);
       }
     }
@@ -321,8 +518,12 @@ export default async function handler(req, res) {
                 product_name: sp.name,
                 code_prefix: sp.code_prefix || 'AUTHZEN',
                 source_type: supplierName,
-                duration_days: parseInt(spPlan.duration_days, 10) || 1,
-                label: spPlan.label || `${spPlan.duration_days} Days`,
+                duration_days: spPlan.duration_days,
+                duration_hours: spPlan.duration_hours,
+                validity_hours: spPlan.validity_hours,
+                duration_type: spPlan.duration_type,
+                unit: spPlan.unit,
+                label: spPlan.label,
                 price: parseFloat(spPlan.price || 0),
                 price_formatted: `$${parseFloat(spPlan.price || 0).toFixed(2)}`,
                 stock: '-',
@@ -345,15 +546,17 @@ export default async function handler(req, res) {
         try {
           const productsList = await fetchKeylicenseProducts(targetSupplier);
           for (const p of productsList) {
-            const days = parseInt(p.validity_days || p.duration_days || 1, 10) || 1;
             catalog.push({
               variant_id: String(p.variant_id || p.product_id),
               product_id: p.product_id,
               product_name: p.product_name,
               code_prefix: p.platform || p.category || 'KEY',
               source_type: supplierName,
-              duration_days: days,
-              label: p.variant_name || `${days} Days`,
+              duration_days: p.validity_days ?? p.duration_days ?? 1,
+              duration_hours: p.duration_hours ?? p.validity_hours,
+              duration_type: p.duration_type,
+              unit: p.unit,
+              label: p.variant_name || p.label,
               price: parseFloat(p.price || 0),
               price_formatted: `$${parseFloat(p.price || 0).toFixed(2)}`,
               stock: p.in_stock !== undefined ? String(p.in_stock) : (p.unlimited ? '∞' : '-'),
@@ -372,16 +575,18 @@ export default async function handler(req, res) {
         }
       }
 
-      // Sort by product name, then by duration_days
-      catalog.sort((a, b) => {
+      const normalizedCatalog = normalizeSupplierCatalogDurations(catalog);
+
+      // Sort by product name, then true duration in hours, then price
+      normalizedCatalog.sort((a, b) => {
         if (a.product_name !== b.product_name) {
           return a.product_name.localeCompare(b.product_name);
         }
-        return a.duration_days - b.duration_days;
+        return (a.duration_hours - b.duration_hours) || (a.price - b.price);
       });
 
-      console.log(`[supplier-variants] Loaded ${catalog.length} catalog items for supplier "${supplierName}" (${supplierType})`);
-      return res.status(200).json({ success: true, catalog, supplier: targetSupplier });
+      console.log(`[supplier-variants] Loaded ${normalizedCatalog.length} catalog items for supplier "${supplierName}" (${supplierType})`);
+      return res.status(200).json({ success: true, catalog: normalizedCatalog, supplier: targetSupplier });
     } catch (err) {
       console.error('[supplier-variants] Supplier catalog error:', err.message);
       return res.status(500).json({ success: false, message: 'Failed to load supplier catalog: ' + err.message });

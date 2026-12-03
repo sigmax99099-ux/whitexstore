@@ -1,6 +1,7 @@
 import { getAuthAdmin } from '../../lib/auth.js';
 import { query, getClient } from '../../lib/db.js';
 import { getAccountInfo } from '../../services/supplierApi.js';
+import { normalizeSupplierCatalogDurations, formatDurationLabel } from './supplier-variants.js';
 
 export default async function handler(req, res) {
   const admin = await getAuthAdmin(req);
@@ -29,7 +30,7 @@ export default async function handler(req, res) {
 
     // Get all store products and plans
     const productsRes = await query('SELECT id, name FROM products WHERE status = \'active\' ORDER BY sort_order');
-    const plansRes = await query('SELECT id, product_id, plan_name, days FROM plans ORDER BY product_id, days');
+    const plansRes = await query('SELECT id, product_id, plan_name, COALESCE(duration_type, \'days\') as duration_type, days FROM plans ORDER BY product_id, duration_type, days');
 
     console.log('[Sync Debug] Store products:', productsRes.rows.length);
     productsRes.rows.forEach(p => console.log(`  Store Product: ${p.id} - "${p.name}"`));
@@ -98,61 +99,71 @@ export default async function handler(req, res) {
       
       // 2. Ensure all supplier plans exist as store plans for this product
       const storePlans = plansRes.rows.filter(p => p.product_id === storeProduct.id);
-      
-      for (const spPlan of sp.plans) {
-        const supplierDays = parseInt(spPlan.duration_days, 10);
-        const supplierPrice = parseFloat(spPlan.price);
-        
-        let storePlan = storePlans.find(p => p.days === supplierDays);
-        
+      const normalizedSpPlans = normalizeSupplierCatalogDurations(
+        (sp.plans || []).map(pl => ({
+          ...pl,
+          product_id: sp.id,
+          product_name: sp.name
+        }))
+      );
+
+      for (const spPlan of normalizedSpPlans) {
+        const durationType = spPlan.duration_type === 'hours' ? 'hours' : 'days';
+        const durationValue = parseInt(spPlan.duration_value || spPlan.duration_days, 10) || 1;
+        const supplierDaysRaw = parseInt(spPlan.duration_days, 10) || durationValue;
+        const planLabel = spPlan.label || formatDurationLabel(durationValue, durationType);
+
+        let storePlan = storePlans.find(
+          p => (p.duration_type || 'days').toLowerCase() === durationType && Number(p.days) === durationValue
+        );
+
         if (!storePlan) {
-          // Create store plan
-          console.log(`  📋 Creating plan: ${supplierDays}d - $${parseFloat(spPlan.price) * 3}`);
-          
+          console.log(`  📋 Creating plan: ${planLabel} (${durationType}) - $${parseFloat(spPlan.price) * 3}`);
+
           const planRes = await query(
             `INSERT INTO plans (product_id, plan_name, duration_type, days, price_usd, discount_percent)
-             VALUES ($1, $2, 'days', $3, $4, 0)
+             VALUES ($1, $2, $3, $4, $5, 0)
              RETURNING id`,
-            [storeProduct.id, `${supplierDays} Day${supplierDays > 1 ? 's' : ''}`, supplierDays, parseFloat(spPlan.price) * 3]
+            [storeProduct.id, planLabel, durationType, durationValue, parseFloat(spPlan.price) * 3]
           );
-          
-          storePlan = { id: planRes.rows[0].id, product_id: storeProduct.id, days: supplierDays };
+
+          storePlan = { id: planRes.rows[0].id, product_id: storeProduct.id, duration_type: durationType, days: durationValue };
+          storePlans.push(storePlan);
           plansRes.rows.push(storePlan);
-          console.log(`  ✅ Created store plan ID: ${storePlan.id} (${supplierDays}d)`);
+          console.log(`  ✅ Created store plan ID: ${storePlan.id} (${planLabel})`);
         } else {
-          console.log(`  ✅ Found existing plan: ${storePlan.days}d`);
+          console.log(`  ✅ Found existing plan: ${storePlan.days} ${storePlan.duration_type || 'days'}`);
         }
-        
+
         // 3. Create/update product mapping
-        const isUpcoming = sp.name.toLowerCase().includes('upcoming');
         const isActive = !isUpcoming;
         const supplierStatus = isUpcoming ? 'upcoming' : 'active';
-        
+
         const existing = await query(
           'SELECT id FROM product_mappings WHERE product_id = $1 AND plan_id = $2',
           [storeProduct.id, storePlan.id]
         );
-        
+
         if (existing.rows.length > 0) {
           await query(
             `UPDATE product_mappings SET
               supplier_product_id = $1, supplier_product_name = $2, supplier_plan_days = $3,
               supplier_plan_count = $4, is_active = $5, supplier_status = $6,
               updated_at = NOW()
-             WHERE product_id = $5 AND plan_id = $6`,
-            [sp.id, sp.name, supplierDays, 1, isActive, supplierStatus, storeProduct.id, storePlan.id]
+             WHERE product_id = $7 AND plan_id = $8`,
+            [sp.id, sp.name, supplierDaysRaw, 1, isActive, supplierStatus, storeProduct.id, storePlan.id]
           );
           results.updated++;
-          results.details.push(`Updated: ${storeProductName} - ${supplierDays}d → ${sp.name}`);
+          results.details.push(`Updated: ${storeProductName} - ${planLabel} → ${sp.name}`);
         } else {
           await query(
             `INSERT INTO product_mappings 
              (product_id, plan_id, supplier_product_id, supplier_product_name, supplier_plan_days, supplier_plan_count, auto_delivery, is_active, supplier_status)
              VALUES ($1, $2, $3, $4, $5, 1, $6, $6, $7)`,
-            [storeProduct.id, storePlan.id, sp.id, sp.name, supplierDays, isActive, isUpcoming ? 'upcoming' : 'active']
+            [storeProduct.id, storePlan.id, sp.id, sp.name, supplierDaysRaw, isActive, isUpcoming ? 'upcoming' : 'active']
           );
           results.created++;
-          results.details.push(`Created: ${storeProductName} - ${supplierDays}d → ${sp.name}${!isActive ? ' [INACTIVE]' : ''}`);
+          results.details.push(`Created: ${storeProductName} - ${planLabel} → ${sp.name}${!isActive ? ' [INACTIVE]' : ''}`);
         }
       }
     }
