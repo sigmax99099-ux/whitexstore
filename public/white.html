@@ -3144,7 +3144,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
                   </svg> <strong>Your Private Direct Link:</strong></div>
                 <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; flex-wrap: wrap;">
                   <code id="secret-admin-link-preview"
-                    style="color: #ff2a85; background: #070a14; padding: 4px 8px; border-radius: 4px; font-size: 0.82rem; flex: 1; word-break: break-all;">/admin.html?key=whitex777</code>
+                    style="color: #ff2a85; background: #070a14; padding: 4px 8px; border-radius: 4px; font-size: 0.82rem; flex: 1; word-break: break-all;">/white?key=whitex777</code>
                   <button type="button" class="btn btn-outline btn-sm" onclick="copySecretAdminLink()"
                     style="font-size: 0.75rem; white-space: nowrap;"><svg width="14" height="14" viewBox="0 0 24 24"
                       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -3158,7 +3158,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
                     stroke-linecap="round" stroke-linejoin="round"
                     style="display:inline-block;vertical-align:-2px;flex-shrink:0;">
                     <circle cx='12' cy='12' r='5' />
-                  </svg> <em>If you visit <code>/admin.html</code> directly without this key, a fake 404 screen appears.
+                  </svg> <em>If you visit <code>/white</code> directly without this key, a fake 404 screen appears.
                     Click the 404 number 5 times or press <kbd>Ctrl+Shift+A</kbd> to unlock it.</em>
                 </div>
               </div>
@@ -8218,13 +8218,11 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       const rawDays = parseInt(item.days || item.duration_days || 0, 10);
       const label = String(item.label || '').toLowerCase();
       if (label) {
-        const hrMatch = label.match(/(\d+)\s*(?:hour|hr|h\b)/i);
         const hrMatch = label.match(/(\d+)\s*(?:hours?|hrs?|h)\b/i);
         if (hrMatch) {
           const h = parseInt(hrMatch[1], 10);
           return { days: h, duration_type: 'hours', equivDays: h / 24 };
         }
-        const dayMatch = label.match(/(\d+)\s*(?:day|d\b)/i);
         const dayMatch = label.match(/(\d+)\s*(?:days?|d)\b/i);
         if (dayMatch) {
           const d = parseInt(dayMatch[1], 10);
@@ -10588,7 +10586,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       const preview = document.getElementById('secret-admin-link-preview');
       if (preview) {
         const origin = window.location.origin;
-        preview.textContent = `${origin}/admin.html?key=${encodeURIComponent(key)}`;
+        preview.textContent = `${origin}/white?key=${encodeURIComponent(key)}`;
       }
     }
     window.updateSecretAdminLinkPreview = updateSecretAdminLinkPreview;
@@ -10596,7 +10594,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
     function copySecretAdminLink() {
       const keyInput = document.getElementById('setting-stealth-key');
       const keyVal = keyInput ? keyInput.value.trim() : 'whitex777';
-      const fullUrl = `${window.location.origin}/admin.html?key=${encodeURIComponent(keyVal)}`;
+      const fullUrl = `${window.location.origin}/white?key=${encodeURIComponent(keyVal)}`;
       if (navigator.clipboard) {
         navigator.clipboard.writeText(fullUrl).then(() => {
           showToast('Secret Admin Link copied to clipboard! ', 'success');
@@ -13045,7 +13043,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
               { name: '🆔 Transaction ID / Reference', value: '\`TXN123456789\`', inline: true },
               { name: '🆔 Deposit Request ID', value: '#12345', inline: true },
               { name: ' Submitted At (NPT UTC+5:45)', value: new Date().toLocaleString('en-US', { timeZone: 'Asia/Kathmandu' }), inline: false },
-              { name: ' Admin Approval Page', value: '[Open in Admin](https://whitexstore.com/admin.html?tab=wallets&txId=12345)', inline: false }
+              { name: ' Admin Approval Page', value: '[Open in Admin](https://whitexstore.com/white?tab=wallets&txId=12345)', inline: false }
             ]
           })
         });

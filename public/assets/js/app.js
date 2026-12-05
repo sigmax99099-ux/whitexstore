@@ -552,7 +552,7 @@ function handleMaintenanceMode(maint) {
       </div>
 
       <div class="maint-admin-shortcut">
-        <a href="/admin.html">Staff & Admin Login →</a>
+        <a href="/white">Staff & Admin Login →</a>
       </div>
     </div>
   `;

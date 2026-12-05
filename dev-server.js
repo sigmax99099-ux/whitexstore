@@ -129,7 +129,7 @@ server.listen(PORT, () => {
   console.log(`======================================================`);
   console.log(`📡 Local Server URL:  http://localhost:${PORT}`);
   console.log(`🎮 Client Store:      http://localhost:${PORT}/index.html`);
-  console.log(`🛡️ Admin Console:     http://localhost:${PORT}/admin.html`);
+  console.log(`🛡️ Admin Console:     http://localhost:${PORT}/white`);
   console.log(`🔑 Default Admin:     username: admin | password: admin123456`);
   console.log(`💾 PostgreSQL Neon:   ${process.env.DATABASE_URL ? 'Configured in .env' : '⚠️ Need DATABASE_URL in .env'}`);
   console.log(`======================================================\n`);
