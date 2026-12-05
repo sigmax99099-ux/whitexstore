@@ -1,5 +1,5 @@
 import url from 'url';
-import { checkRateLimit, applySecurityHeaders } from '../lib/security.js';
+import { checkRateLimit, checkPersistentRateLimit, applySecurityHeaders } from '../lib/security.js';
 import { getClientIp, extractToken } from '../lib/auth.js';
 
 // Auth
@@ -211,6 +211,37 @@ const routes = {
   '/api/admin/reseller-api/regenerate-key': adminResellerApi,
 };
 
+const PERSISTENT_RATE_POLICIES = [
+  { match: (p, m) => p === '/api/admin/login' && m === 'POST', max: 10, windowMs: 15 * 60 * 1000, lockMs: 15 * 60 * 1000, keySuffix: 'admin_login' },
+  { match: (p, m) => p === '/api/admin/verify-gate' && m === 'POST', max: 6, windowMs: 10 * 60 * 1000, lockMs: 10 * 60 * 1000, keySuffix: 'gate_verify' },
+  { match: (p, m) => (p === '/api/auth/forgot-password' || p === '/api/auth/reset-password') && m === 'POST', max: 5, windowMs: 10 * 60 * 1000, lockMs: 10 * 60 * 1000, keySuffix: 'auth_reset' },
+  { match: (p, m) => (p === '/api/auth/login' || p === '/api/auth/register') && m === 'POST', max: 10, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'auth_entry' },
+  { match: (p, m) => p === '/api/redeem/validate' && m === 'POST', max: 10, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'redeem' },
+  { match: (p, m) => (p === '/api/orders/submit' || p === '/api/wallet/submit' || p === '/api/wallet/autopay-init') && m === 'POST', max: 12, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'checkout' },
+  { match: (p, m) => (p === '/api/v1/reseller/create-key' || p === '/api/reseller/create-key') && m === 'POST', max: 30, windowMs: 60 * 1000, lockMs: 60 * 1000, keySuffix: 'reseller_create', includeApiKey: true },
+  { match: (p, m) => (p === '/api/notify' || p === '/api/security/verify') && m === 'POST', max: 15, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'public_post' }
+];
+
+const RATE_LIMIT_EXEMPT_PATHS = new Set([
+  '/api/wallet/autopay-webhook',
+  '/api/admin/cron/retry-deliveries'
+]);
+
+function rejectRateLimited(res, rateCheck, maxRequests) {
+  res.setHeader('X-RateLimit-Limit', maxRequests);
+  res.setHeader('X-RateLimit-Remaining', 0);
+  res.setHeader('X-RateLimit-Reset', rateCheck.resetInSeconds);
+  res.setHeader('Retry-After', rateCheck.resetInSeconds);
+  return res.status(429).json({
+    success: false,
+    rate_limited: true,
+    message: rateCheck.locked
+      ? `Security lockout active. Too many requests. Please wait ${rateCheck.resetInSeconds}s before retrying.`
+      : `Too many requests. Please wait ${rateCheck.resetInSeconds}s and try again.`,
+    retry_after_seconds: rateCheck.resetInSeconds
+  });
+}
+
 export default async function handler(req, res) {
   // 1. CORS & Response helper headers
   const origin = req.headers.origin || '*';
@@ -283,46 +314,44 @@ export default async function handler(req, res) {
   // 1. Enforce HTTP security response headers
   applySecurityHeaders(res);
 
-  // 2. Multi-tier sliding window rate limiting
+  // 2. Multi-tier sliding window rate limiting (global flood cap + persistent route limits)
   const clientIp = getClientIp(req);
-  let maxRequests = 120;
-  let windowMs = 60 * 1000;
-  let lockMs = 0;
+  const method = String(req.method || 'GET').toUpperCase();
 
-  if (pathname === '/api/admin/login') {
-    maxRequests = 5;
-    windowMs = 15 * 60 * 1000;
-    lockMs = 15 * 60 * 1000;
-  } else if (pathname === '/api/auth/login' || pathname === '/api/auth/register') {
-    maxRequests = 10;
-    windowMs = 60 * 1000;
-    lockMs = 2 * 60 * 1000;
-  } else if (pathname === '/api/auth/forgot-password' || pathname === '/api/auth/reset-password') {
-    maxRequests = 5;
-    windowMs = 10 * 60 * 1000;
-    lockMs = 10 * 60 * 1000;
-  } else if (pathname === '/api/redeem/validate') {
-    maxRequests = 10;
-    windowMs = 60 * 1000;
-  } else if (pathname === '/api/orders/submit' || pathname === '/api/wallet/submit') {
-    maxRequests = 15;
-    windowMs = 60 * 1000;
-  }
+  if (!RATE_LIMIT_EXEMPT_PATHS.has(pathname)) {
+    // Global per-IP burst shield across all API endpoints combined
+    const globalLimit = 180;
+    const globalCheck = checkRateLimit(`${clientIp}__global`, globalLimit, 60 * 1000, 60 * 1000);
+    if (!globalCheck.allowed) {
+      return rejectRateLimited(res, globalCheck, globalLimit);
+    }
 
-  const rateCheck = checkRateLimit(`${clientIp}_${pathname}`, maxRequests, windowMs, lockMs);
-  res.setHeader('X-RateLimit-Limit', maxRequests);
-  res.setHeader('X-RateLimit-Remaining', rateCheck.remaining);
-  res.setHeader('X-RateLimit-Reset', rateCheck.resetInSeconds);
+    const persistentPolicy = PERSISTENT_RATE_POLICIES.find(pol => pol.match(pathname, method));
+    let routeMax;
+    let routeCheck;
 
-  if (!rateCheck.allowed) {
-    res.setHeader('Retry-After', rateCheck.resetInSeconds);
-    return res.status(429).json({
-      success: false,
-      message: rateCheck.locked
-        ? `Security lockout active. Too many requests. Please wait ${rateCheck.resetInSeconds}s before retrying.`
-        : 'Too many requests. Please slow down and try again shortly.',
-      retry_after_seconds: rateCheck.resetInSeconds
-    });
+    if (persistentPolicy) {
+      routeMax = persistentPolicy.max;
+      let rateKey = `${clientIp}_${persistentPolicy.keySuffix}`;
+      if (persistentPolicy.includeApiKey) {
+        const rawApiKey = String(req.headers['x-api-key'] || '').trim();
+        if (rawApiKey) rateKey += `_${rawApiKey.slice(0, 12)}`;
+      }
+      routeCheck = await checkPersistentRateLimit(rateKey, routeMax, persistentPolicy.windowMs, persistentPolicy.lockMs);
+      req._rateLimitChecked = true;
+    } else {
+      const isWrite = method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE';
+      routeMax = pathname.startsWith('/api/admin/') ? 120 : (isWrite ? 30 : 120);
+      routeCheck = checkRateLimit(`${clientIp}_${pathname}`, routeMax, 60 * 1000, 0);
+    }
+
+    res.setHeader('X-RateLimit-Limit', routeMax);
+    res.setHeader('X-RateLimit-Remaining', routeCheck.remaining);
+    res.setHeader('X-RateLimit-Reset', routeCheck.resetInSeconds);
+
+    if (!routeCheck.allowed) {
+      return rejectRateLimited(res, routeCheck, routeMax);
+    }
   }
 
   // 3. Early Admin Authentication Gatekeeper (protects all /api/admin/* endpoints from unauthorized probing)

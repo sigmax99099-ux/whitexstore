@@ -477,3 +477,14 @@ INSERT INTO license_keys (product_id, key_code, duration_type, days, status) VAL
 (3, 'WHITEX-PUBG-1D-DEMO-331A', 'days', 1, 'available'),
 (3, 'WHITEX-PUBG-7D-DEMO-552B', 'days', 7, 'available'),
 (4, 'WHITEX-WZ-1D-DEMO-661A', 'days', 1, 'available');
+
+-- 22. RATE LIMITS TABLE (Cross-instance rate limiting for serverless deployments)
+CREATE TABLE IF NOT EXISTS rate_limits (
+  rate_key TEXT PRIMARY KEY,
+  hit_count INT NOT NULL DEFAULT 1,
+  reset_at TIMESTAMP WITH TIME ZONE NOT NULL,
+  locked_until TIMESTAMP WITH TIME ZONE,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_rate_limits_reset_at ON rate_limits(reset_at);

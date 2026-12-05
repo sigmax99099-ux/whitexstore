@@ -1,6 +1,6 @@
 import { query } from '../../lib/db.js';
 import { comparePassword, hashPassword, signAdminToken, setAuthCookie, getClientIp } from '../../lib/auth.js';
-import { recordFailedAuth, clearFailedAuth } from '../../lib/security.js';
+import { recordFailedAuthPersistent, clearFailedAuthPersistent } from '../../lib/security.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -56,7 +56,8 @@ export default async function handler(req, res) {
 
     if (adminRes.rows.length === 0) {
       const ip = getClientIp(req);
-      const failCheck = recordFailedAuth(`${ip}_${cleanUser}`);
+      const failCheck = await recordFailedAuthPersistent(`${ip}_${cleanUser}`);
+      if (failCheck.locked) res.setHeader('Retry-After', failCheck.resetInSeconds);
       return res.status(failCheck.locked ? 429 : 401).json({
         success: false,
         message: failCheck.locked
@@ -82,7 +83,8 @@ export default async function handler(req, res) {
 
     if (!isMatch) {
       const ip = getClientIp(req);
-      const failCheck = recordFailedAuth(`${ip}_${cleanUser}`);
+      const failCheck = await recordFailedAuthPersistent(`${ip}_${cleanUser}`);
+      if (failCheck.locked) res.setHeader('Retry-After', failCheck.resetInSeconds);
       return res.status(failCheck.locked ? 429 : 401).json({
         success: false,
         message: failCheck.locked
@@ -93,7 +95,7 @@ export default async function handler(req, res) {
     }
 
     const ip = getClientIp(req);
-    clearFailedAuth(`${ip}_${cleanUser}`);
+    await clearFailedAuthPersistent(`${ip}_${cleanUser}`);
 
     const token = signAdminToken(admin);
     setAuthCookie(res, token, 'admin_token', 2 * 24 * 3600 * 1000);

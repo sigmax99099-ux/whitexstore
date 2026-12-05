@@ -1,6 +1,6 @@
 import { query } from '../../lib/db.js';
 import { getClientIp } from '../../lib/auth.js';
-import { checkRateLimit } from '../../lib/security.js';
+import { checkPersistentRateLimit } from '../../lib/security.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -9,15 +9,19 @@ export default async function handler(req, res) {
 
   const clientIp = getClientIp(req);
 
-  // Rate limit gate verification: 6 attempts per 10 minutes per IP
-  const rateCheck = checkRateLimit(`${clientIp}_gate_verify`, 6, 10 * 60 * 1000, 10 * 60 * 1000);
-  if (!rateCheck.allowed) {
-    return res.status(429).json({
-      success: false,
-      authorized: false,
-      message: `Too many failed attempts. Security gate locked for ${rateCheck.resetInSeconds} seconds.`,
-      retry_after_seconds: rateCheck.resetInSeconds
-    });
+  // Rate limit gate verification: 6 attempts per 10 minutes per IP (skipped if already enforced in router)
+  if (!req._rateLimitChecked) {
+    const rateCheck = await checkPersistentRateLimit(`${clientIp}_gate_verify`, 6, 10 * 60 * 1000, 10 * 60 * 1000);
+    if (!rateCheck.allowed) {
+      res.setHeader('Retry-After', rateCheck.resetInSeconds);
+      return res.status(429).json({
+        success: false,
+        authorized: false,
+        rate_limited: true,
+        message: `Too many failed attempts. Security gate locked for ${rateCheck.resetInSeconds} seconds.`,
+        retry_after_seconds: rateCheck.resetInSeconds
+      });
+    }
   }
 
   try {
