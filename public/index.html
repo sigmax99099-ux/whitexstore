@@ -57,8 +57,35 @@
     </div>
   </nav>
 
-  <!-- Hero Section -->
-  <header class="hero" id="hero-section">
+  <main>
+    <!-- Featured Software Section (Shown First on Open) -->
+    <section class="section" id="featured-products-section" style="padding-top: 2.25rem; padding-bottom: 2.25rem; content-visibility: visible;">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">Curated Builds</span>
+            <h1 class="section-title" style="font-size: clamp(1.75rem, 3.2vw, 2.5rem);">Featured Software</h1>
+            <p class="section-subtitle">All active builds maintained for current game patches with instant key allocation.</p>
+          </div>
+          <a href="/products.html" class="btn btn-outline btn-sm">
+            <span>View All Panels</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="store-grid" id="featured-cards-grid">
+          <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-dim);">
+            Loading featured software...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hero Section -->
+    <header class="hero" id="hero-section">
     <canvas id="hero3dCanvas"></canvas>
     <div class="container">
       <div class="hero-layout">
@@ -68,10 +95,10 @@
             <span>All Loaders Operational</span>
           </div>
 
-          <h1 class="hero-title">
+          <h2 class="hero-title">
             Precision Software for <br>
             <span class="text-gradient">Competitive Dominance</span>
-          </h1>
+          </h2>
 
           <p class="hero-desc">
             Engineered private builds with stream-proof visuals, hardware ID protection, and automated license key
@@ -235,34 +262,6 @@
       <div class="hero-slider-dots" id="heroSliderDots"></div>
     </div>
   </div>
-
-  <main>
-    <!-- Featured Products Section -->
-    <section class="section" id="featured-products-section">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="section-eyebrow">Curated Builds</span>
-            <h2 class="section-title">Featured Software</h2>
-            <p class="section-subtitle">Verified builds maintained for current game patches with instant key allocation.
-            </p>
-          </div>
-          <a href="/products.html" class="btn btn-outline btn-sm">
-            <span>View All Panels</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </a>
-        </div>
-
-        <div class="store-grid" id="featured-cards-grid">
-          <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: var(--text-dim);">
-            Loading featured software...
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- 3-Step Activation & Capabilities -->
     <section class="section" style="padding-top: 1.5rem;">
@@ -710,11 +709,18 @@
     async function loadFeaturedProducts() {
       const container = document.getElementById('featured-cards-grid');
       try {
-        const res = await fetch('/api/products/list?featured=true');
+        const res = await fetch('/api/products/list');
         const data = await res.json();
 
         if (data.success && data.products && data.products.length > 0) {
-          container.innerHTML = data.products.map(p => render7SProductCardHtml(p)).join('');
+          // Show featured builds first, then all remaining active builds
+          const sorted = [...data.products].sort((a, b) => {
+            const af = a.featured === true ? 0 : 1;
+            const bf = b.featured === true ? 0 : 1;
+            if (af !== bf) return af - bf;
+            return (Number(a.sort_order || 0) - Number(b.sort_order || 0)) || (Number(a.id) - Number(b.id));
+          });
+          container.innerHTML = sorted.map(p => render7SProductCardHtml(p)).join('');
           if (typeof updateAllPricesOnPage === 'function') {
             updateAllPricesOnPage();
           }
