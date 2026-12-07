@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   try {
     const [settingsRes, socialRes] = await Promise.all([
       query(
-        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key')"
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key', 'turnstile_entry_gate')"
       ),
       query(
         `SELECT id, platform, title, url, icon, badge, sort_order
@@ -38,7 +38,8 @@ export default async function handler(req, res) {
       maintenance_discord: '',
       maintenance_until: '',
       turnstile_enabled: 'false',
-      turnstile_site_key: ''
+      turnstile_site_key: '',
+      turnstile_entry_gate: 'false'
     };
 
     settingsRes.rows.forEach(r => {
@@ -92,7 +93,8 @@ export default async function handler(req, res) {
       show_currency_rates_card: settings.show_currency_rates_card !== 'false',
       turnstile: {
         enabled: turnstileEnabled,
-        site_key: turnstileEnabled ? turnstileSiteKey : ''
+        site_key: turnstileEnabled ? turnstileSiteKey : '',
+        entry_gate: Boolean(turnstileEnabled && settings.turnstile_entry_gate === 'true')
       },
       whatsapp_number: settings.whatsapp_number,
       site_notice: settings.site_notice,

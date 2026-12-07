@@ -65,7 +65,8 @@ const Store = {
   wxSessionToken: null,
   turnstile: {
     enabled: false,
-    siteKey: ''
+    siteKey: '',
+    entryGate: false
   },
   siteSettings: {
     whatsapp_number: '+9779800000000',
@@ -83,6 +84,20 @@ if (document.body) document.body.setAttribute('data-theme', Store.theme);
 document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
   initIntroScreen();
+  try {
+    const cachedRaw = localStorage.getItem('wx_cache_settings_v1');
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw);
+      if (cached?.turnstile?.enabled && cached?.turnstile?.site_key) {
+        Store.turnstile = {
+          enabled: true,
+          siteKey: String(cached.turnstile.site_key || '').trim(),
+          entryGate: Boolean(cached.turnstile.entry_gate)
+        };
+        if (Store.turnstile.entryGate) initCloudflareEntryGate();
+      }
+    }
+  } catch (e) {}
   initCurrencySelector();
   initMobileNav();
   init3DTilt();
@@ -372,8 +387,12 @@ function applySettingsPayload(data) {
     const prevEnabled = Store.turnstile.enabled;
     Store.turnstile = {
       enabled: Boolean(data.turnstile.enabled && data.turnstile.site_key),
-      siteKey: String(data.turnstile.site_key || '').trim()
+      siteKey: String(data.turnstile.site_key || '').trim(),
+      entryGate: Boolean(data.turnstile.entry_gate && data.turnstile.site_key)
     };
+    if (Store.turnstile.entryGate && typeof initCloudflareEntryGate === 'function') {
+      initCloudflareEntryGate();
+    }
     if ((Store.turnstile.enabled !== prevEnabled || Store.turnstile.siteKey !== prevKey) && window._wxCaptchaRegistry) {
       Object.entries(window._wxCaptchaRegistry).forEach(([cid, meta]) => {
         const el = document.getElementById(cid);
@@ -1013,7 +1032,7 @@ function setupCaptcha(containerId, onSuccess) {
   // Clean up any prior Turnstile widget instance in this container
   const prevWidgetId = container.getAttribute('data-cf-widget-id');
   if (prevWidgetId && window.turnstile && typeof window.turnstile.remove === 'function') {
-    try { window.turnstile.remove(prevWidgetId); } catch (e) {}
+    try { window.turnstile.remove(prevWidgetId); } catch (e) { }
     container.removeAttribute('data-cf-widget-id');
   }
 
@@ -1073,7 +1092,7 @@ function setupCaptcha(containerId, onSuccess) {
                   badgeEl.style.color = '#f43f5e';
                 }
                 showToast(srvData?.error || 'Cloudflare verification failed. Please retry.', 'error');
-                try { ts.reset(cfId); } catch (e) {}
+                try { ts.reset(cfId); } catch (e) { }
               }
             } catch (err) {
               Store.isCaptchaPassed = false;
@@ -1093,11 +1112,18 @@ function setupCaptcha(containerId, onSuccess) {
               badgeEl.style.color = '#fbbf24';
             }
           },
-          'error-callback': () => {
+          'error-callback': (errCode) => {
             Store.isCaptchaPassed = false;
             if (badgeEl) {
-              badgeEl.textContent = 'Check Hostname / Key';
+              const label = errCode ? `Error ${errCode} — Retry` : 'Verification Error — Retry';
+              badgeEl.textContent = label;
               badgeEl.style.color = '#f43f5e';
+              badgeEl.style.cursor = 'pointer';
+              badgeEl.onclick = () => {
+                badgeEl.textContent = 'Retrying...';
+                badgeEl.style.color = '#38bdf8';
+                try { ts.reset(cfId); } catch (e) {}
+              };
             }
           }
         });
@@ -1234,6 +1260,133 @@ function setupCaptcha(containerId, onSuccess) {
     }
   });
 }
+
+/* ==============================================================
+   FULL-PAGE CLOUDFLARE SECURITY VERIFICATION GATE (WITH WHITE X LOGO)
+   ============================================================== */
+function initCloudflareEntryGate() {
+  const path = (window.location.pathname || '').toLowerCase();
+  if (path.includes('admin') || path.endsWith('/white') || path.endsWith('/white.html')) return;
+  if (!Store.turnstile || !Store.turnstile.enabled || !Store.turnstile.entryGate || !Store.turnstile.siteKey) return;
+
+  try {
+    const passedAt = parseInt(sessionStorage.getItem('wx_cf_gate_verified_ts') || '0', 10);
+    if (passedAt && Date.now() - passedAt < 15 * 60 * 1000) return;
+  } catch (e) {}
+
+  if (document.getElementById('wx-cf-entry-gate')) return;
+
+  const isLight = Store.theme === 'light';
+  const hostName = window.location.hostname || 'whitexmods.shop';
+  const rayId = Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+
+  const gate = document.createElement('div');
+  gate.id = 'wx-cf-entry-gate';
+  gate.style.cssText = `
+    position: fixed; inset: 0; z-index: 99999;
+    background: ${isLight ? '#f8fafc' : '#090d16'};
+    color: ${isLight ? '#0f172a' : '#f1f5f9'};
+    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: 1.75rem 1.25rem;
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    transition: opacity 0.22s ease;
+    overflow-y: auto;
+  `;
+
+  gate.innerHTML = `
+    <div style="width:100%; max-width:560px; display:flex; align-items:center; justify-content:space-between; padding-bottom:0.75rem; border-bottom:1px solid ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'};">
+      <div style="display:flex; align-items:center; gap:0.65rem;">
+        <img src="/assets/images/white-x-logo.png" alt="White X Store Logo" style="width:38px; height:38px; border-radius:10px; object-fit:cover; box-shadow:0 0 18px rgba(56,189,248,0.28);">
+        <div style="font-weight:800; font-size:1.05rem; letter-spacing:0.06em;">WHITE <span style="color:#38bdf8;">X</span> STORE</div>
+      </div>
+      <span style="font-size:0.72rem; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.25); padding:0.25rem 0.6rem; border-radius:999px;">CLOUDFLARE PROTECTED</span>
+    </div>
+
+    <div style="width:100%; max-width:560px; margin:auto 0; padding:1.75rem 0;">
+      <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
+        <img src="/assets/images/white-x-logo.png" alt="White X" style="width:46px; height:46px; border-radius:12px; object-fit:cover; border:1px solid rgba(56,189,248,0.3);">
+        <div>
+          <h1 style="margin:0; font-size:clamp(1.35rem,4vw,1.85rem); font-weight:800; letter-spacing:-0.02em;">${hostName}</h1>
+          <div style="font-size:0.95rem; font-weight:600; color:${isLight ? '#334155' : '#cbd5e1'}; margin-top:0.15rem;">Performing security verification</div>
+        </div>
+      </div>
+
+      <p style="margin:0.85rem 0 1.25rem; font-size:0.9rem; line-height:1.55; color:${isLight ? '#475569' : '#94a3b8'};">
+        This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot.
+      </p>
+
+      <div id="wx-entry-cf-mount" style="min-height:70px; display:flex; align-items:center; justify-content:flex-start;"></div>
+
+      <div id="wx-entry-cf-status" style="margin-top:0.75rem; font-size:0.82rem; font-weight:600; color:${isLight ? '#64748b' : '#94a3b8'}; display:flex; align-items:center; gap:0.65rem;">
+        <span>Verifying browser security...</span>
+      </div>
+    </div>
+
+    <div style="width:100%; max-width:560px; padding-top:0.75rem; border-top:1px solid ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'}; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; font-size:0.74rem; color:${isLight ? '#64748b' : '#64748b'};">
+      <span>Ray ID: <code style="font-family:monospace;">${rayId}</code></span>
+      <span>Performance &amp; security by Cloudflare</span>
+    </div>
+  `;
+
+  document.body.appendChild(gate);
+  const mountEl = document.getElementById('wx-entry-cf-mount');
+  const statusEl = document.getElementById('wx-entry-cf-status');
+
+  loadCloudflareTurnstileScript()
+    .then((ts) => {
+      if (!ts || typeof ts.render !== 'function' || !mountEl) return;
+      const cfId = ts.render(mountEl, {
+        sitekey: Store.turnstile.siteKey,
+        theme: isLight ? 'light' : 'dark',
+        callback: async (cfToken) => {
+          if (statusEl) statusEl.innerHTML = '<span style="color:#38bdf8;">Confirming Cloudflare token...</span>';
+          try {
+            const r = await fetch('/api/security/verify', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ cf_turnstile_token: cfToken })
+            });
+            const data = await r.json();
+            if (r.ok && data?.success) {
+              try {
+                sessionStorage.setItem('wx_cf_gate_verified_ts', String(Date.now()));
+              } catch (e) {}
+              if (statusEl) statusEl.innerHTML = '<span style="color:#10b981;">Verified! Opening White X Store...</span>';
+              setTimeout(() => {
+                gate.style.opacity = '0';
+                setTimeout(() => gate.remove(), 230);
+              }, 220);
+            } else {
+              if (statusEl) statusEl.innerHTML = '<span style="color:#f43f5e;">Verification failed. Retrying...</span>';
+              try { ts.reset(cfId); } catch (e) {}
+            }
+          } catch (err) {
+            if (statusEl) statusEl.innerHTML = '<span style="color:#f43f5e;">Network error verifying token.</span>';
+          }
+        },
+        'error-callback': (errCode) => {
+          if (statusEl) {
+            statusEl.innerHTML = `
+              <span style="color:#f43f5e;">Cloudflare check error (${errCode || 'retry'})</span>
+              <button type="button" id="wx-entry-retry-btn" style="padding:0.25rem 0.65rem; border-radius:6px; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.14); color:#38bdf8; cursor:pointer; font-size:0.75rem; font-weight:700;">Retry</button>
+            `;
+            const btn = document.getElementById('wx-entry-retry-btn');
+            if (btn) btn.onclick = () => {
+              statusEl.innerHTML = '<span style="color:#38bdf8;">Retrying verification...</span>';
+              try { ts.reset(cfId); } catch (e) {}
+            };
+          }
+        }
+      });
+    })
+    .catch(() => {
+      if (statusEl) {
+        statusEl.innerHTML = '<span style="color:#fbbf24;">Could not reach Cloudflare Turnstile. Please disable ad-blocker or refresh.</span>';
+      }
+    });
+}
+window.initCloudflareEntryGate = initCloudflareEntryGate;
 
 /* ==============================================================
    WHATSAPP FLOATING BUTTON (REAL-TIME SYNCED)
