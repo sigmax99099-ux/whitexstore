@@ -113,33 +113,36 @@ export default async function handler(req, res) {
         }
 
         baseUsd = parseFloat(baseUsd.toFixed(2));
+        const qty = Math.max(1, Math.min(50, parseInt(req.body?.quantity || '1', 10) || 1));
+        const subtotalUsd = parseFloat((baseUsd * qty).toFixed(2));
 
         // Fetch NPR exchange rate
         const rateRes = await query(
           "SELECT setting_value FROM settings WHERE setting_key = 'npr_usd_rate' LIMIT 1"
         );
-        const nprRate = parseFloat(rateRes.rows[0]?.setting_value || '134.50');
+        const nprRate = parseFloat(rateRes.rows[0]?.setting_value || '155.00');
 
         let discountUsd = 0;
         if (discountType === 'percent') {
-          discountUsd = (baseUsd * discountValue) / 100;
+          discountUsd = (subtotalUsd * discountValue) / 100;
         } else {
           discountUsd = discountValue;
         }
 
-        // Clamp discount: cannot exceed baseUsd
-        discountUsd = Math.min(discountUsd, baseUsd);
+        // Clamp discount: cannot exceed subtotalUsd
+        discountUsd = Math.min(discountUsd, subtotalUsd);
         discountUsd = parseFloat(discountUsd.toFixed(2));
 
-        const finalPriceUsd = parseFloat(Math.max(0, baseUsd - discountUsd).toFixed(2));
-        const originalPriceNpr = parseFloat((baseUsd * nprRate).toFixed(2));
+        const finalPriceUsd = parseFloat(Math.max(0, subtotalUsd - discountUsd).toFixed(2));
+        const originalPriceNpr = parseFloat((subtotalUsd * nprRate).toFixed(2));
         const finalPriceNpr = parseFloat((finalPriceUsd * nprRate).toFixed(2));
         const discountNpr = parseFloat((originalPriceNpr - finalPriceNpr).toFixed(2));
 
         priceDetails = {
           product_name: item.product_name,
           plan_name: item.plan_name,
-          original_price_usd: baseUsd,
+          quantity: qty,
+          original_price_usd: subtotalUsd,
           discount_usd: discountUsd,
           final_price_usd: finalPriceUsd,
           original_price_npr: originalPriceNpr,

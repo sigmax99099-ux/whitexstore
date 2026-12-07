@@ -72,6 +72,18 @@
             </div>
           </div>
 
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.5rem;">
+            <div>
+              <span style="color: var(--text-muted); font-size: 0.86rem; display: block;">Key Amount</span>
+              <span id="checkout-unit-hint" style="font-size: 0.74rem; color: var(--text-dim);">1 key</span>
+            </div>
+            <div style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--bg-input); border:1px solid var(--bg-card-border); border-radius:10px; padding:0.2rem 0.3rem;">
+              <button type="button" id="btn-co-qty-minus" class="wx-qty-btn" style="width:28px; height:28px; border-radius:7px; border:none; background:rgba(255,255,255,0.06); color:var(--text-main); font-size:1rem; font-weight:800; cursor:pointer;">-</button>
+              <span id="checkout-qty-val" style="min-width:28px; text-align:center; font-family:var(--font-mono); font-size:0.92rem; font-weight:800; color:var(--text-main);">1</span>
+              <button type="button" id="btn-co-qty-plus" class="wx-qty-btn" style="width:28px; height:28px; border-radius:7px; border:none; background:rgba(56,189,248,0.16); color:var(--accent-cyan); font-size:1rem; font-weight:800; cursor:pointer;">+</button>
+            </div>
+          </div>
+
           <div id="row-original-price" style="display: none; justify-content: space-between; align-items: center; border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.75rem;">
             <span style="color: var(--text-dim); font-size: 0.86rem;">Original Price</span>
             <span id="price-original-usd" style="text-decoration: line-through; color: var(--text-dim); font-size: 0.92rem; font-weight: 600;">$0.00</span>
@@ -188,11 +200,14 @@
           Your license key has been allocated and is ready to activate:
         </p>
 
-        <div style="margin: 1.25rem 0;">
+        <div id="delivered-keys-wrap" style="margin: 1.25rem 0;">
           <div class="license-key-pill" id="delivered-key-text" style="font-size: 1.15rem; padding: 0.85rem 1.4rem;">
             WHITEX-XXXX-XXXX-XXXX
           </div>
+          <div id="delivered-extra-keys" style="margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;"></div>
         </div>
+
+        <div id="success-key-timer-box" style="text-align:left; margin-bottom: 1.1rem;"></div>
 
         <div style="display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 1.75rem; flex-wrap: wrap;">
           <button id="btn-copy-key" class="btn btn-primary btn-sm">Copy License Key</button>
@@ -219,6 +234,8 @@
   <script>
     let productId = null;
     let planId = null;
+    let orderQty = 1;
+    let maxOrderQty = 50;
     let productData = null;
     let planData = null;
     let requiredNpr = 0;
@@ -227,21 +244,37 @@
     let originalPlanPriceNpr = 0;
     let basePlanPriceNpr = 0;
     let planDiscountPercent = 0;
-    let nprExchangeRate = 134.50;
+    let nprExchangeRate = 155.00;
     let appliedCouponCode = null;
     let appliedDiscountData = null;
     let deliveredKey = null;
+    let deliveredKeysList = [];
+
+    function setCheckoutQty(nextQty) {
+      orderQty = Math.max(1, Math.min(maxOrderQty, parseInt(nextQty, 10) || 1));
+      const qtyEl = document.getElementById('checkout-qty-val');
+      if (qtyEl) qtyEl.textContent = String(orderQty);
+      updateOrderPricingDisplay();
+    }
 
     document.addEventListener('DOMContentLoaded', async () => {
       const urlParams = new URLSearchParams(window.location.search);
       productId = urlParams.get('product_id');
       planId = urlParams.get('plan_id');
+      orderQty = Math.max(1, Math.min(50, parseInt(urlParams.get('qty') || '1', 10) || 1));
+      const qtyEl = document.getElementById('checkout-qty-val');
+      if (qtyEl) qtyEl.textContent = String(orderQty);
 
       if (!productId || !planId) {
         showToast('Please select a product and plan first.', 'warning');
         setTimeout(() => window.location.href = '/products.html', 1500);
         return;
       }
+
+      const minusBtn = document.getElementById('btn-co-qty-minus');
+      const plusBtn = document.getElementById('btn-co-qty-plus');
+      if (minusBtn) minusBtn.addEventListener('click', () => setCheckoutQty(orderQty - 1));
+      if (plusBtn) plusBtn.addEventListener('click', () => setCheckoutQty(orderQty + 1));
 
       const userRes = await fetch('/api/auth/me', { credentials: 'include' });
       const authData = await userRes.json();
@@ -260,7 +293,11 @@
 
       document.getElementById('btn-submit-order').addEventListener('click', submitOrder);
       document.getElementById('btn-copy-key').addEventListener('click', () => {
-        if (deliveredKey) copyToClipboard(deliveredKey, 'License key copied!');
+        if (deliveredKeysList.length > 1) {
+          copyToClipboard(deliveredKeysList.join('\n'), `Copied ${deliveredKeysList.length} license keys!`);
+        } else if (deliveredKey) {
+          copyToClipboard(deliveredKey, 'License key copied!');
+        }
       });
     });
 
@@ -292,7 +329,16 @@
           : `${durCount} Day${durCount === 1 ? '' : 's'}`;
         document.getElementById('item-plan').textContent = `${planData.plan_name} (${durationText})`;
 
-        nprExchangeRate = data.rates?.NPR || 134.50;
+        nprExchangeRate = data.rates?.NPR || 155.00;
+        if (String(productData.fulfillment_mode || '').toLowerCase() === 'bulk_keys' && typeof data.available_stock === 'number' && data.available_stock > 0) {
+          maxOrderQty = Math.min(50, data.available_stock);
+          if (orderQty > maxOrderQty) orderQty = maxOrderQty;
+        } else {
+          maxOrderQty = 50;
+        }
+        const qtyEl = document.getElementById('checkout-qty-val');
+        if (qtyEl) qtyEl.textContent = String(orderQty);
+
         originalPlanPriceUsd = parseFloat(planData.original_price_usd || planData.price_usd || planData.final_price_usd);
         basePlanPriceUsd = parseFloat(planData.final_price_usd);
         planDiscountPercent = parseFloat(planData.discount_percent || 0);
@@ -383,7 +429,8 @@
           body: JSON.stringify({
             code,
             product_id: parseInt(productId, 10),
-            plan_id: parseInt(planId, 10)
+            plan_id: parseInt(planId, 10),
+            quantity: orderQty
           })
         });
 
@@ -439,25 +486,40 @@
       const priceOrigNprEl = document.getElementById('price-original-npr');
       const priceNprEl = document.getElementById('price-npr');
 
-      const hasPlanDiscount = planDiscountPercent > 0 && originalPlanPriceUsd > basePlanPriceUsd;
-      const planSavingsUsd = hasPlanDiscount ? (originalPlanPriceUsd - basePlanPriceUsd) : 0;
+      const totalOrigUsd = parseFloat((originalPlanPriceUsd * orderQty).toFixed(2));
+      const totalOrigNpr = Math.round(totalOrigUsd * nprExchangeRate);
+      const subtotalBaseUsd = parseFloat((basePlanPriceUsd * orderQty).toFixed(2));
+      const subtotalBaseNpr = parseFloat((subtotalBaseUsd * nprExchangeRate).toFixed(2));
+
+      const unitHint = document.getElementById('checkout-unit-hint');
+      if (unitHint) {
+        unitHint.textContent = orderQty > 1
+          ? `${orderQty} keys × $${basePlanPriceUsd.toFixed(2)} each`
+          : `1 key ($${basePlanPriceUsd.toFixed(2)})`;
+      }
+
+      const hasPlanDiscount = planDiscountPercent > 0 && totalOrigUsd > subtotalBaseUsd;
+      const planSavingsUsd = hasPlanDiscount ? (totalOrigUsd - subtotalBaseUsd) : 0;
 
       let couponSavingsUsd = 0;
-      let finalUsd = basePlanPriceUsd;
-      let finalNpr = basePlanPriceNpr;
+      let finalUsd = subtotalBaseUsd;
+      let finalNpr = subtotalBaseNpr;
 
       if (appliedDiscountData) {
-        const details = appliedDiscountData.price_details;
-        couponSavingsUsd = details ? details.discount_usd : (appliedDiscountData.discount_type === 'percent' ? (basePlanPriceUsd * appliedDiscountData.discount_value / 100) : appliedDiscountData.discount_value);
-        finalUsd = details ? details.final_price_usd : Math.max(0, basePlanPriceUsd - couponSavingsUsd);
-        finalNpr = details ? details.final_price_npr : Math.round(finalUsd * nprExchangeRate);
+        if (appliedDiscountData.discount_type === 'percent') {
+          couponSavingsUsd = parseFloat(((subtotalBaseUsd * appliedDiscountData.discount_value) / 100).toFixed(2));
+        } else {
+          couponSavingsUsd = Math.min(parseFloat(appliedDiscountData.discount_value || 0), subtotalBaseUsd);
+        }
+        finalUsd = parseFloat(Math.max(0, subtotalBaseUsd - couponSavingsUsd).toFixed(2));
+        finalNpr = parseFloat((finalUsd * nprExchangeRate).toFixed(2));
       }
 
       requiredNpr = finalNpr;
 
       if (hasPlanDiscount || appliedDiscountData) {
         rowOrigPrice.style.display = 'flex';
-        origPriceUsdEl.textContent = `$${originalPlanPriceUsd.toFixed(2)}`;
+        origPriceUsdEl.textContent = `$${totalOrigUsd.toFixed(2)}`;
       } else {
         rowOrigPrice.style.display = 'none';
       }
@@ -491,7 +553,7 @@
 
       if (totalSavingsUsd > 0.009) {
         priceOrigNprEl.style.display = 'inline';
-        priceOrigNprEl.textContent = `NPR ${originalPlanPriceNpr.toLocaleString()}`;
+        priceOrigNprEl.textContent = `NPR ${totalOrigNpr.toLocaleString()}`;
       } else {
         priceOrigNprEl.style.display = 'none';
       }
@@ -529,7 +591,8 @@
       try {
         const payload = {
           product_id: parseInt(productId, 10),
-          plan_id: parseInt(planId, 10)
+          plan_id: parseInt(planId, 10),
+          quantity: orderQty
         };
 
         if (appliedCouponCode) {
@@ -556,9 +619,31 @@
         const successCard = document.getElementById('key-success-card');
         successCard.style.display = 'block';
 
-        if (data.license_key) {
-          deliveredKey = data.license_key;
-          document.getElementById('delivered-key-text').textContent = data.license_key;
+        const allKeys = Array.isArray(data.license_keys) && data.license_keys.length > 0
+          ? data.license_keys
+          : (data.license_key ? [data.license_key] : []);
+        deliveredKeysList = allKeys;
+
+        if (allKeys.length > 0) {
+          deliveredKey = allKeys[0];
+          document.getElementById('delivered-key-text').textContent = allKeys[0];
+          const extraWrap = document.getElementById('delivered-extra-keys');
+          if (extraWrap && allKeys.length > 1) {
+            extraWrap.innerHTML = allKeys.slice(1).map((k, idx) => `
+              <div class="license-key-pill" style="justify-content:space-between; cursor:pointer; font-size:0.95rem; padding:0.65rem 1.1rem;" onclick="copyToClipboard('${escapeHtml(k)}', 'Copied key #${idx + 2}!')">
+                <span>${escapeHtml(k)}</span>
+                <span style="font-size:0.72rem; color:var(--accent-cyan);">COPY #${idx + 2}</span>
+              </div>
+            `).join('');
+            document.getElementById('btn-copy-key').textContent = `Copy All ${allKeys.length} Keys`;
+          }
+          const createdIso = data.delivered_at || new Date().toISOString();
+          const expIso = data.expires_at || computeClientKeyExpiryIso(createdIso, data.days || planData?.days, data.duration_type || planData?.duration_type);
+          const timerBox = document.getElementById('success-key-timer-box');
+          if (timerBox && typeof buildKeyTimerBoxHtml === 'function') {
+            timerBox.innerHTML = buildKeyTimerBoxHtml(createdIso, expIso, productId);
+            startLiveKeyTimers();
+          }
         } else {
           document.getElementById('delivered-key-text').textContent = 'Key dispatched to your dashboard';
           document.getElementById('btn-copy-key').style.display = 'none';
@@ -583,7 +668,7 @@
             <div id="download-links-container">${downloadLinksHtml}</div>
           `;
 
-          const keyDisplay = document.getElementById('delivered-key-text').parentElement;
+          const keyDisplay = document.getElementById('delivered-keys-wrap');
           keyDisplay.insertAdjacentElement('afterend', downloadSection);
         }
 

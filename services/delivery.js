@@ -27,6 +27,18 @@ export const DeliveryStatus = {
  */
 const BACKOFF_MINUTES = [1, 5, 15, 30, 60];
 
+/**
+ * Computes expiration timestamp from creation/delivery time and plan duration.
+ */
+export function computeKeyExpiryDate(startDate, days, durationType = 'days') {
+  const d = parseFloat(days) || 0;
+  if (d <= 0) return null;
+  const baseMs = startDate ? new Date(startDate).getTime() : Date.now();
+  const isHours = String(durationType || '').toLowerCase().startsWith('hour');
+  const ms = isHours ? d * 3600 * 1000 : d * 86400 * 1000;
+  return new Date(baseMs + ms);
+}
+
 let schemaEnsured = false;
 async function ensureDeliverySchema() {
   if (schemaEnsured) return;
@@ -77,6 +89,7 @@ async function ensureDeliverySchema() {
       );
       INSERT INTO supplier_settings (id, auto_delivery_enabled) VALUES (1, true) ON CONFLICT (id) DO NOTHING;
     `);
+    await query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS quantity INT DEFAULT 1').catch(() => {});
     schemaEnsured = true;
   } catch (e) {
     console.warn('[Delivery Schema] Note:', e.message);
@@ -96,11 +109,13 @@ export async function deliverOrder(orderId) {
     // 1. Fetch order details
     const orderRes = await client.query(
       `SELECT o.id, o.order_code, o.user_id, o.product_id, o.plan_id, o.status,
+              COALESCE(o.quantity, 1) as quantity,
               u.name as user_name, u.email as user_email,
               COALESCE(p.name, o.product_name, 'Product') as product_name,
               COALESCE(p.fulfillment_mode, 'auto') as fulfillment_mode,
               COALESCE(pl.plan_name, o.plan_name, 'Standard') as plan_name,
-              COALESCE(pl.days, 0) as days
+              COALESCE(pl.days, 0) as days,
+              COALESCE(pl.duration_type, 'days') as duration_type
        FROM orders o
        JOIN users u ON o.user_id = u.id
        LEFT JOIN products p ON o.product_id = p.id
@@ -128,6 +143,7 @@ export async function deliverOrder(orderId) {
     // 2.5. Enforce product fulfillment_mode ('auto', 'bulk_keys', 'api_key')
     const fulfillmentMode = String(order.fulfillment_mode || 'auto').toLowerCase();
     const orderDays = parseInt(order.days, 10) || 0;
+    const orderQty = Math.max(1, parseInt(order.quantity, 10) || 1);
     const orderPlanId = order.plan_id ? parseInt(order.plan_id, 10) : null;
 
     if (fulfillmentMode !== 'api_key') {
@@ -141,33 +157,39 @@ export async function deliverOrder(orderId) {
              (days = $3 OR days IS NULL OR days = 0 OR $3 = 0)
            )
          ORDER BY (CASE WHEN $2::int IS NOT NULL AND plan_id = $2::int THEN 0 ELSE 1 END), id ASC 
-         LIMIT 1 
+         LIMIT $4 
          FOR UPDATE SKIP LOCKED`,
-        [order.product_id, orderPlanId, orderDays]
+        [order.product_id, orderPlanId, orderDays, orderQty]
       );
 
-      if (localStockRes.rows.length > 0) {
-        const localKey = localStockRes.rows[0];
+      if (localStockRes.rows.length >= orderQty) {
+        const selectedRows = localStockRes.rows.slice(0, orderQty);
+        const selectedIds = selectedRows.map(r => r.id);
+        const selectedKeys = selectedRows.map(r => r.key_code);
+        const now = new Date();
+        const expiresAt = computeKeyExpiryDate(now, orderDays, order.duration_type);
+
         await client.query(
           `UPDATE license_keys 
            SET status = 'sold', assigned_order_id = $1, assigned_user_id = $2 
-           WHERE id = $3`,
-          [order.id, order.user_id, localKey.id]
+           WHERE id = ANY($3::int[])`,
+          [order.id, order.user_id, selectedIds]
         );
 
         const upsertRes = await client.query(
-          `INSERT INTO deliveries (order_id, status, keys, unit_price, total_cost, delivered_at)
-           VALUES ($1, 'delivered', $2, 0, 0, NOW())
+          `INSERT INTO deliveries (order_id, status, keys, unit_price, total_cost, expires_at, delivered_at)
+           VALUES ($1, 'delivered', $2, 0, 0, $3, $4)
            ON CONFLICT (order_id) DO UPDATE SET
              status = 'delivered',
              keys = $2,
              unit_price = 0,
              total_cost = 0,
-             delivered_at = NOW(),
+             expires_at = $3,
+             delivered_at = $4,
              last_error = NULL,
              next_retry_at = NULL
            RETURNING id`,
-          [order.id, [localKey.key_code]]
+          [order.id, selectedKeys, expiresAt, now]
         );
 
         await client.query(
@@ -183,20 +205,24 @@ export async function deliverOrder(orderId) {
           });
         } catch (refErr) {}
 
-        await notifyDiscordDelivery(order, [localKey.key_code], order.product_name, order.plan_name);
+        await notifyDiscordDelivery(order, selectedKeys, order.product_name, order.plan_name);
 
         return {
           success: true,
-          keys: [localKey.key_code],
+          keys: selectedKeys,
           deliveryId: upsertRes.rows[0]?.id,
-          source: 'local_stock'
+          source: 'local_stock',
+          expiresAt: expiresAt ? expiresAt.toISOString() : null,
+          deliveredAt: now.toISOString()
         };
       }
 
       if (fulfillmentMode === 'bulk_keys') {
         return {
           success: false,
-          error: 'Out of bulk license keys in local stock for this product/plan (product is set to Bulk Keys Only)',
+          error: localStockRes.rows.length > 0
+            ? `Only ${localStockRes.rows.length} of ${orderQty} keys available in local stock for this plan.`
+            : 'Out of bulk license keys in local stock for this product/plan (product is set to Bulk Keys Only)',
           code: 'OUT_OF_BULK_STOCK'
         };
       }
@@ -229,13 +255,15 @@ export async function deliverOrder(orderId) {
     // If already delivered, return existing keys (idempotent)
     if (delivery.status === 'delivered' && delivery.delivered_at) {
       const existingRes = await client.query(
-        'SELECT keys FROM deliveries WHERE order_id = $1',
+        'SELECT keys, expires_at, delivered_at FROM deliveries WHERE order_id = $1',
         [orderId]
       );
       return {
         success: true,
         alreadyDelivered: true,
         keys: existingRes.rows[0]?.keys || [],
+        expiresAt: existingRes.rows[0]?.expires_at ? new Date(existingRes.rows[0].expires_at).toISOString() : null,
+        deliveredAt: existingRes.rows[0]?.delivered_at ? new Date(existingRes.rows[0].delivered_at).toISOString() : null,
         deliveryId: delivery.id
       };
     }
@@ -266,8 +294,9 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
   
   try {
     const supProdId = parseInt(mapping.supplierProductId || mapping.supplier_product_id, 10);
-    const supDays = parseInt(mapping.supplierPlanDays || mapping.supplier_plan_days, 10);
-    const supCount = parseInt(mapping.supplierPlanCount || mapping.supplier_plan_count, 10) || 1;
+    const supDays = parseInt(mapping.supplierPlanDays || mapping.supplier_plan_days, 10) || parseInt(order.days, 10) || 1;
+    const orderQty = Math.max(1, parseInt(order.quantity, 10) || 1);
+    const supCount = Math.max(1, parseInt(mapping.supplierPlanCount || mapping.supplier_plan_count, 10) || 1) * orderQty;
 
     console.log(`[Delivery] Creating licenses for Order #${order.id}: Product ${supProdId}, Days ${supDays}, Count ${supCount}`);
 
@@ -297,7 +326,7 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
     );
 
     if (isKeyLicense || isWhitex) {
-      console.log(`[Delivery] Using ${isWhitex ? 'WhiteX' : 'KeyLicense'} API for Order #${order.id}, product/variant: ${mapping.supplierProductId || mapping.variantId}`);
+      console.log(`[Delivery] Using ${isWhitex ? 'WhiteX' : 'KeyLicense'} API for Order #${order.id}, product/variant: ${mapping.supplierProductId || mapping.variantId}, qty: ${supCount}`);
       const klRes = await callSupplierForKey(mapping.variantId, order.plan_id, {
         apiUrl: mapping.supplierApiUrl,
         apiKey: mapping.supplierApiKey,
@@ -307,16 +336,34 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
       });
 
       // Flexible key extraction for KeyLicense / WhiteX formats (key, license_key, license, code, keys)
-      const extractedKeys = (Array.isArray(klRes?.keys) && klRes.keys.length > 0)
-        ? klRes.keys
+      let extractedKeys = (Array.isArray(klRes?.keys) && klRes.keys.length > 0)
+        ? [...klRes.keys]
         : (klRes?.key ? [klRes.key] : (klRes?.license_key ? [klRes.license_key] : (klRes?.license ? [klRes.license] : [])));
 
       if (!klRes || (!klRes.success && extractedKeys.length === 0)) {
         throw new SupplierError(`${isWhitex ? 'WhiteX' : 'KeyLicense'} delivery error: ` + (klRes?.error || klRes?.message || 'No keys returned'));
       }
-      keys = extractedKeys;
+
+      // If supplier only returned 1 key for a multi-quantity request, fetch remaining keys individually
+      while (extractedKeys.length < supCount) {
+        const extraRes = await callSupplierForKey(mapping.variantId, order.plan_id, {
+          apiUrl: mapping.supplierApiUrl,
+          apiKey: mapping.supplierApiKey,
+          apiType: mapping.supplierApiType || (isWhitex ? 'whitex' : 'keylicense'),
+          productId: mapping.supplierProductId,
+          quantity: 1
+        });
+        const extraKeys = (Array.isArray(extraRes?.keys) && extraRes.keys.length > 0)
+          ? extraRes.keys
+          : (extraRes?.key ? [extraRes.key] : (extraRes?.license_key ? [extraRes.license_key] : []));
+        if (!extraKeys.length) break;
+        extractedKeys.push(...extraKeys);
+      }
+
+      keys = extractedKeys.slice(0, supCount);
       unitPrice = parseFloat(mapping.supplierPlanPrice || 0);
       totalCost = unitPrice * supCount;
+      expiresAt = klRes?.expires_at || klRes?.expiresAt || computeKeyExpiryDate(new Date(), supDays, order.duration_type);
     } else {
       // AuthZen supplier
       console.log(`[Delivery] Using AuthZen API for Order #${order.id}: Product ${supProdId}, Days ${supDays}`);
@@ -358,9 +405,12 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
       unitPrice = supplierResult.unitPrice || 0;
       totalCost = supplierResult.totalCost || 0;
       balanceLeft = supplierResult.balanceLeft;
-      expiresAt = supplierResult.expiresAt;
+      expiresAt = supplierResult.expiresAt || computeKeyExpiryDate(new Date(), targetAuthzenDays, order.duration_type);
     }
-    
+
+    const deliveredNow = new Date();
+    const finalExpiresAt = expiresAt || computeKeyExpiryDate(deliveredNow, supDays || order.days, order.duration_type);
+
     // 6. Save delivery record with keys and cost data
     await client.query(
       `UPDATE deliveries SET
@@ -370,16 +420,17 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
          total_cost = $3,
          balance_left = $4,
          expires_at = $5,
-         delivered_at = NOW(),
+         delivered_at = $6,
          last_error = NULL,
          next_retry_at = NULL
-       WHERE id = $6`,
+       WHERE id = $7`,
       [
         keys,
         unitPrice,
         totalCost,
         balanceLeft,
-        expiresAt,
+        finalExpiresAt,
+        deliveredNow,
         deliveryId
       ]
     );
@@ -389,12 +440,12 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
       try {
         await client.query(
           `INSERT INTO license_keys (product_id, key_code, duration_type, days, status, assigned_order_id, assigned_user_id)
-           VALUES ($1, $2, 'days', $3, 'sold', $4, $5)
+           VALUES ($1, $2, $3, $4, 'sold', $5, $6)
            ON CONFLICT (key_code) DO UPDATE SET
              status = 'sold',
              assigned_order_id = EXCLUDED.assigned_order_id,
              assigned_user_id = EXCLUDED.assigned_user_id`,
-          [order.product_id, key, supDays, order.id, order.user_id]
+          [order.product_id, key, order.duration_type || 'days', supDays, order.id, order.user_id]
         );
       } catch (lkErr) {
         console.warn('[Delivery] Notice inserting key into license_keys:', lkErr.message);
@@ -432,6 +483,8 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
       success: true,
       keys,
       deliveryId,
+      expiresAt: finalExpiresAt ? new Date(finalExpiresAt).toISOString() : null,
+      deliveredAt: deliveredNow.toISOString(),
       supplierCost: supplierResult?.totalCost ?? totalCost,
       balanceLeft: supplierResult?.balanceLeft ?? balanceLeft
     };
@@ -441,6 +494,7 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
     // If supplier API has an outage or error, check if local pre-stocked keys exist in license_keys!
     try {
       const targetDays = parseInt(mapping?.supplierPlanDays || order.days || 1, 10);
+      const fallbackQty = Math.max(1, parseInt(order.quantity, 10) || 1);
       const fallbackPlanId = order.plan_id ? parseInt(order.plan_id, 10) : null;
       const localStockRes = await client.query(
         `SELECT id, key_code FROM license_keys 
@@ -452,20 +506,23 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
              (days = $3 OR days IS NULL)
            )
          ORDER BY (CASE WHEN $2::int IS NOT NULL AND plan_id = $2::int THEN 0 ELSE 1 END), id ASC
-         LIMIT 1 FOR UPDATE`,
-        [order.product_id, fallbackPlanId, targetDays]
+         LIMIT $4 FOR UPDATE`,
+        [order.product_id, fallbackPlanId, targetDays, fallbackQty]
       );
 
-      if (localStockRes.rows.length > 0) {
-        const localKey = localStockRes.rows[0].key_code;
-        const localKeyId = localStockRes.rows[0].id;
-        console.log(`[Delivery] Supplier error (${err.message}). Using local stock key for Order #${order.id}`);
+      if (localStockRes.rows.length >= fallbackQty) {
+        const selectedRows = localStockRes.rows.slice(0, fallbackQty);
+        const selectedKeys = selectedRows.map(r => r.key_code);
+        const selectedIds = selectedRows.map(r => r.id);
+        const fallbackNow = new Date();
+        const fallbackExp = computeKeyExpiryDate(fallbackNow, targetDays, order.duration_type);
+        console.log(`[Delivery] Supplier error (${err.message}). Using ${fallbackQty} local stock key(s) for Order #${order.id}`);
 
         await client.query(
           `UPDATE license_keys 
            SET status = 'sold', assigned_order_id = $1, assigned_user_id = $2 
-           WHERE id = $3`,
-          [order.id, order.user_id, localKeyId]
+           WHERE id = ANY($3::int[])`,
+          [order.id, order.user_id, selectedIds]
         );
 
         await client.query(
@@ -474,11 +531,12 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
              keys = $1,
              unit_price = 0,
              total_cost = 0,
-             delivered_at = NOW(),
+             expires_at = $2,
+             delivered_at = $3,
              last_error = NULL,
              next_retry_at = NULL
-           WHERE id = $2`,
-          [[localKey], deliveryId]
+           WHERE id = $4`,
+          [selectedKeys, fallbackExp, fallbackNow, deliveryId]
         );
 
         await client.query(
@@ -486,12 +544,14 @@ async function attemptDelivery(client, order, mapping, deliveryId) {
           [order.id]
         );
 
-        await notifyDiscordDelivery(order, [localKey], mapping?.supplierProductName || order.product_name, order.plan_name);
+        await notifyDiscordDelivery(order, selectedKeys, mapping?.supplierProductName || order.product_name, order.plan_name);
 
         return {
           success: true,
-          keys: [localKey],
+          keys: selectedKeys,
           deliveryId,
+          expiresAt: fallbackExp ? fallbackExp.toISOString() : null,
+          deliveredAt: fallbackNow.toISOString(),
           source: 'local_stock_fallback'
         };
       }

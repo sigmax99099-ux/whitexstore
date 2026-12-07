@@ -139,9 +139,21 @@
               <div class="card-inner-box"
                 style="border-radius: var(--radius-md); padding: 1.05rem 1.15rem; margin-bottom: 1.15rem;">
                 <div
-                  style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                  style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
                   <span style="color: var(--text-muted); font-size: 0.86rem;">Selected Plan</span>
                   <strong id="summary-plan-name" style="color: var(--text-main);">1 Day Access</strong>
+                </div>
+                <div
+                  style="display: flex; justify-content: space-between; align-items: center; padding: 0.55rem 0; margin-bottom: 0.55rem; border-top: 1px solid var(--bg-card-border); border-bottom: 1px solid var(--bg-card-border);">
+                  <div>
+                    <span style="color: var(--text-muted); font-size: 0.86rem; display: block;">Key Amount</span>
+                    <span id="summary-unit-hint" style="font-size: 0.72rem; color: var(--text-dim);">1 key</span>
+                  </div>
+                  <div class="wx-qty-control" style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--bg-input); border:1px solid var(--bg-card-border); border-radius:10px; padding:0.2rem 0.3rem;">
+                    <button type="button" id="btn-qty-minus" class="wx-qty-btn" aria-label="Decrease key amount" style="width:30px; height:30px; border-radius:8px; border:none; background:rgba(255,255,255,0.06); color:var(--text-main); font-size:1.05rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">-</button>
+                    <input type="number" id="product-qty-input" value="1" min="1" max="50" aria-label="Key amount" style="width:42px; text-align:center; background:transparent; border:none; color:var(--text-main); font-family:var(--font-mono); font-size:0.95rem; font-weight:800; outline:none;">
+                    <button type="button" id="btn-qty-plus" class="wx-qty-btn" aria-label="Increase key amount" style="width:30px; height:30px; border-radius:8px; border:none; background:rgba(56,189,248,0.16); color:var(--accent-cyan); font-size:1.05rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">+</button>
+                  </div>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                   <span style="color: var(--text-muted); font-size: 0.86rem;">Total Due</span>
@@ -152,7 +164,7 @@
               <!-- Buy CTA -->
               <button id="btn-proceed-checkout" class="btn btn-primary btn-block btn-lg btn-glow"
                 style="margin-bottom: 0.7rem;">
-                <span>Proceed to Checkout</span>
+                <span>Buy Now</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                   <line x1="5" y1="12" x2="19" y2="12" />
                   <polyline points="12 5 19 12 12 19" />
@@ -273,6 +285,17 @@
   <script>
     let currentProduct = null;
     let selectedPlan = null;
+    let selectedQty = 1;
+    let maxAllowedQty = 50;
+
+    function setProductQuantity(nextVal) {
+      const parsed = parseInt(nextVal, 10);
+      const safe = isNaN(parsed) ? 1 : Math.max(1, Math.min(maxAllowedQty, parsed));
+      selectedQty = safe;
+      const inp = document.getElementById('product-qty-input');
+      if (inp) inp.value = String(safe);
+      updateSummary();
+    }
 
     document.addEventListener('DOMContentLoaded', () => {
       const urlParams = new URLSearchParams(window.location.search);
@@ -284,6 +307,16 @@
       }
 
       loadProduct(prodId);
+
+      const minusBtn = document.getElementById('btn-qty-minus');
+      const plusBtn = document.getElementById('btn-qty-plus');
+      const qtyInput = document.getElementById('product-qty-input');
+      if (minusBtn) minusBtn.addEventListener('click', () => setProductQuantity(selectedQty - 1));
+      if (plusBtn) plusBtn.addEventListener('click', () => setProductQuantity(selectedQty + 1));
+      if (qtyInput) {
+        qtyInput.addEventListener('input', () => setProductQuantity(qtyInput.value));
+        qtyInput.addEventListener('blur', () => setProductQuantity(qtyInput.value || 1));
+      }
 
       document.getElementById('btn-proceed-checkout').addEventListener('click', () => {
         if (currentProduct && currentProduct.is_maintenance === true) {
@@ -298,7 +331,7 @@
           showToast('Please select a plan duration first.', 'warning');
           return;
         }
-        window.location.href = `/checkout.html?product_id=${currentProduct.id}&plan_id=${selectedPlan.id}`;
+        window.location.href = `/checkout.html?product_id=${currentProduct.id}&plan_id=${selectedPlan.id}&qty=${selectedQty}`;
       });
 
       window.addEventListener('currencyChanged', () => {
@@ -428,8 +461,25 @@
       } else {
         stockCountEl.textContent = `${data.available_stock || 'Instant'} Available`;
         stockCountEl.style.color = '';
+        const numAvail = typeof data.available_stock === 'number' ? data.available_stock : null;
+        if (String(currentProduct.fulfillment_mode || '').toLowerCase() === 'bulk_keys' && numAvail && numAvail > 0) {
+          maxAllowedQty = Math.min(50, numAvail);
+        } else {
+          maxAllowedQty = 50;
+        }
+        const qtyInp = document.getElementById('product-qty-input');
+        if (qtyInp) qtyInp.max = String(maxAllowedQty);
+        if (selectedQty > maxAllowedQty) setProductQuantity(maxAllowedQty);
+
         if (checkoutBtn) {
           checkoutBtn.disabled = false;
+          checkoutBtn.innerHTML = `
+            <span>Buy Now</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          `;
         }
       }
 
@@ -541,19 +591,28 @@
         <span class="badge" style="font-size: 0.7rem; color: var(--accent-cyan); border-color: rgba(34,211,238,0.28); margin-left: 6px;">${durationText}</span>
       `;
 
-      const origUsd = parseFloat(selectedPlan.original_price_usd || selectedPlan.price_usd || selectedPlan.final_price_usd);
-      const finalUsd = parseFloat(selectedPlan.final_price_usd);
-      const hasDiscount = selectedPlan.discount_percent > 0 && origUsd > finalUsd;
+      const unitOrigUsd = parseFloat(selectedPlan.original_price_usd || selectedPlan.price_usd || selectedPlan.final_price_usd);
+      const unitFinalUsd = parseFloat(selectedPlan.final_price_usd);
+      const totalOrigUsd = unitOrigUsd * selectedQty;
+      const totalFinalUsd = unitFinalUsd * selectedQty;
+      const hasDiscount = selectedPlan.discount_percent > 0 && unitOrigUsd > unitFinalUsd;
+
+      const unitHintEl = document.getElementById('summary-unit-hint');
+      if (unitHintEl) {
+        unitHintEl.textContent = selectedQty > 1
+          ? `${selectedQty} keys × ${formatPrice(unitFinalUsd)}`
+          : `1 key (${formatPrice(unitFinalUsd)})`;
+      }
 
       const priceEl = document.getElementById('summary-plan-price');
       if (hasDiscount) {
         priceEl.innerHTML = `
-          <span style="text-decoration: line-through; opacity: 0.55; font-size: 0.95rem; color: var(--text-dim); margin-right: 6px;">${formatPrice(origUsd)}</span>
-          <span style="color: var(--primary); font-weight: 700;">${formatPrice(finalUsd)}</span>
+          <span style="text-decoration: line-through; opacity: 0.55; font-size: 0.95rem; color: var(--text-dim); margin-right: 6px;">${formatPrice(totalOrigUsd)}</span>
+          <span style="color: var(--primary); font-weight: 700;">${formatPrice(totalFinalUsd)}</span>
           <span class="badge badge-undetected" style="font-size: 0.68rem; margin-left: 6px;">-${Math.round(selectedPlan.discount_percent)}%</span>
         `;
       } else {
-        priceEl.textContent = formatPrice(finalUsd);
+        priceEl.textContent = formatPrice(totalFinalUsd);
       }
     }
   </script>

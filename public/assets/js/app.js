@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (Store.turnstile.entryGate) initCloudflareEntryGate();
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   initCurrencySelector();
   initMobileNav();
   init3DTilt();
@@ -419,9 +419,7 @@ async function loadRatesAndSettings() {
     if (res.ok) {
       const data = await res.json();
       applySettingsPayload(data);
-      if (data && data.success && !data.fallback) {
-        try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) { }
-      }
+      try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) { }
     }
   } catch (err) {
     console.warn('Could not fetch settings:', err);
@@ -1124,7 +1122,7 @@ function setupCaptcha(containerId, onSuccess) {
               badgeEl.onclick = () => {
                 badgeEl.textContent = 'Retrying...';
                 badgeEl.style.color = '#38bdf8';
-                try { ts.reset(cfId); } catch (e) {}
+                try { ts.reset(cfId); } catch (e) { }
               };
             }
           }
@@ -1274,7 +1272,7 @@ function initCloudflareEntryGate() {
   try {
     const passedAt = parseInt(sessionStorage.getItem('wx_cf_gate_verified_ts') || '0', 10);
     if (passedAt && Date.now() - passedAt < 15 * 60 * 1000) return;
-  } catch (e) {}
+  } catch (e) { }
 
   if (document.getElementById('wx-cf-entry-gate')) return;
 
@@ -1353,7 +1351,7 @@ function initCloudflareEntryGate() {
             if (r.ok && data?.success) {
               try {
                 sessionStorage.setItem('wx_cf_gate_verified_ts', String(Date.now()));
-              } catch (e) {}
+              } catch (e) { }
               if (statusEl) statusEl.innerHTML = '<span style="color:#10b981;">Verified! Opening White X Store...</span>';
               setTimeout(() => {
                 gate.style.opacity = '0';
@@ -1361,7 +1359,7 @@ function initCloudflareEntryGate() {
               }, 220);
             } else {
               if (statusEl) statusEl.innerHTML = '<span style="color:#f43f5e;">Verification failed. Retrying...</span>';
-              try { ts.reset(cfId); } catch (e) {}
+              try { ts.reset(cfId); } catch (e) { }
             }
           } catch (err) {
             if (statusEl) statusEl.innerHTML = '<span style="color:#f43f5e;">Network error verifying token.</span>';
@@ -1376,7 +1374,7 @@ function initCloudflareEntryGate() {
             const btn = document.getElementById('wx-entry-retry-btn');
             if (btn) btn.onclick = () => {
               statusEl.innerHTML = '<span style="color:#38bdf8;">Retrying verification...</span>';
-              try { ts.reset(cfId); } catch (e) {}
+              try { ts.reset(cfId); } catch (e) { }
             };
           }
         }
@@ -2777,5 +2775,141 @@ window.closeNotificationsModal = closeNotificationsModal;
 window.togglePassVisibility = togglePassVisibility;
 window.handleQuickPasswordUpdate = handleQuickPasswordUpdate;
 window.triggerLoaderDownloadOrKeys = triggerLoaderDownloadOrKeys;
+
+/* ==============================================================
+   SHARED LICENSE KEY COUNTDOWN TIMER & EXPIRY ENGINE
+   ============================================================== */
+function computeClientKeyExpiryIso(startIso, days, durationType = 'days') {
+  const d = parseFloat(days) || 0;
+  if (d <= 0) return null;
+  const baseMs = startIso ? new Date(startIso).getTime() : Date.now();
+  if (isNaN(baseMs)) return null;
+  const isHours = String(durationType || '').toLowerCase().startsWith('hour');
+  const ms = isHours ? d * 3600 * 1000 : d * 86400 * 1000;
+  return new Date(baseMs + ms).toISOString();
+}
+
+function formatRemainingDuration(msRemaining) {
+  if (!Number.isFinite(msRemaining) || msRemaining <= 0) return '00h 00m 00s';
+  const totalSec = Math.floor(msRemaining / 1000);
+  const days = Math.floor(totalSec / 86400);
+  const hours = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const p = (n) => String(n).padStart(2, '0');
+  return days > 0
+    ? `${days}d ${p(hours)}h ${p(mins)}m ${p(secs)}s`
+    : `${p(hours)}h ${p(mins)}m ${p(secs)}s`;
+}
+
+function buildKeyTimerBoxHtml(startIso, expiresIso, productId = null) {
+  if (!expiresIso) {
+    return `
+      <div class="wx-key-timer-box">
+        <div class="wx-key-timer-top">
+          <span class="wx-key-timer-lbl">LICENSE STATUS</span>
+          <span class="badge badge-undetected" style="font-size:0.68rem;">LIFETIME / ACTIVE</span>
+        </div>
+      </div>
+    `;
+  }
+  const now = Date.now();
+  const startMs = startIso ? new Date(startIso).getTime() : now;
+  const expMs = new Date(expiresIso).getTime();
+  const remMs = expMs - now;
+  const expired = remMs <= 0;
+  const totalSpan = Math.max(1000, expMs - startMs);
+  const pct = expired ? 0 : Math.max(2, Math.min(100, Math.round((remMs / totalSpan) * 100)));
+  const renewUrl = productId ? `/product.html?id=${productId}` : '/products.html';
+
+  return `
+    <div class="wx-key-timer-box ${expired ? 'is-expired' : 'is-active'}"
+         data-wx-key-timer="1"
+         data-wx-key-start="${escapeHtml(startIso || new Date().toISOString())}"
+         data-wx-key-expires="${escapeHtml(expiresIso)}"
+         data-wx-expired-handled="${expired ? '1' : '0'}">
+      <div class="wx-key-timer-top">
+        <span class="wx-key-timer-lbl" data-wx-timer-lbl>${expired ? 'KEY EXPIRED' : 'LIVE TIME REMAINING'}</span>
+        <span class="wx-key-timer-val" data-wx-timer-val>${expired ? 'EXPIRED' : formatRemainingDuration(remMs)}</span>
+      </div>
+      <div class="wx-key-timer-track">
+        <div class="wx-key-timer-fill" data-wx-timer-fill style="width: ${pct}%;"></div>
+      </div>
+      <div class="wx-key-timer-meta">
+        <span>Created: ${new Date(startMs).toLocaleString()}</span>
+        <span>${expired ? `Expired: ${new Date(expMs).toLocaleString()}` : `Expires: ${new Date(expMs).toLocaleString()}`}</span>
+      </div>
+      <div class="wx-key-expired-notice" data-wx-expired-notice style="display:${expired ? 'flex' : 'none'};">
+        <span>This key duration has ended (Expire Key).</span>
+        <a href="${renewUrl}" class="btn btn-outline btn-xs" style="border-color:rgba(244,63,94,0.45); color:#fb7185; padding:2px 8px; font-size:0.7rem;">Buy Again</a>
+      </div>
+    </div>
+  `;
+}
+
+function startLiveKeyTimers(onExpireCallback) {
+  if (window._wxKeyTimerInterval) {
+    clearInterval(window._wxKeyTimerInterval);
+    window._wxKeyTimerInterval = null;
+  }
+
+  const tick = () => {
+    const boxes = document.querySelectorAll('[data-wx-key-timer="1"]');
+    if (!boxes.length) return;
+    const now = Date.now();
+    boxes.forEach((box) => {
+      const expStr = box.getAttribute('data-wx-key-expires');
+      if (!expStr) return;
+      const expMs = new Date(expStr).getTime();
+      const startMs = new Date(box.getAttribute('data-wx-key-start') || expStr).getTime();
+      const remMs = expMs - now;
+      const lblEl = box.querySelector('[data-wx-timer-lbl]');
+      const valEl = box.querySelector('[data-wx-timer-val]');
+      const fillEl = box.querySelector('[data-wx-timer-fill]');
+      const noticeEl = box.querySelector('[data-wx-expired-notice]');
+
+      if (remMs <= 0) {
+        box.classList.remove('is-active');
+        box.classList.add('is-expired');
+        if (lblEl) lblEl.textContent = 'KEY EXPIRED';
+        if (valEl) valEl.textContent = 'EXPIRED';
+        if (fillEl) fillEl.style.width = '0%';
+        if (noticeEl) noticeEl.style.display = 'flex';
+        const card = box.closest('[data-wx-key-card]');
+        if (card) {
+          card.classList.add('wx-key-card-expired');
+          card.setAttribute('data-wx-key-status', 'expired');
+          const statusBadge = card.querySelector('[data-wx-card-status-badge]');
+          if (statusBadge) {
+            statusBadge.className = 'badge badge-danger';
+            statusBadge.textContent = 'EXPIRED KEY';
+          }
+        }
+        if (box.getAttribute('data-wx-expired-handled') !== '1') {
+          box.setAttribute('data-wx-expired-handled', '1');
+          if (typeof onExpireCallback === 'function') onExpireCallback(box);
+        }
+      } else {
+        const totalSpan = Math.max(1000, expMs - startMs);
+        const pct = Math.max(2, Math.min(100, Math.round((remMs / totalSpan) * 100)));
+        box.classList.add('is-active');
+        box.classList.remove('is-expired');
+        if (lblEl) lblEl.textContent = 'LIVE TIME REMAINING';
+        if (valEl) valEl.textContent = formatRemainingDuration(remMs);
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (noticeEl) noticeEl.style.display = 'none';
+      }
+    });
+  };
+
+  tick();
+  window._wxKeyTimerInterval = setInterval(tick, 1000);
+}
+
+window.computeClientKeyExpiryIso = computeClientKeyExpiryIso;
+window.formatRemainingDuration = formatRemainingDuration;
+window.buildKeyTimerBoxHtml = buildKeyTimerBoxHtml;
+window.startLiveKeyTimers = startLiveKeyTimers;
+
 
 

@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Client Dashboard — White X Store</title>
-  <meta name="description" content="Manage your purchased license keys, view order history, check wallet balance, and download loaders on White X Store.">
+  <meta name="description"
+    content="Manage your purchased license keys, view order history, check wallet balance, and download loaders on White X Store.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
@@ -16,9 +20,15 @@
     body:not(.user-authenticated) main {
       display: none !important;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
   </style>
 </head>
+
 <body>
   <div id="vanta-3d-bg" aria-hidden="true"></div>
 
@@ -54,7 +64,8 @@
         <!-- 1. Operator Profile Header Card -->
         <div class="dash-hero-profile-card vip-profile-main-card">
           <div class="vip-avatar-col">
-            <div class="dash-avatar-circle-3d vip-avatar-portal" onclick="openProfileModal()" title="Click to Edit Profile">
+            <div class="dash-avatar-circle-3d vip-avatar-portal" onclick="openProfileModal()"
+              title="Click to Edit Profile">
               <div class="vip-avatar-core">
                 <span id="dash-avatar-initials">W</span>
               </div>
@@ -73,30 +84,51 @@
 
             <div class="vip-meta-row">
               <div class="vip-meta-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                  <polyline points="22,6 12,13 2,6" />
+                </svg>
                 <span id="dash-user-email">client@whitex.store</span>
               </div>
               <div class="vip-meta-item vip-uid-badge" onclick="copyDashUid()" title="Click to copy UID">
                 <span id="dash-user-uid">UID: #WX-0001</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
               </div>
               <div class="vip-meta-item">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
                 <span id="dash-member-since">Member</span>
               </div>
             </div>
 
             <div class="vip-profile-actions">
               <button type="button" class="vip-action-btn primary" onclick="openProfileModal()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                </svg>
                 <span>Edit Profile</span>
               </button>
               <button type="button" class="vip-action-btn secondary" onclick="switchDashTab('deposit')">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
                 <span>Add Balance</span>
               </button>
               <button type="button" class="vip-action-btn outline" onclick="handleLogout()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
                 <span>Sign Out</span>
               </button>
             </div>
@@ -108,9 +140,15 @@
             <p class="vip-sec-desc">Rotate your password to keep your account protected.</p>
             <form id="dash-quick-pass-form" onsubmit="handleQuickPasswordUpdate(event)" class="vip-sec-form">
               <div class="dash-pass-input-wrap">
-                <input type="password" id="dash-quick-new-pass" placeholder="New password" required minlength="6" class="form-input vip-pass-input" style="padding-right: 2rem;">
-                <button type="button" class="dash-pass-toggle-eye" onclick="togglePassVisibility('dash-quick-new-pass', this)" title="Show/Hide Password" aria-label="Toggle password visibility">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <input type="password" id="dash-quick-new-pass" placeholder="New password" required minlength="6"
+                  class="form-input vip-pass-input" style="padding-right: 2rem;">
+                <button type="button" class="dash-pass-toggle-eye"
+                  onclick="togglePassVisibility('dash-quick-new-pass', this)" title="Show/Hide Password"
+                  aria-label="Toggle password visibility">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
                 </button>
               </div>
               <button type="submit" id="dash-quick-pass-btn" class="vip-pass-btn">Update</button>
@@ -123,7 +161,10 @@
           <div class="hud-stat-card glow-cyan">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap cyan">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="5" width="20" height="14" rx="2" />
+                  <line x1="2" y1="10" x2="22" y2="10" />
+                </svg>
               </div>
               <span class="hud-stat-tag">LIVE VAULT</span>
             </div>
@@ -139,7 +180,10 @@
           <div class="hud-stat-card glow-emerald">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap emerald">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                </svg>
               </div>
               <span class="hud-stat-tag active">HWID ACTIVE</span>
             </div>
@@ -156,7 +200,11 @@
           <div class="hud-stat-card glow-purple">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap purple">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="9" cy="21" r="1" />
+                  <circle cx="20" cy="21" r="1" />
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                </svg>
               </div>
               <span class="hud-stat-tag">ORDERS</span>
             </div>
@@ -173,14 +221,17 @@
           <div class="hud-stat-card glow-blue">
             <div class="hud-card-header">
               <div class="hud-stat-icon-wrap blue">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
               </div>
               <span class="hud-stat-tag safe">UNDETECTED</span>
             </div>
             <div class="hud-stat-title">Kernel Loader</div>
             <div class="hud-stat-value glow-blue-text" style="font-size: 1.25rem;">v4.8.2 Ready</div>
             <div class="hud-card-footer">
-              <button type="button" class="hud-mini-btn primary-glow" onclick="triggerLoaderDownloadOrKeys()">Download .exe &rarr;</button>
+              <button type="button" class="hud-mini-btn primary-glow" onclick="triggerLoaderDownloadOrKeys()">Download
+                .exe &rarr;</button>
               <span class="hud-footer-hint">Ring-0 Driver</span>
             </div>
           </div>
@@ -189,23 +240,43 @@
         <!-- 3. Quick Command Row -->
         <div class="dash-3d-actions-row vip-tactile-action-row">
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('keys')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path
+                d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+            </svg>
             <span class="tactile-label">My Keys &amp; Files</span>
           </button>
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('history')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
             <span class="tactile-label">Order History</span>
           </button>
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('deposit')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
             <span class="tactile-label">Add Balance</span>
           </button>
           <button type="button" class="dash-action-3d-btn vip-tactile-btn" onclick="switchDashTab('referrals')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 12 20 22 4 22 4 12" />
+              <rect x="2" y="7" width="20" height="5" />
+              <line x1="12" y1="22" x2="12" y2="7" />
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+            </svg>
             <span class="tactile-label">Refer &amp; Earn</span>
           </button>
-          <button type="button" class="dash-action-3d-btn vip-tactile-btn highlight" onclick="triggerLoaderDownloadOrKeys()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <button type="button" class="dash-action-3d-btn vip-tactile-btn highlight"
+            onclick="triggerLoaderDownloadOrKeys()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
             <span class="tactile-label">Download Loader</span>
           </button>
         </div>
@@ -217,14 +288,19 @@
 
       <!-- Dashboard Tabs Bar -->
       <div class="dash-category-tabs-bar" id="dash-category-tabs">
-        <button type="button" class="dash-cat-tab-btn active" data-tab="dashboard" onclick="switchDashTab('dashboard')">Overview</button>
+        <button type="button" class="dash-cat-tab-btn active" data-tab="dashboard"
+          onclick="switchDashTab('dashboard')">Overview</button>
         <button type="button" class="dash-cat-tab-btn" data-tab="keys" onclick="switchDashTab('keys')">
           My Keys &amp; Files (<span id="tab-count-keys">0</span>)
         </button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="history" onclick="switchDashTab('history')">Order History</button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="deposit" onclick="switchDashTab('deposit')">Add Balance</button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="referrals" onclick="switchDashTab('referrals')">Refer &amp; Earn</button>
-        <button type="button" class="dash-cat-tab-btn" data-tab="profile" onclick="switchDashTab('profile')">Profile &amp; API</button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="history" onclick="switchDashTab('history')">Order
+          History</button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="deposit" onclick="switchDashTab('deposit')">Add
+          Balance</button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="referrals" onclick="switchDashTab('referrals')">Refer
+          &amp; Earn</button>
+        <button type="button" class="dash-cat-tab-btn" data-tab="profile" onclick="switchDashTab('profile')">Profile
+          &amp; API</button>
       </div>
 
       <!-- TAB 1: DASHBOARD OVERVIEW -->
@@ -233,7 +309,10 @@
           <div class="dash-quick-card" onclick="switchDashTab('keys')">
             <div class="dash-quick-card-top">
               <span class="dash-quick-card-title">Active Keys &amp; Files</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2">
+                <path
+                  d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
             </div>
             <div>
               <div class="dash-quick-card-val" id="overview-keys-count">0 Keys</div>
@@ -244,7 +323,10 @@
           <div class="dash-quick-card card-pink" onclick="switchDashTab('deposit')">
             <div class="dash-quick-card-top">
               <span class="dash-quick-card-title">Live Balance</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+                <rect x="2" y="5" width="20" height="14" rx="2" />
+                <line x1="2" y1="10" x2="22" y2="10" />
+              </svg>
             </div>
             <div>
               <div class="dash-quick-card-val" id="overview-wallet-bal">NPR 0.00</div>
@@ -255,7 +337,14 @@
           <div class="dash-quick-card card-green" onclick="switchDashTab('referrals')">
             <div class="dash-quick-card-top">
               <span class="dash-quick-card-title">Referral Bonus</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)"
+                stroke-width="2">
+                <polyline points="20 12 20 22 4 22 4 12" />
+                <rect x="2" y="7" width="20" height="5" />
+                <line x1="12" y1="22" x2="12" y2="7" />
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+              </svg>
             </div>
             <div>
               <div class="dash-quick-card-val" style="color: var(--accent-emerald);">Give 50, Get 50</div>
@@ -266,7 +355,11 @@
           <div class="dash-quick-card" onclick="window.location.href='/products.html'">
             <div class="dash-quick-card-top">
               <span class="dash-quick-card-title">Store Panels</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2">
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+              </svg>
             </div>
             <div>
               <div class="dash-quick-card-val">PC &amp; Mobile</div>
@@ -277,38 +370,55 @@
 
         <!-- Live Anti-Cheat Status -->
         <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
             <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)"
+                stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
               <h4 style="margin: 0;">Live Anti-Cheat Bypass Status</h4>
             </div>
             <span class="badge badge-undetected"><span class="pulse-dot"></span> All Engines Operational</span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.85rem;">
-            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <div class="card-inner-box"
+              style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 0.84rem; font-weight: 600;">Riot Vanguard</span>
-              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
+              <span
+                style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
-            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <div class="card-inner-box"
+              style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 0.84rem; font-weight: 600;">Easy Anti-Cheat</span>
-              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
+              <span
+                style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
-            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <div class="card-inner-box"
+              style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 0.84rem; font-weight: 600;">BattlEye</span>
-              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
+              <span
+                style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
-            <div class="card-inner-box" style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <div class="card-inner-box"
+              style="border-radius: var(--radius-sm); padding: 0.75rem 1rem; display: flex; justify-content: space-between; align-items: center;">
               <span style="font-size: 0.84rem; font-weight: 600;">Mobile BR Mods</span>
-              <span style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
+              <span
+                style="color: var(--accent-emerald); font-family: var(--font-mono); font-weight: 700; font-size: 0.74rem;">UNDETECTED</span>
             </div>
           </div>
         </div>
 
         <!-- Loader Download Banner -->
-        <div class="card" style="padding: 1.35rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div class="card"
+          style="padding: 1.35rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
           <div style="display: flex; align-items: center; gap: 1rem;">
             <div class="hud-stat-icon-wrap cyan" style="width: 44px; height: 44px;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
             </div>
             <div>
               <h4 style="margin-bottom: 0.18rem;">Official White X Cheat Loader (v4.8.2)</h4>
@@ -317,7 +427,8 @@
               </p>
             </div>
           </div>
-          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm" style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
+          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm"
+            style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
             Download Loader (.exe)
           </button>
         </div>
@@ -325,10 +436,15 @@
 
       <!-- TAB 2: MY KEYS & FILES -->
       <div id="tab-pane-keys" class="tab-pane-content" style="display:none;">
-        <div class="card" style="padding: 1.35rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <div class="card"
+          style="padding: 1.35rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
           <div style="display: flex; align-items: center; gap: 1rem;">
             <div class="hud-stat-icon-wrap cyan" style="width: 44px; height: 44px;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
             </div>
             <div>
               <h4 style="margin-bottom: 0.18rem;">Official White X Cheat Loader (v4.8.2)</h4>
@@ -337,19 +453,26 @@
               </p>
             </div>
           </div>
-          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm" style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
+          <button type="button" onclick="triggerLoaderDownload()" class="btn btn-outline btn-sm"
+            style="border-color: var(--accent-cyan); color: var(--accent-cyan);">
             Download Loader (.exe)
           </button>
         </div>
 
         <div class="card" style="padding: 1.85rem; margin-bottom: 2rem;">
-          <div class="section-head" style="margin-bottom: 1.25rem;">
+          <div class="section-head" style="margin-bottom: 1rem;">
             <div>
               <span class="section-eyebrow">License Vault</span>
-              <h3>Active License Keys &amp; Files</h3>
-              <p style="font-size: 0.86rem; color: var(--text-muted);">All purchased keys and loader files in one view. Pending orders refresh every 10s.</p>
+              <h3>Active &amp; Expired License Keys</h3>
+              <p style="font-size: 0.86rem; color: var(--text-muted);">Live duration timers start from key creation and clearly mark expired keys.</p>
             </div>
             <a href="/products.html" class="btn btn-primary btn-sm">+ Buy New Key</a>
+          </div>
+
+          <div id="keys-filter-bar" class="wx-keys-filter-bar">
+            <button type="button" class="wx-keys-filter-btn active" data-filter="all" onclick="setKeysFilter('all')">All Keys (<span id="count-filter-all">0</span>)</button>
+            <button type="button" class="wx-keys-filter-btn" data-filter="active" onclick="setKeysFilter('active')">Active (<span id="count-filter-active">0</span>)</button>
+            <button type="button" class="wx-keys-filter-btn is-exp-tab" data-filter="expired" onclick="setKeysFilter('expired')">Expired Keys (<span id="count-filter-expired">0</span>)</button>
           </div>
 
           <div id="keys-container">
@@ -363,11 +486,13 @@
       <!-- TAB 3: DEPOSIT & WALLET -->
       <div id="tab-pane-deposit" class="tab-pane-content" style="display:none;">
         <div class="card" style="padding: 1.85rem; margin-bottom: 2rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--bg-card-border);">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.25rem; margin-bottom: 1.5rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--bg-card-border);">
             <div>
               <span class="section-eyebrow">Store Credit</span>
               <h3 style="margin-bottom: 0.25rem;">Wallet Balance &amp; Deposits</h3>
-              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Add funds via local wallets, UPI, or crypto for instant 1-click purchases.</p>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Add funds via local wallets, UPI, or
+                crypto for instant 1-click purchases.</p>
             </div>
             <a href="/wallet.html" class="btn btn-primary btn-glow">
               Open Full Wallet Page
@@ -390,14 +515,17 @@
           </div>
 
           <h4 style="font-size: 0.92rem; margin-bottom: 0.85rem;">Supported Payment Gateways</h4>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; text-align: center;">
               <div style="font-weight: 700; color: var(--text-main);">eSewa / Khalti</div>
-              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Nepal QR / Mobile Wallet</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Nepal QR / Mobile Wallet
+              </div>
             </div>
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; text-align: center;">
               <div style="font-weight: 700; color: var(--text-main);">UPI / GPay / PhonePe</div>
-              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Direct India UPI Transfer</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Direct India UPI Transfer
+              </div>
             </div>
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; text-align: center;">
               <div style="font-weight: 700; color: var(--text-main);">USDT / Binance</div>
@@ -414,11 +542,13 @@
       <!-- TAB 6: PROFILE & RESELLER API -->
       <div id="tab-pane-profile" class="tab-pane-content" style="display:none;">
         <div class="card" style="padding: 1.85rem; margin-bottom: 1.75rem;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--bg-card-border); flex-wrap: wrap; gap: 0.75rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--bg-card-border); flex-wrap: wrap; gap: 0.75rem;">
             <div>
               <span class="section-eyebrow">Account</span>
               <h3 style="margin-bottom: 0.2rem;">Profile &amp; Security Settings</h3>
-              <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">Update your display alias, contact phone, and password.</p>
+              <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">Update your display alias, contact
+                phone, and password.</p>
             </div>
             <button type="button" onclick="openProfileModal()" class="btn btn-outline btn-sm">Open Modal</button>
           </div>
@@ -434,22 +564,27 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="dash-inline-email">Registered Email (Permanent)</label>
-              <input type="email" id="dash-inline-email" class="form-input" readonly disabled style="opacity: 0.65; cursor: not-allowed;">
+              <input type="email" id="dash-inline-email" class="form-input" readonly disabled
+                style="opacity: 0.65; cursor: not-allowed;">
             </div>
 
-            <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.35rem;">
-              <h4 style="color: var(--accent-cyan); font-size: 0.92rem; margin-bottom: 0.85rem;">Change Password (Optional)</h4>
+            <div class="card-inner-box"
+              style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.35rem;">
+              <h4 style="color: var(--accent-cyan); font-size: 0.92rem; margin-bottom: 0.85rem;">Change Password
+                (Optional)</h4>
               <div class="form-group">
                 <label class="form-label" for="dash-inline-curr-pass">Current Password</label>
                 <input type="password" id="dash-inline-curr-pass" class="form-input" placeholder="Current password">
               </div>
               <div class="form-group">
                 <label class="form-label" for="dash-inline-new-pass">New Password</label>
-                <input type="password" id="dash-inline-new-pass" class="form-input" placeholder="Min. 6 characters" minlength="6">
+                <input type="password" id="dash-inline-new-pass" class="form-input" placeholder="Min. 6 characters"
+                  minlength="6">
               </div>
               <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="dash-inline-conf-pass">Confirm New Password</label>
-                <input type="password" id="dash-inline-conf-pass" class="form-input" placeholder="Repeat new password" minlength="6">
+                <input type="password" id="dash-inline-conf-pass" class="form-input" placeholder="Repeat new password"
+                  minlength="6">
               </div>
             </div>
 
@@ -459,12 +594,16 @@
 
         <!-- Reseller API & Automation Portal Section -->
         <div id="sec-reseller-api" class="card" style="display: none; padding: 1.85rem; margin-bottom: 2rem;">
-          <div id="res-portal-disabled-banner" style="display: none; background: var(--danger-soft); border: 1px solid var(--danger); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; color: var(--danger); font-size: 0.88rem;">
+          <div id="res-portal-disabled-banner"
+            style="display: none; background: var(--danger-soft); border: 1px solid var(--danger); border-radius: var(--radius-md); padding: 1rem 1.25rem; margin-bottom: 1.5rem; color: var(--danger); font-size: 0.88rem;">
             <div style="font-weight: 700; margin-bottom: 0.25rem;">Personal API Access Paused by Administrator</div>
-            <div>Your reseller API key is temporarily paused. Key generation API requests will return <code>403 Forbidden</code> until re-enabled by support.</div>
+            <div>Your reseller API key is temporarily paused. Key generation API requests will return
+              <code>403 Forbidden</code> until re-enabled by support.
+            </div>
           </div>
 
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
             <div>
               <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; flex-wrap: wrap;">
                 <h3 style="margin: 0;">Reseller API &amp; Developer Portal</h3>
@@ -474,37 +613,47 @@
                 Automate key fulfillment from your website, Telegram bot, or Discord server at wholesale rates.
               </p>
             </div>
-            <div id="res-portal-balance-tag" class="badge" style="padding: 0.45rem 0.9rem; color: var(--accent-cyan); border-color: rgba(34,211,238,0.3); background: var(--accent-cyan-soft);">
+            <div id="res-portal-balance-tag" class="badge"
+              style="padding: 0.45rem 0.9rem; color: var(--accent-cyan); border-color: rgba(34,211,238,0.3); background: var(--accent-cyan-soft);">
               Wholesale Balance: NPR 0.00
             </div>
           </div>
 
           <!-- 1. API Credentials -->
           <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; align-items: end;">
+            <div
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; align-items: end;">
               <div>
                 <label class="form-label">Private API Key</label>
                 <div style="display: flex; gap: 0.4rem;">
-                  <input type="password" id="res-dash-api-key" readonly value="..." class="form-input" style="flex: 1; font-family: var(--font-mono); color: var(--accent-cyan);">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibilityDashboard()" id="btn-show-hide-key" title="Show/Hide">Show</button>
-                  <button type="button" class="btn btn-primary btn-sm" onclick="copyResellerApiKey()" id="btn-copy-res-key">Copy</button>
+                  <input type="password" id="res-dash-api-key" readonly value="..." class="form-input"
+                    style="flex: 1; font-family: var(--font-mono); color: var(--accent-cyan);">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="toggleApiKeyVisibilityDashboard()"
+                    id="btn-show-hide-key" title="Show/Hide">Show</button>
+                  <button type="button" class="btn btn-primary btn-sm" onclick="copyResellerApiKey()"
+                    id="btn-copy-res-key">Copy</button>
                 </div>
               </div>
               <div>
                 <label class="form-label">Key Generation Endpoint (POST)</label>
                 <div style="display: flex; gap: 0.4rem;">
-                  <input type="text" id="res-dash-endpoint-url" readonly value="" class="form-input" style="flex: 1; font-family: var(--font-mono); font-size: 0.82rem;">
-                  <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerEndpoint()">Copy URL</button>
-                  <button type="button" class="btn btn-outline btn-sm" onclick="regenerateResellerApiKeyFromDashboard()" style="border-color: var(--danger); color: var(--danger);">Rotate</button>
+                  <input type="text" id="res-dash-endpoint-url" readonly value="" class="form-input"
+                    style="flex: 1; font-family: var(--font-mono); font-size: 0.82rem;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerEndpoint()">Copy
+                    URL</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="regenerateResellerApiKeyFromDashboard()"
+                    style="border-color: var(--danger); color: var(--danger);">Rotate</button>
                 </div>
               </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--bg-card-border); font-size: 0.78rem;">
+            <div
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--bg-card-border); font-size: 0.78rem;">
               <div>
                 <span style="color: var(--text-dim);">Auth Header:</span><br>
                 <code style="color: var(--accent-cyan);">X-API-Key: wx_live_...</code>
-                <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerHeader()" style="padding: 1px 6px; font-size: 0.7rem; margin-left: 4px;">Copy</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyResellerHeader()"
+                  style="padding: 1px 6px; font-size: 0.7rem; margin-left: 4px;">Copy</button>
               </div>
               <div>
                 <span style="color: var(--text-dim);">Content-Type:</span><br>
@@ -523,12 +672,16 @@
 
           <!-- 2. Products & Plan IDs -->
           <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
               <div>
                 <h4 style="margin: 0 0 0.25rem 0;">Available Products &amp; Plan IDs</h4>
-                <p style="font-size: 0.78rem; color: var(--text-dim); margin: 0;">Pass <code>plan_id</code> in your <code>POST /api/v1/reseller/create-key</code> payload.</p>
+                <p style="font-size: 0.78rem; color: var(--text-dim); margin: 0;">Pass <code>plan_id</code> in your
+                  <code>POST /api/v1/reseller/create-key</code> payload.
+                </p>
               </div>
-              <input type="text" id="res-catalog-search" class="form-input" placeholder="Filter product or plan..." style="width: 220px; height: 36px; font-size: 0.8rem;" oninput="filterResellerCatalogTable()">
+              <input type="text" id="res-catalog-search" class="form-input" placeholder="Filter product or plan..."
+                style="width: 220px; height: 36px; font-size: 0.8rem;" oninput="filterResellerCatalogTable()">
             </div>
 
             <div class="table-responsive" style="max-height: 280px; overflow-y: auto;">
@@ -544,7 +697,10 @@
                   </tr>
                 </thead>
                 <tbody id="res-catalog-tbody">
-                  <tr><td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">Loading product and plan catalog...</td></tr>
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-dim);">Loading product
+                      and plan catalog...</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -553,9 +709,11 @@
           <!-- 3. Interactive Tester -->
           <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
             <h4 style="margin: 0 0 0.3rem 0;">Interactive API Key Generator</h4>
-            <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0 0 1rem 0;">Test live key issuance directly from your browser using your wholesale balance.</p>
+            <p style="font-size: 0.8rem; color: var(--text-dim); margin: 0 0 1rem 0;">Test live key issuance directly
+              from your browser using your wholesale balance.</p>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
+            <div
+              style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: end;">
               <div>
                 <label class="form-label">Product &amp; Plan</label>
                 <select id="res-test-plan-select" class="form-select" onchange="updateResellerTestPricePreview()">
@@ -572,36 +730,48 @@
                 </select>
               </div>
               <div>
-                <div id="res-test-price-tag" style="font-size: 0.88rem; color: var(--accent-emerald); font-weight: 700; height: 40px; display: flex; align-items: center;">
+                <div id="res-test-price-tag"
+                  style="font-size: 0.88rem; color: var(--accent-emerald); font-weight: 700; height: 40px; display: flex; align-items: center;">
                   Wholesale: NPR 0.00
                 </div>
               </div>
               <div>
-                <button type="button" id="btn-exec-res-api-test" class="btn btn-primary btn-block" onclick="executeResellerApiTestKey()">
+                <button type="button" id="btn-exec-res-api-test" class="btn btn-primary btn-block"
+                  onclick="executeResellerApiTestKey()">
                   Generate Key via API
                 </button>
               </div>
             </div>
 
-            <div id="res-test-result-box" class="card-inner-box" style="display: none; margin-top: 1rem; padding: 1rem; border-color: var(--accent-emerald) !important; border-radius: var(--radius-sm);">
-              <div style="font-size: 0.82rem; color: var(--accent-emerald); font-weight: 700; margin-bottom: 0.4rem;">API Key Generated</div>
-              <div id="res-test-result-keys" style="font-family: var(--font-mono); font-size: 1rem; word-break: break-all;"></div>
+            <div id="res-test-result-box" class="card-inner-box"
+              style="display: none; margin-top: 1rem; padding: 1rem; border-color: var(--accent-emerald) !important; border-radius: var(--radius-sm);">
+              <div style="font-size: 0.82rem; color: var(--accent-emerald); font-weight: 700; margin-bottom: 0.4rem;">
+                API Key Generated</div>
+              <div id="res-test-result-keys"
+                style="font-family: var(--font-mono); font-size: 1rem; word-break: break-all;"></div>
             </div>
           </div>
 
           <!-- 4. Code Snippets -->
           <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
               <div style="font-size: 0.88rem; font-weight: 700;">Integration Examples</div>
               <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('curl')" id="tab-btn-curl" style="background: var(--primary); color: #fff;">cURL</button>
-                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('python')" id="tab-btn-python">Python</button>
-                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('node')" id="tab-btn-node">Node.js</button>
-                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('php')" id="tab-btn-php">PHP</button>
-                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('bot')" id="tab-btn-bot">Bot Example</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('curl')"
+                  id="tab-btn-curl" style="background: var(--primary); color: #fff;">cURL</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('python')"
+                  id="tab-btn-python">Python</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('node')"
+                  id="tab-btn-node">Node.js</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('php')"
+                  id="tab-btn-php">PHP</button>
+                <button type="button" class="btn btn-sm res-code-tab" onclick="switchResellerCodeTab('bot')"
+                  id="tab-btn-bot">Bot Example</button>
               </div>
             </div>
-            <pre id="res-code-snippet-pre" style="background: #05070c; color: #7dd3fc; padding: 1rem; border-radius: var(--radius-sm); font-size: 0.78rem; overflow-x: auto; margin: 0; line-height: 1.5; font-family: var(--font-mono);"></pre>
+            <pre id="res-code-snippet-pre"
+              style="background: #05070c; color: #7dd3fc; padding: 1rem; border-radius: var(--radius-sm); font-size: 0.78rem; overflow-x: auto; margin: 0; line-height: 1.5; font-family: var(--font-mono);"></pre>
           </div>
 
           <!-- 5. Recent API Logs -->
@@ -619,7 +789,10 @@
                 </tr>
               </thead>
               <tbody id="res-api-logs-tbody">
-                <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading API key history...</td></tr>
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading API key
+                    history...</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -630,7 +803,8 @@
       <div id="tab-pane-referrals" class="tab-pane-content" style="display:none;">
         <div id="sec-referrals" class="card" style="padding: 1.85rem; margin-bottom: 2rem;">
           <div class="refer-offer-hero" style="margin-bottom: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
+            <div
+              style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.25rem;">
               <div>
                 <span id="ref-reward-tag" class="badge badge-undetected" style="margin-bottom: 0.6rem;">
                   DOUBLE WALLET BONUS ACTIVE
@@ -639,7 +813,9 @@
                   Give NPR 50, Get NPR 50 Wallet Balance
                 </h2>
                 <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0; max-width: 660px;">
-                  Share your referral code or invite link. When your friend registers and completes their first store purchase, <strong style="color: var(--accent-emerald);">both accounts receive instant wallet credit</strong>.
+                  Share your referral code or invite link. When your friend registers and completes their first store
+                  purchase, <strong style="color: var(--accent-emerald);">both accounts receive instant wallet
+                    credit</strong>.
                 </p>
               </div>
               <div id="ref-quota-pill" class="badge badge-undetected" style="padding: 0.45rem 0.9rem;">
@@ -650,27 +826,37 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
               <div class="refer-step-box">
                 <div style="font-weight: 700; color: var(--accent-cyan); font-size: 0.9rem;">1. Share Code or Link</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Send your referral code or registration URL to friends.</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Send your referral code
+                  or registration URL to friends.</div>
               </div>
               <div class="refer-step-box">
-                <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">2. Friend Purchases Any Key</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Your friend registers and places their first order.</div>
+                <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;">2. Friend Purchases Any Key
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Your friend registers
+                  and places their first order.</div>
               </div>
               <div class="refer-step-box">
-                <div style="font-weight: 700; color: var(--accent-emerald); font-size: 0.9rem;">3. Both Receive Credit</div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Bonus NPR credits unlock automatically for both wallets.</div>
+                <div style="font-weight: 700; color: var(--accent-emerald); font-size: 0.9rem;">3. Both Receive Credit
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">Bonus NPR credits unlock
+                  automatically for both wallets.</div>
               </div>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem;">
-              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-emerald); text-transform: uppercase; font-weight: 700; margin-bottom: 0.5rem;">
+              <div
+                style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-emerald); text-transform: uppercase; font-weight: 700; margin-bottom: 0.5rem;">
                 Your Referral Code
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <input type="text" id="dash-ref-code" readonly value="..." class="form-input" style="flex: 1; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; letter-spacing: 2px; text-align: center; color: var(--accent-emerald); cursor: pointer;" onclick="copyReferralCode()">
-                <button type="button" id="btn-copy-ref-code" class="btn btn-success btn-sm" onclick="copyReferralCode()">Copy</button>
+                <input type="text" id="dash-ref-code" readonly value="..." class="form-input"
+                  style="flex: 1; font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; letter-spacing: 2px; text-align: center; color: var(--accent-emerald); cursor: pointer;"
+                  onclick="copyReferralCode()">
+                <button type="button" id="btn-copy-ref-code" class="btn btn-success btn-sm"
+                  onclick="copyReferralCode()">Copy</button>
               </div>
               <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.45rem;">
                 Friend enters this code during registration.
@@ -678,38 +864,59 @@
             </div>
 
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem;">
-              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; margin-bottom: 0.5rem;">
+              <div
+                style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700; margin-bottom: 0.5rem;">
                 Direct Invite Link
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center;">
-                <input type="text" id="dash-ref-link" readonly value="..." class="form-input" style="flex: 1; font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-cyan); cursor: pointer;" onclick="copyReferralLink()">
-                <button type="button" id="btn-copy-ref-link" class="btn btn-outline btn-sm" onclick="copyReferralLink()">Copy</button>
+                <input type="text" id="dash-ref-link" readonly value="..." class="form-input"
+                  style="flex: 1; font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-cyan); cursor: pointer;"
+                  onclick="copyReferralLink()">
+                <button type="button" id="btn-copy-ref-link" class="btn btn-outline btn-sm"
+                  onclick="copyReferralLink()">Copy</button>
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center; margin-top: 0.65rem; flex-wrap: wrap;">
                 <span style="font-size: 0.74rem; color: var(--text-dim); font-weight: 600;">Share:</span>
-                <a id="ref-share-wa" href="#" target="_blank" class="btn btn-outline btn-sm" style="padding: 3px 10px; font-size: 0.74rem; border-color: #25d366; color: #25d366;">WhatsApp</a>
-                <a id="ref-share-tg" href="#" target="_blank" class="btn btn-outline btn-sm" style="padding: 3px 10px; font-size: 0.74rem; border-color: #0088cc; color: #38bdf8;">Telegram</a>
+                <a id="ref-share-wa" href="#" target="_blank" class="btn btn-outline btn-sm"
+                  style="padding: 3px 10px; font-size: 0.74rem; border-color: #25d366; color: #25d366;">WhatsApp</a>
+                <a id="ref-share-tg" href="#" target="_blank" class="btn btn-outline btn-sm"
+                  style="padding: 3px 10px; font-size: 0.74rem; border-color: #0088cc; color: #38bdf8;">Telegram</a>
               </div>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1rem 1.2rem;">
-              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Monthly Limit</div>
-              <div id="stat-ref-month" style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem;">1 Person / Month</div>
-              <div id="stat-ref-remaining" style="font-size: 0.74rem; color: var(--accent-emerald); margin-top: 0.2rem;">1 remaining</div>
+              <div
+                style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">
+                Monthly Limit</div>
+              <div id="stat-ref-month"
+                style="font-family: var(--font-heading); font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem;">1
+                Person / Month</div>
+              <div id="stat-ref-remaining"
+                style="font-size: 0.74rem; color: var(--accent-emerald); margin-top: 0.2rem;">1 remaining</div>
             </div>
 
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1rem 1.2rem;">
-              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Total Bonus Earned</div>
-              <div id="stat-ref-earned" style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--accent-emerald); font-weight: 700; margin-top: 0.25rem;">NPR 0.00</div>
+              <div
+                style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">
+                Total Bonus Earned</div>
+              <div id="stat-ref-earned"
+                style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--accent-emerald); font-weight: 700; margin-top: 0.25rem;">
+                NPR 0.00</div>
               <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.2rem;">Credited automatically</div>
             </div>
 
             <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1rem 1.2rem;">
-              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Friends Referred</div>
-              <div id="stat-ref-total" style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--primary); font-weight: 700; margin-top: 0.25rem;">0 Players</div>
-              <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.2rem;">All-time completed referrals</div>
+              <div
+                style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">
+                Friends Referred</div>
+              <div id="stat-ref-total"
+                style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--primary); font-weight: 700; margin-top: 0.25rem;">
+                0 Players</div>
+              <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.2rem;">All-time completed referrals
+              </div>
             </div>
           </div>
 
@@ -726,7 +933,10 @@
                 </tr>
               </thead>
               <tbody id="referral-history-tbody">
-                <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading referral records...</td></tr>
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 1.5rem; color: var(--text-dim);">Loading referral
+                    records...</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -740,7 +950,8 @@
             <div>
               <span class="section-eyebrow">Purchases</span>
               <h3>Order History</h3>
-              <p style="font-size: 0.86rem; color: var(--text-muted);">Complete record of orders and license allocations.</p>
+              <p style="font-size: 0.86rem; color: var(--text-muted);">Complete record of orders and license
+                allocations.</p>
             </div>
           </div>
 
@@ -758,7 +969,10 @@
                 </tr>
               </thead>
               <tbody id="orders-table-body">
-                <tr><td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">Loading orders...</td></tr>
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-dim);">Loading orders...
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -855,7 +1069,7 @@
       const balInr = balUsd * inrRate;
 
       const depNpr = document.getElementById('deposit-bal-npr');
-      if (depNpr) depNpr.textContent = `NPR ${balNpr.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      if (depNpr) depNpr.textContent = `NPR ${balNpr.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const depUsd = document.getElementById('deposit-bal-usd');
       if (depUsd) depUsd.textContent = `$${balUsd.toFixed(2)}`;
       const depInr = document.getElementById('deposit-bal-inr');
@@ -1105,8 +1319,15 @@
 
         const deliveredOrders = orders.filter(o => o.license_keys && o.license_keys.length > 0);
         let totalDeliveredKeys = 0;
+        let activeKeyCardsCount = 0;
+        let expiredKeyCardsCount = 0;
         deliveredOrders.forEach(o => {
           totalDeliveredKeys += (o.license_keys ? o.license_keys.length : 1);
+          const createdIso = o.key_created_at || o.delivery_delivered_at || o.delivery_created_at || o.created_at;
+          const expIso = o.expires_at || o.delivery_expires_at || (typeof computeClientKeyExpiryIso === 'function' ? computeClientKeyExpiryIso(createdIso, o.days, o.duration_type) : null);
+          const expired = Boolean(o.is_expired || (expIso && new Date(expIso).getTime() <= Date.now()));
+          if (expired) expiredKeyCardsCount++;
+          else activeKeyCardsCount++;
         });
         const tabKeysBadge = document.getElementById('tab-count-keys');
         if (tabKeysBadge) tabKeysBadge.textContent = totalDeliveredKeys;
@@ -1115,7 +1336,11 @@
         if (statKeysCount) statKeysCount.textContent = totalDeliveredKeys;
 
         const overviewKeysCount = document.getElementById('overview-keys-count');
-        if (overviewKeysCount) overviewKeysCount.textContent = `${totalDeliveredKeys} Key${totalDeliveredKeys === 1 ? '' : 's'}`;
+        if (overviewKeysCount) {
+          overviewKeysCount.textContent = expiredKeyCardsCount > 0
+            ? `${activeKeyCardsCount} Active · ${expiredKeyCardsCount} Expired`
+            : `${totalDeliveredKeys} Key${totalDeliveredKeys === 1 ? '' : 's'}`;
+        }
 
         if (deliveredOrders.length === 0 && pendingOrderIds.size === 0) {
           keysContainer.innerHTML = `
@@ -1125,26 +1350,36 @@
             </div>
           `;
         } else {
-          let html = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">';
+          let html = '<div id="keys-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem;">';
 
           deliveredOrders.forEach(o => {
-            const expiry = o.delivery_expires_at ? formatDate(o.delivery_expires_at) : 'N/A';
+            const keyCreatedIso = o.key_created_at || o.delivery_delivered_at || o.delivery_created_at || o.created_at;
+            const expIso = o.expires_at || o.delivery_expires_at || (typeof computeClientKeyExpiryIso === 'function' ? computeClientKeyExpiryIso(keyCreatedIso, o.days, o.duration_type) : null);
+            const isExpired = Boolean(o.is_expired || (expIso && new Date(expIso).getTime() <= Date.now()));
+            const expiry = expIso ? formatDate(expIso) : 'Lifetime / N/A';
             const instructions = getUsageInstructions(o.product_name);
             const durCount = parseInt(o.days, 10) || 1;
             const isHours = (o.duration_type || '').toLowerCase() === 'hours' || (o.duration_type || '').toLowerCase() === 'hour';
             const durLabel = isHours ? `${durCount} Hour${durCount === 1 ? '' : 's'}` : `${durCount} Day${durCount === 1 ? '' : 's'}`;
+            const timerWidget = typeof buildKeyTimerBoxHtml === 'function'
+              ? buildKeyTimerBoxHtml(keyCreatedIso, expIso, o.product_id)
+              : '';
             html += `
-              <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; gap: 0.5rem;">
+              <div class="card-inner-box ${isExpired ? 'wx-key-card-expired' : ''}" data-wx-key-card="1" data-wx-key-status="${isExpired ? 'expired' : 'active'}" style="border-radius: var(--radius-md); padding: 1.25rem;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; gap: 0.5rem; flex-wrap: wrap;">
                   <strong style="color: var(--text-main); font-size: 1.05rem;">${escapeHtml(o.product_name)}</strong>
-                  <span class="badge badge-undetected">${escapeHtml(o.plan_name)} (${durLabel})</span>
+                  <div style="display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap;">
+                    <span class="badge badge-undetected">${escapeHtml(o.plan_name)} (${durLabel})</span>
+                    <span class="badge ${isExpired ? 'badge-danger' : 'badge-undetected'}" data-wx-card-status-badge style="font-size: 0.68rem;">${isExpired ? 'EXPIRED KEY' : 'ACTIVE'}</span>
+                  </div>
                 </div>
-                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.65rem;">
-                  <span>Expires: ${expiry}</span>
-                  <span>Cost: $${o.delivery_total_cost ? parseFloat(o.delivery_total_cost).toFixed(2) : 'N/A'}</span>
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-dim); margin-bottom: 0.45rem;">
+                  <span>${isExpired ? 'Expired:' : 'Expires:'} ${expiry}</span>
+                  <span>Keys: ${o.license_keys.length} · Cost: $${o.delivery_total_cost ? parseFloat(o.delivery_total_cost).toFixed(2) : parseFloat(o.amount_usd || 0).toFixed(2)}</span>
                 </div>
+                ${timerWidget}
                 <div style="margin: 0.85rem 0;">
-                  <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 0.3rem;">LICENSE KEY</div>
+                  <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 0.3rem;">LICENSE KEY${o.license_keys.length > 1 ? ` (1/${o.license_keys.length})` : ''}</div>
                   <div class="license-key-pill" style="width: 100%; justify-content: space-between; cursor: pointer;" onclick="copyToClipboard('${escapeHtml(o.license_keys[0])}')">
                     <span style="font-family: var(--font-mono); font-size: 0.88rem; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(o.license_keys[0])}</span>
                     <span style="font-size: 0.72rem; color: var(--primary);">COPY</span>
@@ -1244,6 +1479,14 @@
 
           html += '</div>';
           keysContainer.innerHTML = html;
+          updateDashboardKeyFilterCounts();
+          applyKeysFilter();
+          if (typeof startLiveKeyTimers === 'function') {
+            startLiveKeyTimers(() => {
+              updateDashboardKeyFilterCounts();
+              applyKeysFilter();
+            });
+          }
         }
 
         if (orders.length === 0) {
@@ -1257,8 +1500,16 @@
             if (o.status === 'rejected') statusBadge = `<span class="badge badge-danger" title="${escapeHtml(o.reject_reason || '')}">Rejected</span>`;
             if (o.status === 'pending_delivery') statusBadge = '<span class="badge badge-warning">Preparing</span>';
 
+            const keyCreatedIso = o.key_created_at || o.delivery_delivered_at || o.delivery_created_at || o.created_at;
+            const expIso = o.expires_at || o.delivery_expires_at || (typeof computeClientKeyExpiryIso === 'function' ? computeClientKeyExpiryIso(keyCreatedIso, o.days, o.duration_type) : null);
+            const isExpired = Boolean(o.is_expired || (expIso && new Date(expIso).getTime() <= Date.now()));
+
             let deliveryBadge = '';
-            if (o.delivery_display_status === 'delivered') deliveryBadge = '<span class="badge badge-undetected">Delivered</span>';
+            if (o.delivery_display_status === 'delivered') {
+              deliveryBadge = isExpired
+                ? '<span class="badge badge-danger">Key Expired</span>'
+                : '<span class="badge badge-undetected">Delivered</span>';
+            }
             else if (o.delivery_display_status === 'pending') deliveryBadge = '<span class="badge badge-warning">Pending</span>';
             else if (o.delivery_display_status === 'failed') deliveryBadge = '<span class="badge badge-danger">Failed</span>';
             else if (o.delivery_display_status === 'flagged') deliveryBadge = '<span class="badge badge-danger">Flagged</span>';
@@ -1283,6 +1534,43 @@
       } catch (err) {
         console.error('Dashboard load error:', err);
       }
+    }
+
+    let currentKeysFilter = 'all';
+    function setKeysFilter(filter) {
+      currentKeysFilter = filter || 'all';
+      document.querySelectorAll('#keys-filter-bar .wx-keys-filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-filter') === currentKeysFilter);
+      });
+      applyKeysFilter();
+    }
+    window.setKeysFilter = setKeysFilter;
+
+    function updateDashboardKeyFilterCounts() {
+      const cards = Array.from(document.querySelectorAll('[data-wx-key-card]'));
+      const total = cards.length;
+      const expired = cards.filter(c => c.getAttribute('data-wx-key-status') === 'expired').length;
+      const active = total - expired;
+      const allEl = document.getElementById('count-filter-all');
+      const actEl = document.getElementById('count-filter-active');
+      const expEl = document.getElementById('count-filter-expired');
+      if (allEl) allEl.textContent = String(total);
+      if (actEl) actEl.textContent = String(active);
+      if (expEl) expEl.textContent = String(expired);
+      const ovEl = document.getElementById('overview-keys-count');
+      if (ovEl && total > 0) {
+        ovEl.textContent = expired > 0 ? `${active} Active · ${expired} Expired` : `${total} Key${total === 1 ? '' : 's'}`;
+      }
+    }
+
+    function applyKeysFilter() {
+      const cards = Array.from(document.querySelectorAll('[data-wx-key-card]'));
+      cards.forEach(c => {
+        const st = c.getAttribute('data-wx-key-status');
+        if (currentKeysFilter === 'all') c.style.display = '';
+        else if (currentKeysFilter === 'active') c.style.display = st === 'active' ? '' : 'none';
+        else if (currentKeysFilter === 'expired') c.style.display = st === 'expired' ? '' : 'none';
+      });
     }
 
     function startDeliveryPolling() {
@@ -1785,4 +2073,5 @@
     }
   </script>
 </body>
+
 </html>

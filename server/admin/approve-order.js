@@ -1,7 +1,7 @@
 import { getClient } from '../../lib/db.js';
 import { getAuthAdmin } from '../../lib/auth.js';
 import { notifyOrderApproved } from '../../lib/discord.js';
-import { deliverOrder } from '../../services/delivery.js';
+import { deliverOrder, computeKeyExpiryDate } from '../../services/delivery.js';
 import { processReferralRewardOnPurchase } from '../../lib/referral.js';
 
 export default async function handler(req, res) {
@@ -125,8 +125,22 @@ export default async function handler(req, res) {
       }
     }
 
-    // 4. Mark order as approved
+    // 4. Mark order as approved and record delivery expiration timestamp
     await client.query("UPDATE orders SET status = 'approved', reject_reason = NULL WHERE id = $1", [order.id]);
+    if (assignedKey) {
+      const approvedAt = new Date();
+      const expAt = computeKeyExpiryDate(approvedAt, order.days, order.duration_type);
+      await client.query(
+        `INSERT INTO deliveries (order_id, status, keys, unit_price, total_cost, expires_at, delivered_at)
+         VALUES ($1, 'delivered', $2, 0, 0, $3, $4)
+         ON CONFLICT (order_id) DO UPDATE SET
+           status = 'delivered',
+           keys = COALESCE(deliveries.keys, $2),
+           expires_at = COALESCE(deliveries.expires_at, $3),
+           delivered_at = COALESCE(deliveries.delivered_at, $4)`,
+        [order.id, [assignedKey], expAt, approvedAt]
+      ).catch(() => {});
+    }
 
     // Deliver download links for this product
     let downloadLinks = [];

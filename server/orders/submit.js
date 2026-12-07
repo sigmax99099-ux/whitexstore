@@ -20,7 +20,8 @@ export default async function handler(req, res) {
 
   if (!(await requireTurnstileIfEnabled(req, res))) return;
 
-  const { product_id, plan_id, redeem_code } = req.body || {};
+  const { product_id, plan_id, redeem_code, quantity } = req.body || {};
+  const orderQty = Math.max(1, Math.min(50, parseInt(quantity || '1', 10) || 1));
 
   // Check maintenance mode
   try {
@@ -44,6 +45,7 @@ export default async function handler(req, res) {
     const planRes = await client.query(
       `SELECT pl.id as plan_id, pl.plan_name, pl.duration_type, pl.days, pl.price_usd, pl.discount_percent,
               p.id as product_id, p.name as product_name, p.status as product_status,
+              COALESCE(p.fulfillment_mode, 'auto') as fulfillment_mode,
               COALESCE(p.is_in_stock, TRUE) as is_in_stock,
               COALESCE(p.is_maintenance, FALSE) as is_maintenance
        FROM plans pl
@@ -74,14 +76,34 @@ export default async function handler(req, res) {
       return res.status(400).json({ success: false, message: 'This product is currently out of stock. Please check back later.' });
     }
 
+    // If product uses local bulk stock only, ensure sufficient stock exists for requested quantity before debiting
+    if (String(item.fulfillment_mode || 'auto').toLowerCase() === 'bulk_keys') {
+      const stkRes = await client.query(
+        `SELECT COUNT(*)::int as cnt FROM license_keys
+         WHERE product_id = $1 AND status = 'available'
+           AND (plan_id = $2 OR days = $3 OR days IS NULL OR days = 0)`,
+        [product_id, plan_id, parseInt(item.days, 10) || 0]
+      );
+      const availCnt = stkRes.rows[0]?.cnt || 0;
+      if (availCnt < orderQty) {
+        client.release && client.release();
+        return res.status(400).json({
+          success: false,
+          message: availCnt === 0
+            ? 'Out of stock for this plan.'
+            : `Only ${availCnt} key(s) available in stock for this plan.`
+        });
+      }
+    }
+
     // 2. Fetch NPR exchange rate
     const rateRes = await client.query(
       "SELECT setting_value FROM settings WHERE setting_key = 'npr_usd_rate' LIMIT 1"
     );
-    const nprRate = parseFloat(rateRes.rows[0]?.setting_value || '134.50');
+    const nprRate = parseFloat(rateRes.rows[0]?.setting_value || '155.00');
 
-    // 3. Compute final price USD taking into account reseller discounts
-    let finalPriceUsd = parseFloat(item.price_usd) * (1 - parseFloat(item.discount_percent || 0) / 100);
+    // 3. Compute final price USD taking into account reseller discounts and quantity
+    let unitFinalUsd = parseFloat(item.price_usd) * (1 - parseFloat(item.discount_percent || 0) / 100);
 
     if (user.user_type === 'reseller') {
       // Check custom reseller pricing
@@ -90,13 +112,14 @@ export default async function handler(req, res) {
         [user.id, plan_id]
       );
       if (customPriceRes.rows.length > 0) {
-        finalPriceUsd = parseFloat(customPriceRes.rows[0].custom_price_usd);
+        unitFinalUsd = parseFloat(customPriceRes.rows[0].custom_price_usd);
       } else if (parseFloat(user.reseller_discount) > 0) {
-        finalPriceUsd = finalPriceUsd * (1 - parseFloat(user.reseller_discount) / 100);
+        unitFinalUsd = unitFinalUsd * (1 - parseFloat(user.reseller_discount) / 100);
       }
     }
 
-    finalPriceUsd = parseFloat(finalPriceUsd.toFixed(2));
+    unitFinalUsd = parseFloat(unitFinalUsd.toFixed(2));
+    let finalPriceUsd = parseFloat((unitFinalUsd * orderQty).toFixed(2));
 
     // 3b. Validate and Apply Admin Redeem Code if provided
     let appliedCoupon = null;
@@ -200,15 +223,16 @@ export default async function handler(req, res) {
       [newBalance, user.id]
     );
 
-    // 6. Create Order with status 'pending'
+    // 6. Create Order with status 'pending' (safely add quantity column if missing)
+    try { await client.query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS quantity INT DEFAULT 1'); } catch (e) {}
     const orderCode = 'WX-' + crypto.randomBytes(4).toString('hex').toUpperCase();
     let orderRes;
     try {
       orderRes = await client.query(
-        `INSERT INTO orders (order_code, user_id, product_id, plan_id, amount_usd, status, product_name, plan_name)
-         VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7)
-         RETURNING id, order_code, user_id, product_id, plan_id, amount_usd, status, created_at, product_name, plan_name`,
-        [orderCode, user.id, product_id, plan_id, finalPriceUsd, item.product_name, item.plan_name]
+        `INSERT INTO orders (order_code, user_id, product_id, plan_id, amount_usd, status, product_name, plan_name, quantity)
+         VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8)
+         RETURNING id, order_code, user_id, product_id, plan_id, amount_usd, status, created_at, product_name, plan_name, quantity`,
+        [orderCode, user.id, product_id, plan_id, finalPriceUsd, item.product_name, item.plan_name, orderQty]
       );
     } catch (insertErr) {
       if (insertErr.message && (insertErr.message.includes('product_name') || insertErr.message.includes('column'))) {
@@ -225,7 +249,8 @@ export default async function handler(req, res) {
     const order = orderRes.rows[0];
 
     // Record wallet transaction (Debit)
-    const txDescription = `Payment for Order ${orderCode} (${item.product_name} - ${item.plan_name})${appliedCoupon ? ` [Redeem: ${appliedCoupon.code} - Saved $${couponDiscountUsd}]` : ''}`;
+    const qtyLabel = orderQty > 1 ? ` x${orderQty}` : '';
+    const txDescription = `Payment for Order ${orderCode} (${item.product_name} - ${item.plan_name}${qtyLabel})${appliedCoupon ? ` [Redeem: ${appliedCoupon.code} - Saved $${couponDiscountUsd}]` : ''}`;
     await client.query(
       `INSERT INTO wallet_transactions (user_id, type, amount, currency, status, description, order_id)
        VALUES ($1, 'debit', $2, 'NPR', 'approved', $3, $4)`,
@@ -322,6 +347,11 @@ export default async function handler(req, res) {
         order_code: order.order_code,
         product_name: item.product_name,
         plan_name: item.plan_name,
+        quantity: orderQty,
+        days: item.days,
+        duration_type: item.duration_type,
+        delivered_at: deliveryResult.deliveredAt || new Date().toISOString(),
+        expires_at: deliveryResult.expiresAt || null,
         license_key: deliveryResult.keys[0], // First key for immediate display
         license_keys: deliveryResult.keys, // All keys for dashboard
         delivery_id: deliveryResult.deliveryId,
@@ -376,6 +406,9 @@ export default async function handler(req, res) {
         order_code: order.order_code,
         product_name: item.product_name,
         plan_name: item.plan_name,
+        quantity: orderQty,
+        days: item.days,
+        duration_type: item.duration_type,
         license_key: null,
         license_keys: [],
         delivery_id: deliveryResult.deliveryId,
