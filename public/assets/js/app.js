@@ -419,7 +419,9 @@ async function loadRatesAndSettings() {
     if (res.ok) {
       const data = await res.json();
       applySettingsPayload(data);
-      try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) { }
+      if (data && data.success && !data.fallback) {
+        try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) { }
+      }
     }
   } catch (err) {
     console.warn('Could not fetch settings:', err);

@@ -1,22 +1,34 @@
 import { query } from '../lib/db.js';
 
+let _lastGoodSettingsPayload = null;
+
+async function fetchSettingsAndSocialRows() {
+  return Promise.all([
+    query(
+      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key', 'turnstile_entry_gate')"
+    ),
+    query(
+      `SELECT id, platform, title, url, icon, badge, sort_order
+       FROM social_links
+       WHERE is_active = true
+       ORDER BY sort_order ASC, id ASC`
+    ).catch(() => ({ rows: [] }))
+  ]);
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
   }
 
   try {
-    const [settingsRes, socialRes] = await Promise.all([
-      query(
-        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key', 'turnstile_entry_gate')"
-      ),
-      query(
-        `SELECT id, platform, title, url, icon, badge, sort_order
-         FROM social_links
-         WHERE is_active = true
-         ORDER BY sort_order ASC, id ASC`
-      ).catch(() => ({ rows: [] }))
-    ]);
+    let [settingsRes, socialRes] = [[], { rows: [] }];
+    try {
+      [settingsRes, socialRes] = await fetchSettingsAndSocialRows();
+    } catch (firstErr) {
+      await new Promise(r => setTimeout(r, 150));
+      [settingsRes, socialRes] = await fetchSettingsAndSocialRows();
+    }
 
     const settings = {
       whatsapp_number: '+9779800000000',
@@ -86,7 +98,7 @@ export default async function handler(req, res) {
       res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
     }
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       settings,
       rates,
@@ -101,30 +113,50 @@ export default async function handler(req, res) {
       social_links: socialLinks,
       hero_banners: heroBanners,
       maintenance
-    });
+    };
+    _lastGoodSettingsPayload = payload;
+    return res.status(200).json(payload);
   } catch (err) {
     console.error('Settings public fetch error:', err);
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'no-store');
+    }
+    if (_lastGoodSettingsPayload) {
+      return res.status(200).json({ ..._lastGoodSettingsPayload, fallback: true });
+    }
+    const envSiteKey = String(process.env.TURNSTILE_SITE_KEY || '').trim();
+    const envTurnstileOn = Boolean(envSiteKey && process.env.TURNSTILE_SECRET_KEY);
     return res.status(200).json({
       success: true,
+      fallback: true,
       settings: {
-        whatsapp_number: '+9779800000000',
-        npr_usd_rate: '134.50',
-        inr_usd_rate: '84.00',
+        whatsapp_number: '+9779746672469',
+        npr_usd_rate: '155.00',
+        inr_usd_rate: '100.00',
+        npr_inr_rate: '1.60',
+        show_currency_rates_card: 'true',
         min_topup_npr: '200',
-        site_notice: '⚡ Instant 24/7 Auto Delivery Active. Fully undetected on all current game patches!',
+        site_notice: '⚡ Instant 24/7 Automated Key Delivery Active. 100% Undetected on Latest Game Patches.',
         hero_banners_config: '',
-        referral_reward_referrer_npr: '50',
-        referral_reward_referee_npr: '50',
-        referral_monthly_limit: '1',
+        referral_reward_referrer_npr: '30',
+        referral_reward_referee_npr: '20',
+        referral_monthly_limit: '50',
         referral_system_enabled: 'true'
       },
       rates: {
         USD: 1,
-        NPR: 134.50,
-        INR: 84.00
+        NPR: 155,
+        INR: 100,
+        NPR_INR: 1.6
       },
-      whatsapp_number: '+9779800000000',
-      site_notice: '⚡ Instant 24/7 Auto Delivery Active. Fully undetected on all current game patches!',
+      show_currency_rates_card: true,
+      turnstile: {
+        enabled: envTurnstileOn,
+        site_key: envTurnstileOn ? envSiteKey : '',
+        entry_gate: false
+      },
+      whatsapp_number: '+9779746672469',
+      site_notice: '⚡ Instant 24/7 Automated Key Delivery Active. 100% Undetected on Latest Game Patches.',
       social_links: [],
       hero_banners: null,
       maintenance: {
