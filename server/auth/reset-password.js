@@ -1,5 +1,6 @@
 import { query } from '../../lib/db.js';
 import { hashPassword } from '../../lib/auth.js';
+import { requireTurnstileIfEnabled } from '../security/verify.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -7,6 +8,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (!(await requireTurnstileIfEnabled(req, res))) return;
     const { email, token, new_password } = req.body || {};
 
     if (!email || !token || !new_password) {

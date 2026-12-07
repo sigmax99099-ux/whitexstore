@@ -5,6 +5,7 @@ import { callSupplierForKey } from '../../lib/keylicense.js';
 import { notifyNewOrder, notifyOrderDelivered } from '../../lib/discord.js';
 import { deliverOrder } from '../../services/delivery.js';
 import { processReferralRewardOnPurchase } from '../../lib/referral.js';
+import { requireTurnstileIfEnabled } from '../security/verify.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -16,6 +17,8 @@ export default async function handler(req, res) {
   if (!user) {
     return res.status(401).json({ success: false, message: 'Unauthorized. Please log in first.' });
   }
+
+  if (!(await requireTurnstileIfEnabled(req, res))) return;
 
   const { product_id, plan_id, redeem_code } = req.body || {};
 

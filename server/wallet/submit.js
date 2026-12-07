@@ -3,6 +3,7 @@ import { query } from '../../lib/db.js';
 import { getAuthUser } from '../../lib/auth.js';
 import { uploadImage } from '../../lib/cloudinary.js';
 import { notifyWalletTopup } from '../../lib/discord.js';
+import { requireTurnstileIfEnabled } from '../security/verify.js';
 import {
   ensureAutoPayWalletSchema,
   buildCallbackUrl,
@@ -21,6 +22,8 @@ export default async function handler(req, res) {
   if (!user) {
     return res.status(401).json({ success: false, message: 'Unauthorized. Please log in.' });
   }
+
+  if (!(await requireTurnstileIfEnabled(req, res))) return;
 
   try {
     await ensureAutoPayWalletSchema();

@@ -1,6 +1,7 @@
 import { query } from '../../lib/db.js';
 import { comparePassword, hashPassword, signAdminToken, setAuthCookie, getClientIp } from '../../lib/auth.js';
 import { recordFailedAuthPersistent, clearFailedAuthPersistent } from '../../lib/security.js';
+import { requireTurnstileIfEnabled } from '../security/verify.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -8,6 +9,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (!(await requireTurnstileIfEnabled(req, res))) return;
     const { username, password } = req.body || {};
 
     if (!username || !password) {

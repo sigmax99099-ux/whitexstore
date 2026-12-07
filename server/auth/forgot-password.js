@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { query } from '../../lib/db.js';
 import { checkRateLimit, recordLoginAttempt, getClientIp } from '../../lib/auth.js';
 import { notifyPasswordReset } from '../../lib/discord.js';
+import { requireTurnstileIfEnabled } from '../security/verify.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -20,6 +21,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (!(await requireTurnstileIfEnabled(req, res))) return;
     const { email } = req.body || {};
     if (!email) {
       return res.status(400).json({ success: false, message: 'Email address is required.' });

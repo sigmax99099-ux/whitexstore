@@ -10,6 +10,7 @@ import {
 } from '../../lib/auth.js';
 import { generateUniqueReferralCode, validateReferralCode } from '../../lib/referral.js';
 import { sendDiscordEmbed, DISCORD_COLORS } from '../../lib/discord.js';
+import { requireTurnstileIfEnabled } from '../security/verify.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -28,6 +29,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (!(await requireTurnstileIfEnabled(req, res))) return;
     let { name, email, phone, password, referral_code } = req.body || {};
 
     if (!name || !email || !phone || !password) {

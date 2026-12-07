@@ -2415,6 +2415,27 @@ X-API-Key: wx_live_YOUR_KEY</pre>
                 placeholder="Instant 24/7 Auto Delivery Active...">
             </div>
 
+            <h3 style="color: #f97316; margin-bottom: 0.5rem; margin-top: 1.5rem;">Cloudflare Turnstile Human Verification</h3>
+            <div style="background: rgba(249, 115, 22, 0.08); border: 1px solid rgba(249, 115, 22, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1rem; margin-bottom: 1rem;">
+              <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #fff; margin-bottom: 0.35rem;">
+                <input type="checkbox" id="setting-turnstile-enabled">
+                <span>Enable Cloudflare Turnstile on All Verifications (Login, Register, Forgot/Reset Password, Checkout, Add Balance, Admin)</span>
+              </label>
+              <div style="font-size: 0.74rem; color: var(--text-dim); margin-bottom: 0.75rem;">
+                In Cloudflare Dashboard → Turnstile → Add both <code>whitexmods.shop</code> and <code>whitexsttore.vercel.app</code> to Hostnames before enabling.
+              </div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="setting-turnstile-site-key">Turnstile Site Key (Public)</label>
+                  <input type="text" id="setting-turnstile-site-key" class="form-input" placeholder="0x4AAAAAAA...">
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label class="form-label" for="setting-turnstile-secret-key">Turnstile Secret Key (Private)</label>
+                  <input type="password" id="setting-turnstile-secret-key" class="form-input" placeholder="0x4AAAAAAA...">
+                </div>
+              </div>
+            </div>
+
             <h3 style="color: #34d399; margin-bottom: 0.5rem; margin-top: 1.5rem;"><svg width="14" height="14"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;">
@@ -9741,44 +9762,6 @@ X-API-Key: wx_live_YOUR_KEY</pre>
                   class="form-input rp-matrix-input" 
                   data-plan-id="${p.plan_id}" 
                   data-normal-price="${normalVal}" 
-                  value="${valStr}" 
-                  placeholder="${normalVal.toFixed(2)}" 
-                  oninput="onMatrixInputPriceChange(this)"
-                  style="width: 110px; font-weight: 700; color: #38bdf8; text-align: right; padding: 0.45rem 0.6rem; font-size: 0.95rem;"
-                >
-              </div>
-            </td>
-            <td style="text-align: center;" id="rp-badge-cell-${p.plan_id}">
-              ${badgeHtml}
-            </td>
-            <td style="text-align: center;" id="rp-status-cell-${p.plan_id}">
-              ${statusBadge}
-            </td>
-            <td style="text-align: center;">
-              <div style="display: flex; gap: 0.4rem; justify-content: center; align-items: center;">
-                <button type="button" class="btn btn-primary btn-xs" onclick="saveSingleResellerPrice(${p.plan_id})" style="padding: 4px 10px; font-weight: 700;" title="Save price for this plan">
-                   Save
-                </button>
-                <button type="button" class="btn btn-outline btn-xs" onclick="resetSingleResellerPrice(${p.plan_id})" style="padding: 4px 8px; color: var(--danger); border-color: rgba(239,68,68,0.35);" title="Remove override and reset to default store price">
-                  ↺ Reset
-                </button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function filterMatrixRows() {
-      renderMatrixRows();
-    }
-
-    function onMatrixInputPriceChange(inputEl) {
-      const planId = inputEl.dataset.planId;
-      const normalPrice = parseFloat(inputEl.dataset.normalPrice || 0);
-      const valStr = inputEl.value.trim();
-      const customPrice = valStr !== '' && !isNaN(parseFloat(valStr)) ? parseFloat(valStr) : null;
-
       const badgeCell = document.getElementById(`rp-badge-cell-${planId}`);
       if (badgeCell) {
         badgeCell.innerHTML = getPriceDiffBadgeHtml(normalPrice, customPrice);
@@ -10306,6 +10289,13 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           document.getElementById('setting-whatsapp').value = s.whatsapp_number || '+9779800000000';
           document.getElementById('setting-notice').value = s.site_notice || '';
 
+          const tsEnabled = document.getElementById('setting-turnstile-enabled');
+          if (tsEnabled) tsEnabled.checked = s.turnstile_enabled === 'true';
+          const tsSiteKey = document.getElementById('setting-turnstile-site-key');
+          if (tsSiteKey) tsSiteKey.value = s.turnstile_site_key || '';
+          const tsSecretKey = document.getElementById('setting-turnstile-secret-key');
+          if (tsSecretKey) tsSecretKey.value = s.turnstile_secret_key || '';
+
           const refRef = document.getElementById('setting-ref-referrer');
           if (refRef) refRef.value = s.referral_reward_referrer_npr || '50';
           const refFee = document.getElementById('setting-ref-referee');
@@ -10526,6 +10516,9 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         min_topup_npr: document.getElementById('setting-min-topup').value.trim(),
         whatsapp_number: document.getElementById('setting-whatsapp').value.trim(),
         site_notice: document.getElementById('setting-notice').value.trim(),
+        turnstile_enabled: document.getElementById('setting-turnstile-enabled') && document.getElementById('setting-turnstile-enabled').checked ? 'true' : 'false',
+        turnstile_site_key: document.getElementById('setting-turnstile-site-key') ? document.getElementById('setting-turnstile-site-key').value.trim() : '',
+        turnstile_secret_key: document.getElementById('setting-turnstile-secret-key') ? document.getElementById('setting-turnstile-secret-key').value.trim() : '',
         referral_reward_referrer_npr: document.getElementById('setting-ref-referrer') ? document.getElementById('setting-ref-referrer').value.trim() : '50',
         referral_reward_referee_npr: document.getElementById('setting-ref-referee') ? document.getElementById('setting-ref-referee').value.trim() : '50',
         referral_monthly_limit: document.getElementById('setting-ref-limit') ? document.getElementById('setting-ref-limit').value.trim() : '1',
@@ -10547,6 +10540,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         });
         const data = await res.json();
         if (data.success) {
+          try { localStorage.removeItem('wx_cache_settings_v1'); } catch (e) {}
           showToast('Settings saved successfully!', 'success');
           if (payload.maintenance_mode) {
             updateAdminMaintenanceUI(payload.maintenance_mode === 'true');

@@ -1,5 +1,6 @@
 import { query } from '../../lib/db.js';
 import { getAuthAdmin } from '../../lib/auth.js';
+import { invalidateTurnstileCache } from '../security/verify.js';
 
 export default async function handler(req, res) {
   const admin = await getAuthAdmin(req);
@@ -16,6 +17,7 @@ export default async function handler(req, res) {
         settings[r.setting_key] = r.setting_value;
       });
 
+      invalidateTurnstileCache();
       return res.status(200).json({ success: true, settings });
     } catch (err) {
       console.error('Get settings error:', err);
@@ -39,6 +41,7 @@ export default async function handler(req, res) {
         }
       }
 
+      invalidateTurnstileCache();
       return res.status(200).json({
         success: true,
         message: 'Settings updated successfully!'

@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   try {
     const [settingsRes, socialRes] = await Promise.all([
       query(
-        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until')"
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key')"
       ),
       query(
         `SELECT id, platform, title, url, icon, badge, sort_order
@@ -36,7 +36,9 @@ export default async function handler(req, res) {
       maintenance_message: 'We are currently performing scheduled maintenance to upgrade security and server performance. Store orders and instant key deliveries will resume shortly.',
       maintenance_eta: '30 Minutes',
       maintenance_discord: '',
-      maintenance_until: ''
+      maintenance_until: '',
+      turnstile_enabled: 'false',
+      turnstile_site_key: ''
     };
 
     settingsRes.rows.forEach(r => {
@@ -73,6 +75,12 @@ export default async function handler(req, res) {
       until: settings.maintenance_until || ''
     };
 
+    const turnstileSiteKey = String(process.env.TURNSTILE_SITE_KEY || settings.turnstile_site_key || '').trim();
+    const turnstileEnabled = Boolean(
+      (settings.turnstile_enabled === 'true' || Boolean(process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY)) &&
+      turnstileSiteKey
+    );
+
     if (typeof res.setHeader === 'function') {
       res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
     }
@@ -82,6 +90,10 @@ export default async function handler(req, res) {
       settings,
       rates,
       show_currency_rates_card: settings.show_currency_rates_card !== 'false',
+      turnstile: {
+        enabled: turnstileEnabled,
+        site_key: turnstileEnabled ? turnstileSiteKey : ''
+      },
       whatsapp_number: settings.whatsapp_number,
       site_notice: settings.site_notice,
       social_links: socialLinks,

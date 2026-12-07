@@ -7,6 +7,7 @@ import {
   recordLoginAttempt,
   getClientIp
 } from '../../lib/auth.js';
+import { requireTurnstileIfEnabled } from '../security/verify.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -25,6 +26,7 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (!(await requireTurnstileIfEnabled(req, res))) return;
     const { email, password } = req.body || {};
 
     if (!email || !password) {

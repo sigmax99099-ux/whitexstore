@@ -63,6 +63,10 @@ const Store = {
   isCaptchaPassed: false,
   wxVerifyToken: null,
   wxSessionToken: null,
+  turnstile: {
+    enabled: false,
+    siteKey: ''
+  },
   siteSettings: {
     whatsapp_number: '+9779800000000',
     site_notice: '',
@@ -363,6 +367,22 @@ function applySettingsPayload(data) {
   if (data.maintenance) {
     handleMaintenanceMode(data.maintenance);
   }
+  if (data.turnstile) {
+    const prevKey = Store.turnstile.siteKey;
+    const prevEnabled = Store.turnstile.enabled;
+    Store.turnstile = {
+      enabled: Boolean(data.turnstile.enabled && data.turnstile.site_key),
+      siteKey: String(data.turnstile.site_key || '').trim()
+    };
+    if ((Store.turnstile.enabled !== prevEnabled || Store.turnstile.siteKey !== prevKey) && window._wxCaptchaRegistry) {
+      Object.entries(window._wxCaptchaRegistry).forEach(([cid, meta]) => {
+        const el = document.getElementById(cid);
+        if (el && el.getAttribute('data-wx-provider') !== (Store.turnstile.enabled ? 'turnstile' : 'wxsec') && !Store.isCaptchaPassed) {
+          setupCaptcha(cid, meta && meta.onSuccess);
+        }
+      });
+    }
+  }
   window.dispatchEvent(new CustomEvent('settingsLoaded', { detail: data }));
 }
 
@@ -373,14 +393,14 @@ async function loadRatesAndSettings() {
       const cached = JSON.parse(cachedRaw);
       if (cached && cached.success) applySettingsPayload(cached);
     }
-  } catch (e) {}
+  } catch (e) { }
 
   try {
     const res = await fetch('/api/settings');
     if (res.ok) {
       const data = await res.json();
       applySettingsPayload(data);
-      try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) {}
+      try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) { }
     }
   } catch (err) {
     console.warn('Could not fetch settings:', err);
@@ -400,7 +420,7 @@ function getCachedProductsList() {
         return parsed;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   return null;
 }
 
@@ -425,7 +445,7 @@ async function fetchProductsListCached({ forceRefresh = false } = {}) {
         }
         const payload = { ...data, _ts: Date.now() };
         window._wxProductsCache = payload;
-        try { localStorage.setItem('wx_cache_products_v1', JSON.stringify(payload)); } catch (e) {}
+        try { localStorage.setItem('wx_cache_products_v1', JSON.stringify(payload)); } catch (e) { }
         return payload;
       }
       throw new Error(data?.message || 'Invalid products response');
@@ -948,9 +968,40 @@ function ensureWxSecurityStyles() {
   document.head.appendChild(style);
 }
 
+let _cfTurnstileScriptPromise = null;
+function loadCloudflareTurnstileScript() {
+  if (window.turnstile && typeof window.turnstile.render === 'function') {
+    return Promise.resolve(window.turnstile);
+  }
+  if (_cfTurnstileScriptPromise) return _cfTurnstileScriptPromise;
+  _cfTurnstileScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-wx-turnstile="1"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(window.turnstile));
+      existing.addEventListener('error', () => reject(new Error('Cloudflare Turnstile script failed to load')));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.setAttribute('data-wx-turnstile', '1');
+    script.onload = () => resolve(window.turnstile);
+    script.onerror = () => {
+      _cfTurnstileScriptPromise = null;
+      reject(new Error('Cloudflare Turnstile script blocked or unreachable'));
+    };
+    document.head.appendChild(script);
+  });
+  return _cfTurnstileScriptPromise;
+}
+
 function setupCaptcha(containerId, onSuccess) {
   const container = document.getElementById(containerId);
   if (!container) return;
+
+  window._wxCaptchaRegistry = window._wxCaptchaRegistry || {};
+  window._wxCaptchaRegistry[containerId] = { onSuccess };
 
   // Reset verification state whenever widget is (re)initialized
   Store.isCaptchaPassed = false;
@@ -959,8 +1010,110 @@ function setupCaptcha(containerId, onSuccess) {
 
   ensureWxSecurityStyles();
 
+  // Clean up any prior Turnstile widget instance in this container
+  const prevWidgetId = container.getAttribute('data-cf-widget-id');
+  if (prevWidgetId && window.turnstile && typeof window.turnstile.remove === 'function') {
+    try { window.turnstile.remove(prevWidgetId); } catch (e) {}
+    container.removeAttribute('data-cf-widget-id');
+  }
+
   _wxVerifyCounter++;
   const uid = 'wxv-' + _wxVerifyCounter;
+
+  // Render official Cloudflare Turnstile when enabled & configured
+  if (Store.turnstile && Store.turnstile.enabled && Store.turnstile.siteKey) {
+    container.setAttribute('data-wx-provider', 'turnstile');
+    container.innerHTML = `
+      <div id="${uid}" class="wx-verify-widget" style="flex-direction:column; align-items:stretch; gap:0.5rem; cursor:default; padding:0.75rem 0.9rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+          <span style="font-size:0.72rem; font-weight:700; color:#38bdf8; letter-spacing:0.4px; text-transform:uppercase;">Cloudflare Security Check</span>
+          <span id="${uid}-cf-badge" style="font-size:0.65rem; font-weight:700; color:#94a3b8;">Checking...</span>
+        </div>
+        <div id="${uid}-cf-mount" style="min-height:65px; display:flex; align-items:center; justify-content:center;"></div>
+      </div>
+    `;
+    const badgeEl = document.getElementById(uid + '-cf-badge');
+    const mountEl = document.getElementById(uid + '-cf-mount');
+    const widgetBox = document.getElementById(uid);
+
+    loadCloudflareTurnstileScript()
+      .then((ts) => {
+        if (!ts || typeof ts.render !== 'function' || !document.getElementById(uid + '-cf-mount')) return;
+        const cfId = ts.render(mountEl, {
+          sitekey: Store.turnstile.siteKey,
+          theme: Store.theme === 'light' ? 'light' : 'dark',
+          callback: async (cfToken) => {
+            Store.wxVerifyToken = cfToken;
+            if (badgeEl) {
+              badgeEl.textContent = 'Verifying...';
+              badgeEl.style.color = '#38bdf8';
+            }
+            try {
+              const r = await fetch('/api/security/verify', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cf_turnstile_token: cfToken })
+              });
+              const srvData = await r.json();
+              if (r.ok && srvData?.success && srvData?.session_token) {
+                Store.wxSessionToken = srvData.session_token;
+                Store.isCaptchaPassed = true;
+                if (widgetBox) widgetBox.classList.add('wx-verified');
+                if (badgeEl) {
+                  badgeEl.textContent = 'VERIFIED';
+                  badgeEl.style.color = '#10b981';
+                }
+                if (typeof onSuccess === 'function') onSuccess();
+              } else {
+                Store.isCaptchaPassed = false;
+                Store.wxSessionToken = null;
+                if (badgeEl) {
+                  badgeEl.textContent = 'Retry Needed';
+                  badgeEl.style.color = '#f43f5e';
+                }
+                showToast(srvData?.error || 'Cloudflare verification failed. Please retry.', 'error');
+                try { ts.reset(cfId); } catch (e) {}
+              }
+            } catch (err) {
+              Store.isCaptchaPassed = false;
+              if (badgeEl) {
+                badgeEl.textContent = 'Network Error';
+                badgeEl.style.color = '#f43f5e';
+              }
+            }
+          },
+          'expired-callback': () => {
+            Store.isCaptchaPassed = false;
+            Store.wxVerifyToken = null;
+            Store.wxSessionToken = null;
+            if (widgetBox) widgetBox.classList.remove('wx-verified');
+            if (badgeEl) {
+              badgeEl.textContent = 'Expired — Verify Again';
+              badgeEl.style.color = '#fbbf24';
+            }
+          },
+          'error-callback': () => {
+            Store.isCaptchaPassed = false;
+            if (badgeEl) {
+              badgeEl.textContent = 'Check Hostname / Key';
+              badgeEl.style.color = '#f43f5e';
+            }
+          }
+        });
+        container.setAttribute('data-cf-widget-id', String(cfId));
+        if (badgeEl) badgeEl.textContent = 'Required';
+      })
+      .catch(() => {
+        if (badgeEl) {
+          badgeEl.textContent = 'Cloudflare Blocked';
+          badgeEl.style.color = '#f43f5e';
+        }
+      });
+    return;
+  }
+
+  container.setAttribute('data-wx-provider', 'wxsec');
 
   container.innerHTML = `
     <div id="${uid}" class="wx-verify-widget" role="button" tabindex="0" aria-label="Verify with White X Security">
