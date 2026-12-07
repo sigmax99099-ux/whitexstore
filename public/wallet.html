@@ -92,25 +92,15 @@
             </div>
           </div>
 
-          <!-- Admin-Controlled Live Currency Rate Card -->
+          <!-- Admin-Controlled Live Currency Rate Strip (Single Line) -->
           <div id="wallet-currency-rates-card" class="wx-currency-rates-card" style="display: none;">
-            <div class="wx-currency-rates-head">
-              <span>Live Exchange Rates</span>
-              <span id="wallet-inr-100-tag" style="color:#34d399; font-family:var(--font-mono);">100 INR = 160 NPR</span>
-            </div>
-            <div class="wx-currency-rates-grid">
-              <div class="wx-rate-chip">
-                <span class="wx-rate-chip-lbl">1 USD in NPR</span>
-                <span class="wx-rate-chip-val" id="rate-chip-usd-npr">155 NPR</span>
-              </div>
-              <div class="wx-rate-chip">
-                <span class="wx-rate-chip-lbl">1 USD in INR</span>
-                <span class="wx-rate-chip-val" id="rate-chip-usd-inr">100 INR</span>
-              </div>
-              <div class="wx-rate-chip">
-                <span class="wx-rate-chip-lbl">1 INR in NPR</span>
-                <span class="wx-rate-chip-val" id="rate-chip-inr-npr">1.60 NPR</span>
-              </div>
+            <span class="wx-currency-rates-title"><span class="wx-rate-live-dot"></span>Rates</span>
+            <div class="wx-currency-rates-line">
+              <span class="wx-rate-pill">1 USD = <strong id="rate-chip-usd-npr">155 NPR</strong></span>
+              <span class="wx-rate-sep">·</span>
+              <span class="wx-rate-pill">1 USD = <strong id="rate-chip-usd-inr">100 INR</strong></span>
+              <span class="wx-rate-sep">·</span>
+              <span class="wx-rate-pill">1 INR = <strong id="rate-chip-inr-npr">1.60 NPR</strong></span>
             </div>
           </div>
 
@@ -610,7 +600,7 @@
         card.style.display = 'none';
         return;
       }
-      card.style.display = 'block';
+      card.style.display = 'flex';
       const nprUsd = parseFloat(rates.NPR || 155.00);
       const inrUsd = parseFloat(rates.INR || 100.00);
       const nprInr = parseFloat(rates.NPR_INR || 1.60);
@@ -619,12 +609,10 @@
       const elUsdNpr = document.getElementById('rate-chip-usd-npr');
       const elUsdInr = document.getElementById('rate-chip-usd-inr');
       const elInrNpr = document.getElementById('rate-chip-inr-npr');
-      const el100Tag = document.getElementById('wallet-inr-100-tag');
 
       if (elUsdNpr) elUsdNpr.textContent = `${fmtNum(nprUsd)} NPR`;
       if (elUsdInr) elUsdInr.textContent = `${fmtNum(inrUsd)} INR`;
       if (elInrNpr) elInrNpr.textContent = `${nprInr.toFixed(2)} NPR`;
-      if (el100Tag) el100Tag.textContent = `100 INR = ${Math.round(nprInr * 100)} NPR`;
     }
 
     function updateMinBalanceDisplay() {

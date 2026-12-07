@@ -1886,51 +1886,67 @@ body[data-theme="light"] {
   font-weight: 700;
 }
 .wx-currency-rates-card {
-  margin-bottom: 1.1rem;
-  padding: 0.85rem 1rem;
-  border-radius: 14px;
+  margin-bottom: 0.85rem;
+  padding: 0.42rem 0.7rem;
+  border-radius: 10px;
   background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(14, 116, 144, 0.14));
-  border: 1px solid rgba(34, 211, 238, 0.28);
-}
-.wx-currency-rates-head {
+  border: 1px solid rgba(34, 211, 238, 0.25);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 700;
+  gap: 0.55rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.wx-currency-rates-card::-webkit-scrollbar {
+  display: none;
+}
+.wx-currency-rates-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 800;
   color: #67e8f9;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
-.wx-currency-rates-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.55rem;
+.wx-rate-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 6px #34d399;
 }
-.wx-rate-chip {
-  padding: 0.5rem 0.65rem;
-  border-radius: 10px;
+.wx-currency-rates-line {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  font-size: clamp(0.68rem, 2.3vw, 0.76rem);
+  color: var(--text-dim);
+}
+.wx-rate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  padding: 0.18rem 0.48rem;
+  border-radius: 6px;
   background: rgba(8, 12, 27, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  text-align: center;
+  white-space: nowrap;
 }
-.wx-rate-chip-lbl {
-  font-size: 0.68rem;
-  color: var(--text-dim);
-  display: block;
-}
-.wx-rate-chip-val {
+.wx-rate-pill strong {
   font-family: var(--font-mono);
-  font-size: 0.84rem;
   font-weight: 800;
   color: #f8fafc;
 }
-@media (max-width: 600px) {
-  .wx-currency-rates-grid {
-    grid-template-columns: 1fr;
-  }
+.wx-rate-sep {
+  color: rgba(148, 163, 184, 0.45);
+  font-weight: 700;
 }
 
 .wx-av-stage {
