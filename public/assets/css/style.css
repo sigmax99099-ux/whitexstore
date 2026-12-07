@@ -302,19 +302,26 @@ button, input, select, textarea {
 }
 
 /* ==============================================================
-   INTRO SPLASH SCREEN (FAST & REFINED)
+   INTRO SPLASH SCREEN (FAST, SOFT & NON-BLOCKING)
    ============================================================== */
+a, button, .btn, .product-card, .plan-item, .wx-sc-gw-tile {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 #intro-screen {
   position: fixed;
   inset: 0;
-  background: #07090f;
+  background: rgba(7, 9, 15, 0.90);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 99999;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 1.15rem;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+  transition: opacity 0.16s ease, visibility 0.16s ease;
 }
 #intro-screen.hide {
   opacity: 0;

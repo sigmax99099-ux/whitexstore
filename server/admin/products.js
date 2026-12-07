@@ -19,7 +19,7 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     try {
       // Proactively ensure orders cascade schema in background
-      ensureProductCascadeSchema().catch(() => {});
+      ensureProductCascadeSchema().catch(() => { });
 
       const productsRes = await query(`
         SELECT 
@@ -49,7 +49,7 @@ export default async function handler(req, res) {
   // PUT: Update an existing product
   if (req.method === 'PUT') {
     try {
-      await ensureProductCascadeSchema().catch(() => {});
+      await ensureProductCascadeSchema().catch(() => { });
       const { id, name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance, fulfillment_mode } = req.body || {};
 
       let normalizedFulfillmentMode = null;
@@ -172,12 +172,12 @@ export default async function handler(req, res) {
       `, [prodId]).catch(e => console.warn('Disassociate orders plan_id notice:', e.message));
 
       // 4. Clean up dependent associations
-      await query('DELETE FROM supplier_variants WHERE product_id = $1', [prodId]).catch(() => {});
-      await query('DELETE FROM product_mappings WHERE product_id = $1', [prodId]).catch(() => {});
-      await query('DELETE FROM reseller_prices WHERE product_id = $1', [prodId]).catch(() => {});
-      await query('UPDATE download_links SET product_id = NULL WHERE product_id = $1', [prodId]).catch(() => {});
-      await query('DELETE FROM license_keys WHERE product_id = $1', [prodId]).catch(() => {});
-      await query('DELETE FROM plans WHERE product_id = $1', [prodId]).catch(() => {});
+      await query('DELETE FROM supplier_variants WHERE product_id = $1', [prodId]).catch(() => { });
+      await query('DELETE FROM product_mappings WHERE product_id = $1', [prodId]).catch(() => { });
+      await query('DELETE FROM reseller_prices WHERE product_id = $1', [prodId]).catch(() => { });
+      await query('UPDATE download_links SET product_id = NULL WHERE product_id = $1', [prodId]).catch(() => { });
+      await query('DELETE FROM license_keys WHERE product_id = $1', [prodId]).catch(() => { });
+      await query('DELETE FROM plans WHERE product_id = $1', [prodId]).catch(() => { });
 
       // 5. Delete the product
       const delRes = await query('DELETE FROM products WHERE id = $1 RETURNING id, name', [prodId]);
@@ -186,9 +186,9 @@ export default async function handler(req, res) {
       }
 
       const prodName = delRes.rows[0].name || `ID #${prodId}`;
-      return res.status(200).json({ 
-        success: true, 
-        message: `Product "${prodName}" deleted successfully` 
+      return res.status(200).json({
+        success: true,
+        message: `Product "${prodName}" deleted successfully`
       });
     } catch (err) {
       console.error('Delete product error:', err);

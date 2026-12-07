@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Add Credit &amp; Wallet — White X Store</title>
-  <meta name="description" content="Add credit to your White X Store wallet balance using eSewa, Khalti, Bank Transfer, UPI, or Binance USDT.">
+  <title>Add Balance &amp; Wallet — White X Store</title>
+  <meta name="description" content="Add balance to your White X Store wallet using eSewa, Khalti, Bank Transfer, UPI, or Binance USDT.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -77,20 +77,48 @@
         </div>
       </div>
 
-      <!-- STAGE 0: ADD MONEY + MY DEPOSITS -->
+      <!-- STAGE 0: ADD BALANCE + MY DEPOSITS -->
       <div id="add-credit-step-1">
-        <!-- Add Money Card -->
+        <!-- Add Balance Card -->
         <div class="card wx-add-money-card" id="add-credit">
           <div class="wx-add-money-head">
             <div>
-              <h2 class="wx-add-money-title">Add Money</h2>
-              <p class="wx-add-money-sub">Enter the amount you want to deposit to your wallet.</p>
+              <h2 class="wx-add-money-title">Add Balance</h2>
+              <p class="wx-add-money-sub">Enter the amount you want to add to your wallet balance.</p>
             </div>
-            <span class="wx-currency-pill" id="topup-currency-pill">NPR</span>
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:0.35rem;">
+              <span class="wx-currency-pill" id="topup-currency-pill">NPR</span>
+              <span class="wx-min-balance-pill" id="topup-min-badge">Min Balance: NPR 200</span>
+            </div>
+          </div>
+
+          <!-- Admin-Controlled Live Currency Rate Card -->
+          <div id="wallet-currency-rates-card" class="wx-currency-rates-card" style="display: none;">
+            <div class="wx-currency-rates-head">
+              <span>Live Exchange Rates</span>
+              <span id="wallet-inr-100-tag" style="color:#34d399; font-family:var(--font-mono);">100 INR = 160 NPR</span>
+            </div>
+            <div class="wx-currency-rates-grid">
+              <div class="wx-rate-chip">
+                <span class="wx-rate-chip-lbl">1 USD in NPR</span>
+                <span class="wx-rate-chip-val" id="rate-chip-usd-npr">155 NPR</span>
+              </div>
+              <div class="wx-rate-chip">
+                <span class="wx-rate-chip-lbl">1 USD in INR</span>
+                <span class="wx-rate-chip-val" id="rate-chip-usd-inr">100 INR</span>
+              </div>
+              <div class="wx-rate-chip">
+                <span class="wx-rate-chip-lbl">1 INR in NPR</span>
+                <span class="wx-rate-chip-val" id="rate-chip-inr-npr">1.60 NPR</span>
+              </div>
+            </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="topup-amount">Enter the amount</label>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+              <label class="form-label" for="topup-amount" style="margin:0;">Enter the amount</label>
+              <span id="topup-min-inline" style="font-size:0.74rem; color:#fbbf24; font-weight:600;">Minimum: NPR 200</span>
+            </div>
             <input type="number" id="topup-amount" class="form-input wx-amount-input" placeholder="500" min="1" step="any" inputmode="decimal">
             <div class="wx-quick-amounts">
               <button type="button" class="wx-quick-amt-btn" onclick="setQuickAmount(500)">500</button>
@@ -109,12 +137,12 @@
 
           <!-- Conversion estimation preview -->
           <div id="conversion-preview" class="card-inner-box" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1.15rem; border-style: dashed !important;">
-            <span style="color: var(--text-muted);">Estimated Wallet Credit: </span>
+            <span style="color: var(--text-muted);">Estimated Wallet Balance Credit: </span>
             <strong id="estimated-npr" style="color: var(--accent-emerald); font-family: var(--font-mono);">NPR 0</strong>
           </div>
 
           <button type="button" id="btn-open-checkout" class="btn btn-primary btn-block btn-lg btn-glow wx-add-money-cta" onclick="openSecureCheckout()">
-            CLICK HERE TO ADD MONEY
+            CLICK HERE TO ADD BALANCE
           </button>
         </div>
 
@@ -126,7 +154,7 @@
           </div>
 
           <div id="deposits-empty-state" class="wx-deposits-empty" style="display: none;">
-            No add money history yet.
+            No add balance history yet.
           </div>
 
           <div class="table-responsive" id="deposits-table-wrap">
@@ -392,16 +420,42 @@
         </div>
 
         <!-- =======================================================
-             STEP 4: LIVE AUTO-VERIFICATION MONITOR
+             STEP 4: LIVE AUTO-VERIFICATION MONITOR (1-2-3s x 20 + CONGRATS)
              ======================================================= -->
-        <div id="sc-step-verifying" style="display: none; padding: 1.5rem 0.4rem; text-align: center;">
-          <div id="av-status-icon-wrap" style="width: 64px; height: 64px; margin: 0 auto 1rem; border-radius: 50%; background: rgba(16, 185, 129, 0.14); border: 2px solid rgba(16, 185, 129, 0.45); display: flex; align-items: center; justify-content: center; color: #34d399;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div id="sc-step-verifying" class="wx-av-stage" style="display: none;">
+          <div id="av-confetti-layer" class="wx-confetti-layer"></div>
+
+          <div id="av-status-icon-wrap" class="wx-av-icon-ring is-checking">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
-          <h3 id="av-status-title" style="margin: 0 0 0.4rem; font-size: 1.25rem;">Auto-Verifying Payment...</h3>
-          <p id="av-status-desc" style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1.2rem; line-height: 1.5;">
-            Checking incoming confirmation from your payment gateway. Your wallet will be credited automatically within seconds.
+
+          <h3 id="av-status-title" style="margin: 0 0 0.4rem; font-size: 1.3rem;">Auto-Verifying Payment...</h3>
+          <p id="av-status-desc" style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1rem; line-height: 1.5;">
+            Checking your payment every 3 seconds automatically (up to 20 checks). Your wallet balance adds automatically once confirmed.
           </p>
+
+          <!-- 1-2-3 Second Countdown Cycle & Attempt Progress Bar -->
+          <div id="av-countdown-box" class="wx-av-countdown-wrap">
+            <div class="wx-av-123-row">
+              <span style="color: #94a3b8; font-weight: 700;">Attempt <strong id="av-attempt-count" style="color:#fff; font-family:var(--font-mono);">1</strong> / 20</span>
+              <div class="wx-av-sec-dots" aria-label="3-second cycle timer">
+                <span style="font-size:0.72rem; color:var(--text-dim); margin-right:2px;">Cycle:</span>
+                <span class="wx-av-sec-dot active" id="av-sec-dot-1">1</span>
+                <span class="wx-av-sec-dot" id="av-sec-dot-2">2</span>
+                <span class="wx-av-sec-dot" id="av-sec-dot-3">3</span>
+                <span style="font-size:0.72rem; color:#38bdf8; font-family:var(--font-mono); margin-left:4px;" id="av-countdown-text">1s</span>
+              </div>
+            </div>
+            <div class="wx-av-progress-track">
+              <div id="av-progress-fill" class="wx-av-progress-fill" style="width: 5%;"></div>
+            </div>
+          </div>
+
+          <!-- Congratulations Banner (Shown on Verified) -->
+          <div id="av-congrats-banner" class="wx-av-congrats-banner" style="display: none;">
+            <div style="font-size: 1.05rem; font-weight: 800; color: #34d399; margin-bottom: 0.25rem;">Congratulations! Top-Up Successful!</div>
+            <div id="av-congrats-sub" style="font-size: 0.86rem; color: #e2e8f0;">Balance added to your wallet automatically.</div>
+          </div>
 
           <div class="wx-sc-summary-box" style="text-align: left; max-width: 460px; margin: 0 auto 1.25rem;">
             <div class="wx-sc-row">
@@ -413,7 +467,7 @@
               <strong class="wx-sc-val" style="font-family: var(--font-mono);" id="av-paid-amt">NPR 0</strong>
             </div>
             <div class="wx-sc-row">
-              <span class="wx-sc-label">Wallet Credit (NPR):</span>
+              <span class="wx-sc-label">Wallet Balance Added:</span>
               <strong class="wx-sc-val" style="color: var(--accent-emerald); font-family: var(--font-mono);" id="av-credit-npr">NPR 0</strong>
             </div>
             <div class="wx-sc-row">
@@ -426,6 +480,9 @@
             <button type="button" id="av-check-now-btn" class="btn btn-primary" onclick="pollAutopayOnce(true)">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               <span>Check Now</span>
+            </button>
+            <button type="button" id="av-retry-loop-btn" class="btn btn-primary" style="display:none;" onclick="restartAutopayLoop()">
+              <span>Re-Check (20x Auto-Verify)</span>
             </button>
             <button type="button" class="btn btn-outline" onclick="finishAutopayView()">
               Back to Wallet &amp; Deposits
@@ -465,10 +522,15 @@
     let currentTrackingCode = 'WXS000000';
     let senderAccountName = '';
     let screenshotBase64 = null;
-    let rates = { USD: 1, NPR: 134.50, INR: 84.00 };
+    let rates = { USD: 1, NPR: 155.00, INR: 100.00, NPR_INR: 1.60 };
+    let globalMinTopupNpr = 200;
+    let showCurrencyRatesCard = true;
     let autopayPollTimer = null;
     let activeAutopayTxId = null;
-    let autopayPollDeadline = 0;
+    let lastAutopayTxId = null;
+    let autopayAttempt = 1;
+    let autopaySecTick = 1;
+    const AUTOPAY_MAX_ATTEMPTS = 20;
 
     function isCryptoMethod(m) {
       const txt = `${m.method_name || ''} ${m.currency || ''}`.toLowerCase();
@@ -494,8 +556,19 @@
 
       updateBalanceCards(currentUser.wallet_balance);
       await loadPaymentMethods();
+      renderCurrencyRateCard();
+      updateMinBalanceDisplay();
       await loadTransactionHistory();
       initEvents();
+
+      window.addEventListener('settingsLoaded', () => {
+        if (typeof Store !== 'undefined' && Store.siteSettings) {
+          if (Store.siteSettings.show_currency_rates_card !== undefined) {
+            showCurrencyRatesCard = Boolean(Store.siteSettings.show_currency_rates_card);
+          }
+          renderCurrencyRateCard();
+        }
+      });
 
       if (window.location.hash === '#add-credit') {
         const amtInput = document.getElementById('topup-amount');
@@ -505,13 +578,77 @@
 
     function updateBalanceCards(nprBalance) {
       const bal = parseFloat(nprBalance || 0);
-      document.getElementById('bal-npr').textContent = `NPR ${bal.toLocaleString()}`;
+      const nprEl = document.getElementById('bal-npr');
+      if (nprEl) nprEl.textContent = `NPR ${bal.toLocaleString()}`;
 
-      const usdVal = (bal / (rates.NPR || 134.50)).toFixed(2);
-      document.getElementById('bal-usd').textContent = `$${usdVal}`;
+      const usdVal = (bal / (rates.NPR || 155.00)).toFixed(2);
+      const usdEl = document.getElementById('bal-usd');
+      if (usdEl) usdEl.textContent = `$${usdVal}`;
 
-      const inrVal = ((bal / (rates.NPR || 134.50)) * (rates.INR || 84.00)).toFixed(2);
-      document.getElementById('bal-inr').textContent = `₹${parseFloat(inrVal).toLocaleString()}`;
+      const nprInrRate = parseFloat(rates.NPR_INR || 0);
+      const inrRaw = nprInrRate > 0 ? (bal / nprInrRate) : ((bal / (rates.NPR || 155.00)) * (rates.INR || 100.00));
+      const inrEl = document.getElementById('bal-inr');
+      if (inrEl) inrEl.textContent = `₹${parseFloat(inrRaw.toFixed(2)).toLocaleString()}`;
+
+      // Keep shared Store & navbar balance synced automatically after top-up
+      if (typeof Store !== 'undefined') {
+        if (Store.user) Store.user.wallet_balance = bal;
+        if (typeof formatWalletBalance === 'function') {
+          const formatted = formatWalletBalance(bal, Store.currency);
+          const hdrEl = document.getElementById('hdr-wallet-bal');
+          if (hdrEl) hdrEl.textContent = formatted;
+          const drwEl = document.getElementById('drawer-wallet-val');
+          if (drwEl) drwEl.textContent = formatted;
+        }
+      }
+    }
+
+    function renderCurrencyRateCard() {
+      const card = document.getElementById('wallet-currency-rates-card');
+      if (!card) return;
+      if (!showCurrencyRatesCard) {
+        card.style.display = 'none';
+        return;
+      }
+      card.style.display = 'block';
+      const nprUsd = parseFloat(rates.NPR || 155.00);
+      const inrUsd = parseFloat(rates.INR || 100.00);
+      const nprInr = parseFloat(rates.NPR_INR || 1.60);
+      const fmtNum = (n) => Number.isInteger(n) ? String(n) : parseFloat(n.toFixed(2)).toString();
+
+      const elUsdNpr = document.getElementById('rate-chip-usd-npr');
+      const elUsdInr = document.getElementById('rate-chip-usd-inr');
+      const elInrNpr = document.getElementById('rate-chip-inr-npr');
+      const el100Tag = document.getElementById('wallet-inr-100-tag');
+
+      if (elUsdNpr) elUsdNpr.textContent = `${fmtNum(nprUsd)} NPR`;
+      if (elUsdInr) elUsdInr.textContent = `${fmtNum(inrUsd)} INR`;
+      if (elInrNpr) elInrNpr.textContent = `${nprInr.toFixed(2)} NPR`;
+      if (el100Tag) el100Tag.textContent = `100 INR = ${Math.round(nprInr * 100)} NPR`;
+    }
+
+    function updateMinBalanceDisplay() {
+      const badgeEl = document.getElementById('topup-min-badge');
+      const inlineEl = document.getElementById('topup-min-inline');
+      const amtInput = document.getElementById('topup-amount');
+      const selectEl = document.getElementById('topup-method');
+      const selectedId = parseInt(selectEl?.value || '0', 10);
+      const method = paymentMethods.find(x => x.id === selectedId);
+
+      let minText = `Min Balance: NPR ${Number(globalMinTopupNpr || 200).toLocaleString()}`;
+      let inlineText = `Minimum: NPR ${Number(globalMinTopupNpr || 200).toLocaleString()}`;
+      let minVal = Number(globalMinTopupNpr || 200);
+
+      if (method && parseFloat(method.min_amount) > 0) {
+        minVal = parseFloat(method.min_amount);
+        const cur = method.currency || 'NPR';
+        minText = `Min Balance: ${cur} ${minVal.toLocaleString()}`;
+        inlineText = `Minimum (${method.method_name}): ${cur} ${minVal.toLocaleString()}`;
+      }
+
+      if (badgeEl) badgeEl.textContent = minText;
+      if (inlineEl) inlineEl.textContent = inlineText;
+      if (amtInput) amtInput.min = String(minVal);
     }
 
     async function loadPaymentMethods() {
@@ -522,12 +659,22 @@
         if (data.success && data.methods) {
           paymentMethods = data.methods;
           if (data.rates) {
-            rates = data.rates;
+            rates = { ...rates, ...data.rates };
+          }
+          if (data.min_topup_npr !== undefined) {
+            globalMinTopupNpr = parseFloat(data.min_topup_npr) || 200;
+          }
+          if (data.show_currency_rates_card !== undefined) {
+            showCurrencyRatesCard = Boolean(data.show_currency_rates_card);
           }
 
           const select = document.getElementById('topup-method');
           select.innerHTML = '<option value="">All Payment Methods (Choose in Next Step)</option>' +
             paymentMethods.map(m => `<option value="${m.id}">${escapeHtml(m.method_name)} (${m.currency})</option>`).join('');
+
+          updateBalanceCards(currentUser?.wallet_balance || 0);
+          renderCurrencyRateCard();
+          updateMinBalanceDisplay();
         }
       } catch (err) {
         console.error('Methods error:', err);
@@ -760,11 +907,12 @@
     function computeClientNprCredit(amount, cur) {
       const amt = parseFloat(amount || 0);
       const upper = String(cur || 'NPR').toUpperCase();
-      const nprRate = parseFloat(rates.NPR || 134.50);
-      const inrRate = parseFloat(rates.INR || 84.00);
+      const nprRate = parseFloat(rates.NPR || 155.00);
+      const inrRate = parseFloat(rates.INR || 100.00);
+      const nprInrRate = parseFloat(rates.NPR_INR || 1.60);
       let out = amt;
       if (upper === 'USD' || upper === 'USDT') out = amt * nprRate;
-      else if (upper === 'INR') out = (amt / inrRate) * nprRate;
+      else if (upper === 'INR') out = nprInrRate > 0 ? (amt * nprInrRate) : ((amt / inrRate) * nprRate);
       return parseFloat(out.toFixed(2));
     }
 
@@ -818,6 +966,7 @@
         const id = parseInt(methodSelect.value || 0, 10);
         const m = paymentMethods.find(x => x.id === id);
         document.getElementById('topup-currency-pill').textContent = (m && m.currency) || 'NPR';
+        updateMinBalanceDisplay();
         updateEstimatedNpr();
       });
 
@@ -866,14 +1015,9 @@
         return;
       }
 
-      let nprEquiv = amount;
-      if (cur === 'USD') {
-        nprEquiv = amount * (rates.NPR || 134.50);
-      } else if (cur === 'INR') {
-        nprEquiv = (amount / (rates.INR || 84.00)) * (rates.NPR || 134.50);
-      }
+      const nprEquiv = computeClientNprCredit(amount, cur);
 
-      document.getElementById('estimated-npr').textContent = `NPR ${Math.round(nprEquiv).toLocaleString()} (approx)`;
+      document.getElementById('estimated-npr').textContent = `NPR ${nprEquiv.toLocaleString(undefined, { maximumFractionDigits: 2 })} (approx)`;
       previewBox.style.display = 'block';
     }
 
@@ -910,7 +1054,40 @@
       loadTransactionHistory();
     }
 
-    function setAutopayMonitorUI({ verified, amountLabel, creditNpr, trackCode, statusText, descText }) {
+    function launchCongratsConfetti() {
+      const layer = document.getElementById('av-confetti-layer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      const colors = ['#34d399', '#22d3ee', '#fbbf24', '#f43f5e', '#a78bfa'];
+      for (let i = 0; i < 28; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'wx-confetti-piece';
+        piece.style.left = `${Math.round(Math.random() * 96 + 2)}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${(Math.random() * 0.45).toFixed(2)}s`;
+        piece.style.animationDuration = `${(1.25 + Math.random() * 0.85).toFixed(2)}s`;
+        layer.appendChild(piece);
+      }
+      setTimeout(() => { if (layer) layer.innerHTML = ''; }, 2600);
+    }
+
+    function updateCountdownCycleUI(attempt, secTick) {
+      const attemptEl = document.getElementById('av-attempt-count');
+      const textEl = document.getElementById('av-countdown-text');
+      const fillEl = document.getElementById('av-progress-fill');
+      if (attemptEl) attemptEl.textContent = String(Math.min(attempt, AUTOPAY_MAX_ATTEMPTS));
+      if (textEl) textEl.textContent = `${secTick}s`;
+      if (fillEl) {
+        const pct = Math.min(100, Math.max(5, Math.round((attempt / AUTOPAY_MAX_ATTEMPTS) * 100)));
+        fillEl.style.width = `${pct}%`;
+      }
+      for (let i = 1; i <= 3; i++) {
+        const dot = document.getElementById(`av-sec-dot-${i}`);
+        if (dot) dot.classList.toggle('active', i === secTick);
+      }
+    }
+
+    function setAutopayMonitorUI({ verified, amountLabel, creditNpr, newBalanceNpr, trackCode, statusText, descText }) {
       const iconWrap = document.getElementById('av-status-icon-wrap');
       const titleEl = document.getElementById('av-status-title');
       const descEl = document.getElementById('av-status-desc');
@@ -919,6 +1096,10 @@
       const creditEl = document.getElementById('av-credit-npr');
       const badgeEl = document.getElementById('av-live-badge');
       const checkBtn = document.getElementById('av-check-now-btn');
+      const retryBtn = document.getElementById('av-retry-loop-btn');
+      const countdownBox = document.getElementById('av-countdown-box');
+      const congratsBanner = document.getElementById('av-congrats-banner');
+      const congratsSub = document.getElementById('av-congrats-sub');
 
       if (trackEl && trackCode) trackEl.textContent = trackCode;
       if (paidEl && amountLabel) paidEl.textContent = amountLabel;
@@ -926,42 +1107,54 @@
 
       if (verified) {
         if (iconWrap) {
-          iconWrap.style.background = 'rgba(16, 185, 129, 0.2)';
-          iconWrap.style.borderColor = '#10b981';
-          iconWrap.style.color = '#34d399';
-          iconWrap.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+          iconWrap.classList.remove('is-checking');
+          iconWrap.classList.add('is-verified');
+          iconWrap.innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
         }
-        if (titleEl) titleEl.textContent = 'Payment Auto-Verified & Credited!';
-        if (descEl) descEl.textContent = descText || 'Your payment has been confirmed and converted to NPR wallet credit automatically.';
+        if (titleEl) titleEl.textContent = 'Congratulations! Top-Up Successful!';
+        if (descEl) descEl.textContent = descText || 'Your payment was verified automatically and your wallet balance is updated.';
+        if (countdownBox) countdownBox.style.display = 'none';
+        if (congratsBanner) congratsBanner.style.display = 'block';
+        if (congratsSub) {
+          const addedStr = `NPR ${Number(creditNpr || 0).toLocaleString()}`;
+          const newBalStr = newBalanceNpr !== undefined ? ` · New Balance: NPR ${Number(newBalanceNpr).toLocaleString()}` : '';
+          congratsSub.textContent = `+ ${addedStr} added to your wallet${newBalStr}`;
+        }
         if (badgeEl) {
-          badgeEl.textContent = statusText || 'Approved & Credited';
+          badgeEl.textContent = statusText || 'Approved & Balance Added';
           badgeEl.style.color = '#34d399';
         }
         if (checkBtn) checkBtn.style.display = 'none';
+        if (retryBtn) retryBtn.style.display = 'none';
+        launchCongratsConfetti();
       } else {
         if (iconWrap) {
-          iconWrap.style.background = 'rgba(251, 191, 36, 0.14)';
-          iconWrap.style.borderColor = 'rgba(251, 191, 36, 0.45)';
-          iconWrap.style.color = '#fbbf24';
-          iconWrap.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+          iconWrap.classList.remove('is-verified');
+          iconWrap.classList.add('is-checking');
+          iconWrap.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
         }
         if (titleEl) titleEl.textContent = 'Auto-Verifying Payment...';
-        if (descEl) descEl.textContent = descText || 'Listening for your payment confirmation. Your wallet balance updates automatically once detected.';
+        if (descEl) descEl.textContent = descText || 'Counting 1-2-3 seconds per check (20 automatic checks). Your balance adds automatically once confirmed.';
+        if (countdownBox) countdownBox.style.display = 'block';
+        if (congratsBanner) congratsBanner.style.display = 'none';
         if (badgeEl) {
-          badgeEl.textContent = statusText || 'Checking every 3s...';
+          badgeEl.textContent = statusText || 'Checking every 3s (1 / 20)...';
           badgeEl.style.color = '#fbbf24';
         }
         if (checkBtn) checkBtn.style.display = 'inline-flex';
+        if (retryBtn) retryBtn.style.display = 'none';
+        updateCountdownCycleUI(1, 1);
       }
     }
 
     async function pollAutopayOnce(isManual = false) {
-      if (!activeAutopayTxId) return;
+      const txToCheck = activeAutopayTxId || lastAutopayTxId;
+      if (!txToCheck) return;
       const badgeEl = document.getElementById('av-live-badge');
       if (isManual && badgeEl) badgeEl.textContent = 'Checking gateway now...';
 
       try {
-        const res = await fetch(`/api/wallet/autopay-status?tx_id=${encodeURIComponent(activeAutopayTxId)}`, {
+        const res = await fetch(`/api/wallet/autopay-status?tx_id=${encodeURIComponent(txToCheck)}`, {
           credentials: 'include'
         });
         const data = await res.json();
@@ -974,10 +1167,11 @@
           setAutopayMonitorUI({
             verified: true,
             creditNpr: data.credited_npr,
-            statusText: `Credited NPR ${Number(data.credited_npr || 0).toLocaleString()}`,
+            newBalanceNpr: data.new_balance_npr,
+            statusText: `Credited +NPR ${Number(data.credited_npr || 0).toLocaleString()}`,
             descText: `Payment confirmed! NPR ${Number(data.credited_npr || 0).toLocaleString()} has been added to your wallet balance.`
           });
-          showToast(`Payment verified! NPR ${Number(data.credited_npr || 0).toLocaleString()} credited to wallet.`, 'success');
+          showToast(`Congratulations! NPR ${Number(data.credited_npr || 0).toLocaleString()} added to your balance.`, 'success');
           await loadTransactionHistory();
           return;
         }
@@ -992,26 +1186,63 @@
           return;
         }
 
-        if (Date.now() > autopayPollDeadline) {
-          stopAutopayPolling();
-          if (badgeEl) {
-            badgeEl.textContent = 'Pending — Click Check Now or Admin Fallback';
-            badgeEl.style.color = '#94a3b8';
-          }
-        } else if (badgeEl && isManual) {
-          badgeEl.textContent = 'Still waiting... Checking every 3s';
-          showToast('Confirmation not received yet — still checking automatically.', 'info');
+        if (badgeEl && isManual) {
+          badgeEl.textContent = `Waiting... (${autopayAttempt}/${AUTOPAY_MAX_ATTEMPTS})`;
+          showToast('Confirmation not received yet — auto-check continues.', 'info');
         }
       } catch (err) {
         console.warn('AutoPay poll error:', err);
       }
     }
 
+    function restartAutopayLoop() {
+      if (lastAutopayTxId) {
+        setAutopayMonitorUI({ verified: false, statusText: 'Restarting 20x auto-checks...' });
+        startAutopayPolling(lastAutopayTxId);
+      }
+    }
+
     function startAutopayPolling(txId) {
       stopAutopayPolling();
       activeAutopayTxId = txId;
-      autopayPollDeadline = Date.now() + 5 * 60 * 1000;
-      autopayPollTimer = setInterval(() => pollAutopayOnce(false), 3000);
+      lastAutopayTxId = txId;
+      autopayAttempt = 1;
+      autopaySecTick = 1;
+      updateCountdownCycleUI(autopayAttempt, autopaySecTick);
+
+      // Immediate check #1 right after submission, then cycle 1s -> 2s -> 3s up to 20 times
+      pollAutopayOnce(false);
+
+      autopayPollTimer = setInterval(async () => {
+        if (!activeAutopayTxId) return;
+        autopaySecTick++;
+
+        if (autopaySecTick <= 3) {
+          updateCountdownCycleUI(autopayAttempt, autopaySecTick);
+        }
+
+        if (autopaySecTick >= 3) {
+          const badgeEl = document.getElementById('av-live-badge');
+          if (badgeEl) badgeEl.textContent = `Checking payment (${autopayAttempt}/${AUTOPAY_MAX_ATTEMPTS})...`;
+
+          await pollAutopayOnce(false);
+          if (!activeAutopayTxId) return;
+
+          if (autopayAttempt >= AUTOPAY_MAX_ATTEMPTS) {
+            stopAutopayPolling();
+            if (badgeEl) {
+              badgeEl.textContent = '20 checks done — Tap Re-Check or Check Now';
+              badgeEl.style.color = '#94a3b8';
+            }
+            const retryBtn = document.getElementById('av-retry-loop-btn');
+            if (retryBtn) retryBtn.style.display = 'inline-flex';
+            return;
+          }
+
+          autopayAttempt++;
+          autopaySecTick = 0;
+        }
+      }, 1000);
     }
 
     async function handleTopupSubmit(e) {
@@ -1082,12 +1313,13 @@
             verified: true,
             amountLabel: paidLabel,
             creditNpr: data.credited_npr || estCreditNpr,
+            newBalanceNpr: data.new_balance_npr,
             trackCode: data.autopay_ref || trackCodeUsed,
-            statusText: `Credited NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()}`,
+            statusText: `Credited +NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()}`,
             descText: `Instant payment match found! NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()} added to your wallet.`
           });
           setCheckoutStep(4);
-          showToast(`Payment Auto-Verified! NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()} credited!`, 'success');
+          showToast(`Congratulations! NPR ${Number(data.credited_npr || estCreditNpr).toLocaleString()} added to your balance!`, 'success');
           resetTopupFormFields();
           await loadTransactionHistory();
           return;

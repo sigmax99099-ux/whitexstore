@@ -116,7 +116,7 @@ export default async function handler(req, res) {
     }
 
     // 5. Begin DB Transaction
-    try { await client.query('BEGIN'); } catch (e) {}
+    try { await client.query('BEGIN'); } catch (e) { }
 
     // Deduct wallet balance
     const newBalance = parseFloat((currentBalance - totalNpr).toFixed(2));
@@ -188,7 +188,7 @@ export default async function handler(req, res) {
          VALUES ($1, 'credit', $2, 'NPR', 'approved', $3, $4)`,
         [user.id, totalNpr, `Refund: Out of bulk stock on order ${orderCode}`, order.id]
       );
-      try { await client.query('COMMIT'); } catch (e) {}
+      try { await client.query('COMMIT'); } catch (e) { }
       client.release && client.release();
 
       await logResellerApiCall({
@@ -213,7 +213,7 @@ export default async function handler(req, res) {
     } else {
       // Try auto-delivery through supplier mapping if configured
       // Commit the order creation so deliverOrder service can access order record
-      try { await client.query('COMMIT'); } catch (e) {}
+      try { await client.query('COMMIT'); } catch (e) { }
 
       const deliveryResult = await deliverOrder(order.id);
 
@@ -262,7 +262,7 @@ export default async function handler(req, res) {
       }
     }
 
-    try { await client.query('COMMIT'); } catch (e) {}
+    try { await client.query('COMMIT'); } catch (e) { }
     client.release && client.release();
 
     // 7. Log success to reseller_api_logs
@@ -295,8 +295,8 @@ export default async function handler(req, res) {
           { name: 'Wallet Balance Left', value: `NPR ${newBalance}`, inline: true },
           { name: 'Keys', value: `\`${allocatedKeys.join('`, `')}\``, inline: false }
         ]
-      }).catch(() => {});
-    } catch (e) {}
+      }).catch(() => { });
+    } catch (e) { }
 
     const balanceLeftUsd = parseFloat((newBalance / nprRate).toFixed(2));
 
@@ -327,7 +327,7 @@ export default async function handler(req, res) {
     });
 
   } catch (err) {
-    try { await client.query('ROLLBACK'); } catch (rbErr) {}
+    try { await client.query('ROLLBACK'); } catch (rbErr) { }
     client.release && client.release();
     console.error('[Reseller Create Key Error]:', err);
 

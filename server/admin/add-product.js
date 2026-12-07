@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { 
+    const {
       name, category, description, features, image, status, featured, sort_order, is_in_stock, is_maintenance, fulfillment_mode,
       auto_generate_plans, plans, price_1d, price_7d, price_30d
     } = req.body || {};
@@ -115,8 +115,8 @@ export default async function handler(req, res) {
 
     return res.status(201).json({
       success: true,
-      message: createdPlans.length > 0 
-        ? `Product created with ${createdPlans.length} standard plans! API system updated automatically 🚀` 
+      message: createdPlans.length > 0
+        ? `Product created with ${createdPlans.length} standard plans! API system updated automatically 🚀`
         : 'Product created successfully!',
       product: newProduct,
       plans: createdPlans

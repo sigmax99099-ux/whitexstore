@@ -6,14 +6,24 @@ export default async function handler(req, res) {
   }
 
   try {
-    const settingsRes = await query(
-      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until')"
-    );
+    const [settingsRes, socialRes] = await Promise.all([
+      query(
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until')"
+      ),
+      query(
+        `SELECT id, platform, title, url, icon, badge, sort_order
+         FROM social_links
+         WHERE is_active = true
+         ORDER BY sort_order ASC, id ASC`
+      ).catch(() => ({ rows: [] }))
+    ]);
 
     const settings = {
       whatsapp_number: '+9779800000000',
-      npr_usd_rate: '134.50',
-      inr_usd_rate: '84.00',
+      npr_usd_rate: '155.00',
+      inr_usd_rate: '100.00',
+      npr_inr_rate: '1.60',
+      show_currency_rates_card: 'true',
       min_topup_npr: '200',
       site_notice: '',
       hero_banners_config: '',
@@ -35,8 +45,9 @@ export default async function handler(req, res) {
 
     const rates = {
       USD: 1,
-      NPR: parseFloat(settings.npr_usd_rate || '134.50'),
-      INR: parseFloat(settings.inr_usd_rate || '84.00')
+      NPR: parseFloat(settings.npr_usd_rate || '155.00'),
+      INR: parseFloat(settings.inr_usd_rate || '100.00'),
+      NPR_INR: parseFloat(settings.npr_inr_rate || '1.60')
     };
 
     let heroBanners = null;
@@ -51,18 +62,7 @@ export default async function handler(req, res) {
       }
     }
 
-    let socialLinks = [];
-    try {
-      const socialRes = await query(
-        `SELECT id, platform, title, url, icon, badge, sort_order
-         FROM social_links
-         WHERE is_active = true
-         ORDER BY sort_order ASC, id ASC`
-      );
-      socialLinks = socialRes.rows || [];
-    } catch (e) {
-      // Graceful fallback if social_links table is being initialized
-    }
+    const socialLinks = socialRes?.rows || [];
 
     const maintenance = {
       enabled: settings.maintenance_mode === 'true',
@@ -73,10 +73,15 @@ export default async function handler(req, res) {
       until: settings.maintenance_until || ''
     };
 
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    }
+
     return res.status(200).json({
       success: true,
       settings,
       rates,
+      show_currency_rates_card: settings.show_currency_rates_card !== 'false',
       whatsapp_number: settings.whatsapp_number,
       site_notice: settings.site_notice,
       social_links: socialLinks,

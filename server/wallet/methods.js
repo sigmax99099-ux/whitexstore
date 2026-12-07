@@ -6,13 +6,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    const methodsRes = await query(
-      "SELECT id, method_name, currency, account_id, account_holder, instructions, description, qr_image, logo_url, min_amount, checkout_visible FROM payment_methods WHERE status = 'active' ORDER BY sort_order ASC, id ASC"
-    );
-
-    const settingsRes = await query(
-      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'min_topup_npr')"
-    );
+    const [methodsRes, settingsRes] = await Promise.all([
+      query(
+        "SELECT id, method_name, currency, account_id, account_holder, instructions, description, qr_image, logo_url, min_amount, checkout_visible FROM payment_methods WHERE status = 'active' ORDER BY sort_order ASC, id ASC"
+      ),
+      query(
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'min_topup_npr', 'show_currency_rates_card')"
+      )
+    ]);
 
     const settingsMap = {};
     settingsRes.rows.forEach(r => {
@@ -27,10 +28,12 @@ export default async function handler(req, res) {
       })),
       rates: {
         USD: 1,
-        NPR: parseFloat(settingsMap.npr_usd_rate || '134.50'),
-        INR: parseFloat(settingsMap.inr_usd_rate || '84.00')
+        NPR: parseFloat(settingsMap.npr_usd_rate || '155.00'),
+        INR: parseFloat(settingsMap.inr_usd_rate || '100.00'),
+        NPR_INR: parseFloat(settingsMap.npr_inr_rate || '1.60')
       },
-      min_topup_npr: parseFloat(settingsMap.min_topup_npr || '200')
+      min_topup_npr: parseFloat(settingsMap.min_topup_npr || '200'),
+      show_currency_rates_card: settingsMap.show_currency_rates_card !== 'false'
     });
   } catch (err) {
     console.error('Wallet methods error:', err);

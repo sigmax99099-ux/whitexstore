@@ -58,12 +58,12 @@ export default async function handler(req, res) {
 
     sql += ` GROUP BY p.id ORDER BY p.sort_order ASC, p.id ASC`;
 
-    const productsRes = await query(sql, params);
-
-    // Also fetch current exchange rates for client currency calculations
-    const settingsRes = await query(
-      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'site_notice', 'whatsapp_number')"
-    );
+    const [productsRes, settingsRes] = await Promise.all([
+      query(sql, params),
+      query(
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'site_notice', 'whatsapp_number')"
+      )
+    ]);
 
     const settingsMap = {};
     (settingsRes?.rows || []).forEach(r => {
@@ -72,9 +72,14 @@ export default async function handler(req, res) {
 
     const rates = {
       USD: 1,
-      NPR: parseFloat(settingsMap.npr_usd_rate || '134.50'),
-      INR: parseFloat(settingsMap.inr_usd_rate || '84.00')
+      NPR: parseFloat(settingsMap.npr_usd_rate || '155.00'),
+      INR: parseFloat(settingsMap.inr_usd_rate || '100.00'),
+      NPR_INR: parseFloat(settingsMap.npr_inr_rate || '1.60')
     };
+
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    }
 
     return res.status(200).json({
       success: true,

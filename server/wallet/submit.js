@@ -67,15 +67,16 @@ export default async function handler(req, res) {
 
     // Get exchange rates to convert to NPR
     const ratesRes = await query(
-      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'min_topup_npr')"
+      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'min_topup_npr')"
     );
     const ratesMap = {};
     ratesRes.rows.forEach(r => {
       ratesMap[r.setting_key] = r.setting_value;
     });
 
-    const nprRate = parseFloat(ratesMap.npr_usd_rate || '134.50');
-    const inrRate = parseFloat(ratesMap.inr_usd_rate || '84.00');
+    const nprRate = parseFloat(ratesMap.npr_usd_rate || '155.00');
+    const inrRate = parseFloat(ratesMap.inr_usd_rate || '100.00');
+    const nprInrRate = parseFloat(ratesMap.npr_inr_rate || '1.60');
     const globalMinTopupNpr = parseFloat(ratesMap.min_topup_npr || '200');
 
     const methodMin = parseFloat(method.min_amount);
@@ -83,7 +84,7 @@ export default async function handler(req, res) {
       if (numAmount < methodMin) {
         return res.status(400).json({
           success: false,
-          message: `Minimum deposit amount for ${method.method_name} is ${method.currency} ${methodMin.toLocaleString()}.`
+          message: `Minimum balance deposit for ${method.method_name} is ${method.currency} ${methodMin.toLocaleString()}.`
         });
       }
     } else {
@@ -91,12 +92,12 @@ export default async function handler(req, res) {
       if (activeCurrency === 'USD' || activeCurrency === 'USDT') {
         equivalentNpr = numAmount * nprRate;
       } else if (activeCurrency === 'INR') {
-        equivalentNpr = (numAmount / inrRate) * nprRate;
+        equivalentNpr = nprInrRate > 0 ? (numAmount * nprInrRate) : ((numAmount / inrRate) * nprRate);
       }
       if (equivalentNpr < globalMinTopupNpr) {
         return res.status(400).json({
           success: false,
-          message: `Minimum deposit amount is NPR ${globalMinTopupNpr} equivalent.`
+          message: `Minimum add balance amount is NPR ${globalMinTopupNpr} equivalent.`
         });
       }
     }

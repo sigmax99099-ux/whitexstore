@@ -28,14 +28,21 @@ export default async function handler(req, res) {
 
     const product = productRes.rows[0];
 
-    // Optional logged-in user check (for reseller pricing)
-    const user = await getAuthUser(req);
-
-    // Fetch plans
-    const plansRes = await query(
-      'SELECT id, product_id, plan_name, duration_type, days, price_usd, discount_percent FROM plans WHERE product_id = $1 ORDER BY price_usd ASC',
-      [productId]
-    );
+    // Parallel fetch of user auth, plans, stock, and exchange rates
+    const [user, plansRes, stockRes, settingsRes] = await Promise.all([
+      getAuthUser(req),
+      query(
+        'SELECT id, product_id, plan_name, duration_type, days, price_usd, discount_percent FROM plans WHERE product_id = $1 ORDER BY price_usd ASC',
+        [productId]
+      ),
+      query(
+        "SELECT COUNT(*)::int as available_count FROM license_keys WHERE product_id = $1 AND status = 'available'",
+        [productId]
+      ),
+      query(
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate')"
+      )
+    ]);
 
     // Fetch reseller custom prices if applicable
     let resellerPricesMap = {};
@@ -49,17 +56,8 @@ export default async function handler(req, res) {
       });
     }
 
-    // Available stock count
-    const stockRes = await query(
-      "SELECT COUNT(*)::int as available_count FROM license_keys WHERE product_id = $1 AND status = 'available'",
-      [productId]
-    );
     const availableStock = stockRes.rows[0]?.available_count || 0;
 
-    // Exchange rates
-    const settingsRes = await query(
-      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate')"
-    );
     const settingsMap = {};
     settingsRes.rows.forEach(r => {
       settingsMap[r.setting_key] = r.setting_value;
@@ -67,9 +65,14 @@ export default async function handler(req, res) {
 
     const rates = {
       USD: 1,
-      NPR: parseFloat(settingsMap.npr_usd_rate || '134.50'),
-      INR: parseFloat(settingsMap.inr_usd_rate || '84.00')
+      NPR: parseFloat(settingsMap.npr_usd_rate || '155.00'),
+      INR: parseFloat(settingsMap.inr_usd_rate || '100.00'),
+      NPR_INR: parseFloat(settingsMap.npr_inr_rate || '1.60')
     };
+
+    if (!user && typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    }
 
     // Process plans with discounts & reseller pricing
     const plans = plansRes.rows.map(plan => {

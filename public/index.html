@@ -706,35 +706,55 @@
       }
     }
 
+    function renderHomeProductsList(products) {
+      const container = document.getElementById('featured-cards-grid');
+      if (!container || !Array.isArray(products) || products.length === 0) return false;
+      const sorted = [...products].sort((a, b) => {
+        const af = a.featured === true ? 0 : 1;
+        const bf = b.featured === true ? 0 : 1;
+        if (af !== bf) return af - bf;
+        return (Number(a.sort_order || 0) - Number(b.sort_order || 0)) || (Number(a.id) - Number(b.id));
+      });
+      container.innerHTML = sorted.map(p => render7SProductCardHtml(p)).join('');
+      if (typeof updateAllPricesOnPage === 'function') {
+        updateAllPricesOnPage();
+      }
+      return true;
+    }
+
     async function loadFeaturedProducts() {
       const container = document.getElementById('featured-cards-grid');
-      try {
-        const res = await fetch('/api/products/list');
-        const data = await res.json();
+      let renderedFromCache = false;
 
-        if (data.success && data.products && data.products.length > 0) {
-          // Show featured builds first, then all remaining active builds
-          const sorted = [...data.products].sort((a, b) => {
-            const af = a.featured === true ? 0 : 1;
-            const bf = b.featured === true ? 0 : 1;
-            if (af !== bf) return af - bf;
-            return (Number(a.sort_order || 0) - Number(b.sort_order || 0)) || (Number(a.id) - Number(b.id));
-          });
-          container.innerHTML = sorted.map(p => render7SProductCardHtml(p)).join('');
-          if (typeof updateAllPricesOnPage === 'function') {
-            updateAllPricesOnPage();
-          }
+      // Instant 0ms paint from cached catalog while fetching latest in background
+      if (typeof getCachedProductsList === 'function') {
+        const cached = getCachedProductsList();
+        if (cached && cached.products && cached.products.length > 0) {
+          renderedFromCache = renderHomeProductsList(cached.products);
+        }
+      }
+
+      try {
+        const data = typeof fetchProductsListCached === 'function'
+          ? await fetchProductsListCached({ forceRefresh: true })
+          : await (await fetch('/api/products/list')).json();
+
+        if (data && data.success && data.products && data.products.length > 0) {
+          renderHomeProductsList(data.products);
           return;
         }
       } catch (err) {
         console.error('Featured load error:', err);
+        if (renderedFromCache) return;
       }
 
-      container.innerHTML = `
-        <div style="grid-column: 1/-1; text-align: center; padding: 2rem;">
-          <p>Explore all software on the <a href="/products.html" style="color: var(--primary); font-weight: 600;">Panels Page</a>.</p>
-        </div>
-      `;
+      if (!renderedFromCache) {
+        container.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; padding: 2rem;">
+            <p>Explore all software on the <a href="/products.html" style="color: var(--primary); font-weight: 600;">Panels Page</a>.</p>
+          </div>
+        `;
+      }
     }
 
     function toggleFaqItem(btn) {

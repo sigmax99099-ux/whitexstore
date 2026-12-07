@@ -159,16 +159,31 @@
 
     async function fetchProducts(retryCount = 0) {
       const grid = document.getElementById('products-grid');
+      let renderedFromCache = false;
+
+      if (retryCount === 0 && typeof getCachedProductsList === 'function') {
+        const cached = getCachedProductsList();
+        if (cached && Array.isArray(cached.products) && cached.products.length > 0) {
+          allProducts = cached.products;
+          buildCategoryPills();
+          filterAndRenderProducts();
+          renderedFromCache = true;
+        }
+      }
+
       try {
         if (window.location.protocol === 'file:') {
           throw new Error('Please open this page via your web server URL, not by opening the file directly.');
         }
 
-        const res = await fetch('/api/products/list', { credentials: 'include' });
-        if (!res.ok) {
-          throw new Error(`Server returned status ${res.status}`);
-        }
-        const data = await res.json();
+        const data = typeof fetchProductsListCached === 'function'
+          ? await fetchProductsListCached({ forceRefresh: true })
+          : await (async () => {
+              const res = await fetch('/api/products/list', { credentials: 'include' });
+              if (!res.ok) throw new Error(`Server returned status ${res.status}`);
+              return res.json();
+            })();
+
         if (data.success && Array.isArray(data.products)) {
           allProducts = data.products;
           buildCategoryPills();
@@ -177,8 +192,9 @@
           throw new Error(data.message || 'Invalid products response');
         }
       } catch (err) {
+        if (renderedFromCache) return;
         if (retryCount < 2) {
-          setTimeout(() => fetchProducts(retryCount + 1), 1200);
+          setTimeout(() => fetchProducts(retryCount + 1), 900);
           return;
         }
 

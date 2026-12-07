@@ -58,7 +58,7 @@ if (!window._wxFetchWrapped) {
 const Store = {
   theme: localStorage.getItem('wx_theme') || 'dark',
   currency: localStorage.getItem('wx_currency') || 'NPR',
-  rates: { USD: 1, NPR: 134.50, INR: 84.00, PKR: 278.00, BDT: 119.50 },
+  rates: { USD: 1, NPR: 155.00, INR: 100.00, NPR_INR: 1.60, PKR: 278.00, BDT: 119.50 },
   user: null,
   isCaptchaPassed: false,
   wxVerifyToken: null,
@@ -66,7 +66,8 @@ const Store = {
   siteSettings: {
     whatsapp_number: '+9779800000000',
     site_notice: '',
-    min_topup_npr: 200
+    min_topup_npr: 200,
+    show_currency_rates_card: true
   }
 };
 
@@ -74,15 +75,14 @@ const Store = {
 document.documentElement.setAttribute('data-theme', Store.theme);
 if (document.body) document.body.setAttribute('data-theme', Store.theme);
 
-// Initialize Application
+// Initialize Application (parallel auth + settings fetch for faster load)
 document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
   initIntroScreen();
   initCurrencySelector();
   initMobileNav();
   init3DTilt();
-  await checkAuth();
-  await loadRatesAndSettings();
+  await Promise.all([checkAuth(), loadRatesAndSettings()]);
   initWhatsAppWidget();
 });
 
@@ -154,7 +154,7 @@ window.toggleTheme = toggleTheme;
 window.setThemeMode = setThemeMode;
 
 /* ==============================================================
-   INTRO SCREEN
+   INTRO SCREEN (ULTRA-FAST & SOFT NON-BLOCKING FADE)
    ============================================================== */
 function initIntroScreen() {
   const intro = document.getElementById('intro-screen');
@@ -166,13 +166,15 @@ function initIntroScreen() {
     return;
   }
 
-  setTimeout(() => {
-    intro.classList.add('hide');
-    sessionStorage.setItem('wx_intro_seen', 'true');
+  requestAnimationFrame(() => {
     setTimeout(() => {
-      intro.style.display = 'none';
-    }, 220);
-  }, 150);
+      intro.classList.add('hide');
+      sessionStorage.setItem('wx_intro_seen', 'true');
+      setTimeout(() => {
+        intro.style.display = 'none';
+      }, 170);
+    }, 35);
+  });
 }
 
 /* ==============================================================
@@ -219,13 +221,14 @@ function setCurrency(newCurrency) {
 
 function formatWalletBalance(balanceNpr, currency = Store.currency) {
   const npr = parseFloat(balanceNpr) || 0;
-  const nprRate = Store.rates.NPR || 134.50;
+  const nprRate = Store.rates.NPR || 155.00;
   const usd = npr / nprRate;
 
   if (currency === 'NPR') {
     return `NPR ${Math.round(npr).toLocaleString()}`;
   } else if (currency === 'INR') {
-    const inr = usd * (Store.rates.INR || 84.00);
+    const nprInrRate = parseFloat(Store.rates.NPR_INR || 0);
+    const inr = nprInrRate > 0 ? (npr / nprInrRate) : (usd * (Store.rates.INR || 100.00));
     return `₹${Math.round(inr).toLocaleString()}`;
   } else if (currency === 'PKR') {
     const pkr = usd * (Store.rates.PKR || 278.00);
@@ -309,57 +312,131 @@ function updateAllPricesOnPage() {
 /* ==============================================================
    SETTINGS & RATES LOADER (REAL-TIME SYNC)
    ============================================================== */
+function applySettingsPayload(data) {
+  if (!data) return;
+  if (data.rates) {
+    Store.rates = { ...Store.rates, ...data.rates };
+    updateAllPricesOnPage();
+  }
+  if (data.settings && data.settings.min_topup_npr) {
+    Store.siteSettings.min_topup_npr = parseFloat(data.settings.min_topup_npr) || 200;
+  }
+  if (data.show_currency_rates_card !== undefined) {
+    Store.siteSettings.show_currency_rates_card = Boolean(data.show_currency_rates_card);
+  } else if (data.settings && data.settings.show_currency_rates_card !== undefined) {
+    Store.siteSettings.show_currency_rates_card = data.settings.show_currency_rates_card !== 'false';
+  }
+  if (data.whatsapp_number) {
+    Store.siteSettings.whatsapp_number = data.whatsapp_number;
+    updateWhatsAppLinks(data.whatsapp_number);
+  }
+  if (data.site_notice) {
+    Store.siteSettings.site_notice = data.site_notice;
+    const noticeEl = document.getElementById('site-banner-notice');
+    if (noticeEl) {
+      noticeEl.textContent = data.site_notice;
+      noticeEl.style.display = 'block';
+    }
+  } else if (data.site_notice === '') {
+    const noticeEl = document.getElementById('site-banner-notice');
+    if (noticeEl) noticeEl.style.display = 'none';
+  }
+  if (data.hero_banners) {
+    window.currentHeroBannersConfig = data.hero_banners;
+    if (typeof renderHeroSlider === 'function') {
+      renderHeroSlider();
+    }
+  }
+  if (data.social_links && Array.isArray(data.social_links)) {
+    Store.socialLinks = data.social_links;
+    const footerUl = document.getElementById('footer-social-links');
+    if (footerUl && data.social_links.length > 0) {
+      footerUl.innerHTML = data.social_links.map(l => `
+        <li>
+          <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
+            ${escapeHtml(l.title)}
+          </a>
+        </li>
+      `).join('') + `<li><a href="/dashboard.html">My License Keys</a></li>`;
+    }
+  }
+  if (data.maintenance) {
+    handleMaintenanceMode(data.maintenance);
+  }
+  window.dispatchEvent(new CustomEvent('settingsLoaded', { detail: data }));
+}
+
 async function loadRatesAndSettings() {
+  try {
+    const cachedRaw = localStorage.getItem('wx_cache_settings_v1');
+    if (cachedRaw) {
+      const cached = JSON.parse(cachedRaw);
+      if (cached && cached.success) applySettingsPayload(cached);
+    }
+  } catch (e) {}
+
   try {
     const res = await fetch('/api/settings');
     if (res.ok) {
       const data = await res.json();
-      if (data.rates) {
-        Store.rates = data.rates;
-        updateAllPricesOnPage();
-      }
-      if (data.whatsapp_number) {
-        Store.siteSettings.whatsapp_number = data.whatsapp_number;
-        updateWhatsAppLinks(data.whatsapp_number);
-      }
-      if (data.site_notice) {
-        Store.siteSettings.site_notice = data.site_notice;
-        const noticeEl = document.getElementById('site-banner-notice');
-        if (noticeEl) {
-          noticeEl.textContent = data.site_notice;
-          noticeEl.style.display = 'block';
-        }
-      } else {
-        const noticeEl = document.getElementById('site-banner-notice');
-        if (noticeEl) noticeEl.style.display = 'none';
-      }
-      if (data.hero_banners) {
-        window.currentHeroBannersConfig = data.hero_banners;
-        if (typeof renderHeroSlider === 'function') {
-          renderHeroSlider();
-        }
-      }
-      if (data.social_links && Array.isArray(data.social_links)) {
-        Store.socialLinks = data.social_links;
-        const footerUl = document.getElementById('footer-social-links');
-        if (footerUl && data.social_links.length > 0) {
-          footerUl.innerHTML = data.social_links.map(l => `
-            <li>
-              <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">
-                ${escapeHtml(l.title)}
-              </a>
-            </li>
-          `).join('') + `<li><a href="/dashboard.html">My License Keys</a></li>`;
-        }
-      }
-      if (data.maintenance) {
-        handleMaintenanceMode(data.maintenance);
-      }
+      applySettingsPayload(data);
+      try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) {}
     }
   } catch (err) {
     console.warn('Could not fetch settings:', err);
   }
 }
+
+function getCachedProductsList() {
+  if (window._wxProductsCache && Array.isArray(window._wxProductsCache.products)) {
+    return window._wxProductsCache;
+  }
+  try {
+    const raw = localStorage.getItem('wx_cache_products_v1');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.products)) {
+        window._wxProductsCache = parsed;
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+
+async function fetchProductsListCached({ forceRefresh = false } = {}) {
+  if (!forceRefresh) {
+    const mem = getCachedProductsList();
+    if (mem && Date.now() - (mem._ts || 0) < 30000) {
+      return mem;
+    }
+  }
+  if (window._wxProductsInFlight) {
+    return window._wxProductsInFlight;
+  }
+  window._wxProductsInFlight = (async () => {
+    try {
+      const res = await fetch('/api/products/list', { credentials: 'include' });
+      if (!res.ok) throw new Error(`Server returned status ${res.status}`);
+      const data = await res.json();
+      if (data && data.success && Array.isArray(data.products)) {
+        if (data.rates) {
+          Store.rates = { ...Store.rates, ...data.rates };
+        }
+        const payload = { ...data, _ts: Date.now() };
+        window._wxProductsCache = payload;
+        try { localStorage.setItem('wx_cache_products_v1', JSON.stringify(payload)); } catch (e) {}
+        return payload;
+      }
+      throw new Error(data?.message || 'Invalid products response');
+    } finally {
+      window._wxProductsInFlight = null;
+    }
+  })();
+  return window._wxProductsInFlight;
+}
+window.getCachedProductsList = getCachedProductsList;
+window.fetchProductsListCached = fetchProductsListCached;
 
 /* ==============================================================
    CYBER HUD MAINTENANCE SCREEN HANDLER (WITH LIVE COUNTDOWN)
@@ -604,7 +681,6 @@ async function checkAuth() {
         document.body.classList.add('user-authenticated');
         document.body.classList.add('auth-checked');
         renderLoggedInNav(data.user);
-        updateDrawerWithUser(data.user);
         window.dispatchEvent(new CustomEvent('userLoaded', { detail: { user: data.user } }));
         return;
       }
@@ -619,13 +695,11 @@ async function checkAuth() {
     document.body.classList.remove('user-authenticated');
     document.body.classList.add('auth-checked');
     renderGuestNav();
-    updateDrawerWithUser(null);
   } catch (err) {
     Store.user = null;
     document.body.classList.remove('user-authenticated');
     document.body.classList.add('auth-checked');
     renderGuestNav();
-    updateDrawerWithUser(null);
   }
 }
 
@@ -688,7 +762,7 @@ function renderLoggedInNav(user) {
         ${getThemeIconSvg(Store.theme)}
       </button>
 
-      <a href="/wallet.html" class="wallet-pill-btn" id="nav-wallet-pill" title="Topup / View Wallet Balance">
+      <a href="/wallet.html" class="wallet-pill-btn" id="nav-wallet-pill" title="Add Balance / View Wallet">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <span id="hdr-wallet-bal">${walletFormatted}</span>
       </a>
@@ -1296,7 +1370,7 @@ function mountDrawerAndBars() {
     </a>
     <a href="/wallet.html#add-credit" class="bottom-nav-item" id="bnav-add-credit">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-      <span>Add Credit</span>
+      <span>Add Balance</span>
     </a>
     <a href="/dashboard.html#keys" class="bottom-nav-item" id="bnav-licenses">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
@@ -1620,16 +1694,19 @@ function updateDrawerWithUser(user) {
 }
 
 async function updateDrawerBadgeCounts() {
+  if (window._wxDrawerCountsRunning) return;
+  window._wxDrawerCountsRunning = true;
   try {
-    // 1. Store Product Count
+    // 1. Store Product Count (reuses cached / in-flight products list)
     const storeCountEl = document.getElementById('drawer-count-store');
     if (storeCountEl) {
-      const res = await fetch('/api/products/list');
-      if (res.ok) {
-        const d = await res.json();
-        const count = Array.isArray(d.products) ? d.products.length : (Array.isArray(d) ? d.length : 0);
-        storeCountEl.textContent = count;
+      const cached = getCachedProductsList();
+      if (cached && Array.isArray(cached.products)) {
+        storeCountEl.textContent = cached.products.length;
       }
+      const d = await fetchProductsListCached();
+      const count = Array.isArray(d?.products) ? d.products.length : 0;
+      storeCountEl.textContent = count;
     }
 
     // 2. Licenses & Orders count (if user logged in)
@@ -1661,6 +1738,8 @@ async function updateDrawerBadgeCounts() {
     }
   } catch (err) {
     // Graceful fallback
+  } finally {
+    window._wxDrawerCountsRunning = false;
   }
 }
 
@@ -2268,7 +2347,7 @@ function render7SProductCardHtml(p) {
   return `
     <article class="card product-card wx-prism-card ${isMaintenance ? 'is-maintenance' : ''}" id="product-${p.id}">
       <div class="card-cover-wrap" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">
-        <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" loading="lazy" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
+        <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" decoding="async" loading="eager" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
         <div class="card-cover-scrim"></div>
         ${isMaintenance ? `
           <div class="wx-maint-overlay" aria-label="Product In Maintenance">

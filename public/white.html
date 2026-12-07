@@ -2373,21 +2373,34 @@ X-API-Key: wx_live_YOUR_KEY</pre>
               style="display:none; font-size: 0.85rem; padding: 0.75rem; background: #0d0d15; border-radius: 4px; margin-bottom: 1.5rem;">
             </div>
 
-            <h3 style="color: var(--primary); margin-bottom: 1rem;">Exchange Rates & Thresholds</h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <h3 style="color: var(--primary); margin-bottom: 1rem;">Exchange Rates &amp; Currency Card System</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1rem;">
               <div class="form-group">
                 <label class="form-label" for="setting-npr-rate">1 USD in NPR</label>
-                <input type="number" id="setting-npr-rate" class="form-input" step="any" placeholder="134.50">
+                <input type="number" id="setting-npr-rate" class="form-input" step="any" placeholder="155.00" oninput="updateAdminCurrencyPreview()">
               </div>
               <div class="form-group">
                 <label class="form-label" for="setting-inr-rate">1 USD in INR</label>
-                <input type="number" id="setting-inr-rate" class="form-input" step="any" placeholder="84.00">
+                <input type="number" id="setting-inr-rate" class="form-input" step="any" placeholder="100.00" oninput="updateAdminCurrencyPreview()">
               </div>
+              <div class="form-group">
+                <label class="form-label" for="setting-npr-inr-rate">1 INR in NPR <small id="admin-inr-100-preview" style="color: #34d399; font-weight: 700;">(100 INR = 160 NPR)</small></label>
+                <input type="number" id="setting-npr-inr-rate" class="form-input" step="any" placeholder="1.60" oninput="updateAdminCurrencyPreview()">
+                <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">Set 1.60 for standard 100 INR = 160 NPR rate.</div>
+              </div>
+            </div>
+
+            <div class="form-group" style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-md); padding: 0.85rem 1rem;">
+              <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #fff;">
+                <input type="checkbox" id="setting-show-currency-rates" checked>
+                <span>Show Currency Rates Card on User &quot;Add Balance&quot; Page (ON / OFF)</span>
+              </label>
+              <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.25rem;">When enabled, users see live 1 USD = NPR, 1 USD = INR, and 1 INR = NPR conversion rates directly inside Add Balance.</div>
             </div>
 
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
               <div class="form-group">
-                <label class="form-label" for="setting-min-topup">Minimum Topup (NPR)</label>
+                <label class="form-label" for="setting-min-topup">Minimum Add Balance (NPR)</label>
                 <input type="number" id="setting-min-topup" class="form-input" placeholder="200">
               </div>
               <div class="form-group">
@@ -4801,7 +4814,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             style="font-size: 0.78rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.45rem;">ACTION</label>
           <select id="wallet-adjust-action" class="form-select" required
             style="background: #090d1a; border: 1px solid #1e293b; color: #fff; border-radius: 6px; padding: 10px 12px; width: 100%; font-size: 0.92rem;">
-            <option value="credit">Credit (Add Money)</option>
+            <option value="credit">Credit (Add Balance)</option>
             <option value="debit">Debit (Remove Money)</option>
           </select>
         </div>
@@ -10282,8 +10295,13 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           document.getElementById('setting-discord-webhook').value = s.discord_webhook || '';
           document.getElementById('setting-discord-notify-topup').checked = s.discord_notify_topup !== 'false'; // default true
           document.getElementById('setting-kl-token').value = s.kl_api_token || '';
-          document.getElementById('setting-npr-rate').value = s.npr_usd_rate || '134.50';
-          document.getElementById('setting-inr-rate').value = s.inr_usd_rate || '84.00';
+          document.getElementById('setting-npr-rate').value = s.npr_usd_rate || '155.00';
+          document.getElementById('setting-inr-rate').value = s.inr_usd_rate || '100.00';
+          const nprInrEl = document.getElementById('setting-npr-inr-rate');
+          if (nprInrEl) nprInrEl.value = s.npr_inr_rate || '1.60';
+          const showRatesEl = document.getElementById('setting-show-currency-rates');
+          if (showRatesEl) showRatesEl.checked = s.show_currency_rates_card !== 'false';
+          updateAdminCurrencyPreview();
           document.getElementById('setting-min-topup').value = s.min_topup_npr || '200';
           document.getElementById('setting-whatsapp').value = s.whatsapp_number || '+9779800000000';
           document.getElementById('setting-notice').value = s.site_notice || '';
@@ -10320,6 +10338,15 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         }
       } catch (err) { }
     }
+
+    function updateAdminCurrencyPreview() {
+      const el = document.getElementById('admin-inr-100-preview');
+      const inp = document.getElementById('setting-npr-inr-rate');
+      if (!el || !inp) return;
+      let val = parseFloat(inp.value || '1.60') || 1.60;
+      el.textContent = `(100 INR = ${Math.round(val * 100)} NPR)`;
+    }
+    window.updateAdminCurrencyPreview = updateAdminCurrencyPreview;
 
     function setCountdownPreset(mins) {
       const now = new Date();
@@ -10494,6 +10521,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         kl_api_token: document.getElementById('setting-kl-token').value.trim(),
         npr_usd_rate: document.getElementById('setting-npr-rate').value.trim(),
         inr_usd_rate: document.getElementById('setting-inr-rate').value.trim(),
+        npr_inr_rate: document.getElementById('setting-npr-inr-rate') ? document.getElementById('setting-npr-inr-rate').value.trim() : '1.60',
+        show_currency_rates_card: document.getElementById('setting-show-currency-rates') && document.getElementById('setting-show-currency-rates').checked ? 'true' : 'false',
         min_topup_npr: document.getElementById('setting-min-topup').value.trim(),
         whatsapp_number: document.getElementById('setting-whatsapp').value.trim(),
         site_notice: document.getElementById('setting-notice').value.trim(),

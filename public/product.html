@@ -66,14 +66,20 @@
             <div class="card" style="position: relative; overflow: hidden;">
               <img id="detail-img" src="" alt="Software Preview"
                 style="width: 100%; height: 360px; object-fit: cover; display: block;">
-              <div id="detail-maint-overlay" class="wx-maint-overlay wx-maint-overlay-lg" style="display: none;" aria-label="Product In Maintenance">
+              <div id="detail-maint-overlay" class="wx-maint-overlay wx-maint-overlay-lg" style="display: none;"
+                aria-label="Product In Maintenance">
                 <div class="wx-maint-pill">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+                  </svg>
                   <span>IN MAINTENANCE</span>
                 </div>
               </div>
               <div style="position: absolute; top: 14px; left: 14px; display: flex; gap: 0.5rem; z-index: 2;">
-                <span class="badge badge-undetected" id="detail-status-badge"><span class="pulse-dot"></span> Undetected</span>
+                <span class="badge badge-undetected" id="detail-status-badge"><span class="pulse-dot"></span>
+                  Undetected</span>
                 <span class="badge" id="detail-cat-badge"
                   style="background: rgba(7, 9, 15, 0.84); border-color: rgba(255,255,255,0.18); color: #f8fafc;">FPS</span>
               </div>
@@ -331,127 +337,153 @@
       };
     }
 
+    function applyProductData(data) {
+      if (!data || !data.success || !data.product) return false;
+      const prevSelectedId = selectedPlan ? selectedPlan.id : null;
+      currentProduct = data.product;
+      currentProduct.plans = data.plans || [];
+
+      document.title = `${currentProduct.name} — White X Store`;
+      document.getElementById('bread-product-name').textContent = currentProduct.name;
+      document.getElementById('detail-title').textContent = currentProduct.name;
+      document.getElementById('detail-cat').textContent = currentProduct.category;
+      document.getElementById('detail-cat-badge').textContent = currentProduct.category;
+
+      const catIconEl = document.getElementById('detail-cat-icon');
+      if (catIconEl) {
+        catIconEl.innerHTML = typeof getCategorySvg === 'function' ? getCategorySvg(currentProduct.category) : '';
+      }
+
+      const proof = getProductSocialProof(currentProduct);
+      const scoreEl = document.getElementById('detail-rating-score');
+      if (scoreEl) scoreEl.textContent = proof.rating;
+
+      const revEl = document.getElementById('detail-reviews-count');
+      if (revEl) revEl.textContent = proof.reviewsFormatted;
+
+      const purEl = document.getElementById('detail-purchases-count');
+      if (purEl) purEl.textContent = proof.purchasesFormatted;
+
+      const starsEl = document.getElementById('detail-rating-stars');
+      if (starsEl) {
+        const r = parseFloat(proof.rating) || 5.0;
+        const starFull = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        const starHalf = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.55;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+        starsEl.innerHTML = r >= 4.95 ? starFull.repeat(5) : (starFull.repeat(4) + starHalf);
+      }
+
+      document.getElementById('detail-desc').textContent = currentProduct.description;
+      const imgEl = document.getElementById('detail-img');
+      if (imgEl && imgEl.getAttribute('src') !== currentProduct.image) {
+        imgEl.src = currentProduct.image;
+      }
+
+      const isMaintenance = currentProduct.is_maintenance === true;
+      const isInStock = currentProduct.is_in_stock !== false;
+      const stockCountEl = document.getElementById('detail-stock-count');
+      const alertBox = document.getElementById('stock-status-alert-box');
+      const deliveryText = document.getElementById('stock-delivery-text');
+      const checkoutBtn = document.getElementById('btn-proceed-checkout');
+      const maintOverlay = document.getElementById('detail-maint-overlay');
+      const statusBadge = document.getElementById('detail-status-badge');
+
+      if (maintOverlay) {
+        maintOverlay.style.display = isMaintenance ? 'flex' : 'none';
+      }
+
+      if (isMaintenance) {
+        if (statusBadge) {
+          statusBadge.className = 'badge badge-warning';
+          statusBadge.innerHTML = '<span class="pulse-dot" style="background:#f59e0b;"></span> Maintenance';
+        }
+        stockCountEl.textContent = 'In Maintenance';
+        stockCountEl.style.color = '#fbbf24';
+        if (alertBox) {
+          alertBox.style.background = 'rgba(245, 158, 11, 0.14)';
+          alertBox.style.borderColor = 'rgba(245, 158, 11, 0.42)';
+        }
+        if (deliveryText) {
+          deliveryText.textContent = 'Under Maintenance — Purchases Paused';
+          deliveryText.style.color = '#fbbf24';
+        }
+        if (checkoutBtn) {
+          checkoutBtn.disabled = true;
+          checkoutBtn.textContent = 'In Maintenance';
+        }
+      } else if (!isInStock) {
+        stockCountEl.textContent = 'Out of Stock';
+        stockCountEl.style.color = '#f87171';
+        if (alertBox) {
+          alertBox.style.background = 'var(--danger-soft)';
+          alertBox.style.borderColor = 'rgba(239, 68, 68, 0.35)';
+        }
+        if (deliveryText) {
+          deliveryText.textContent = 'Restocking Soon — Orders Paused';
+          deliveryText.style.color = '#f87171';
+        }
+        if (checkoutBtn) {
+          checkoutBtn.disabled = true;
+          checkoutBtn.textContent = 'Out of Stock';
+        }
+      } else {
+        stockCountEl.textContent = `${data.available_stock || 'Instant'} Available`;
+        stockCountEl.style.color = '';
+        if (checkoutBtn) {
+          checkoutBtn.disabled = false;
+        }
+      }
+
+      const featList = document.getElementById('detail-features-list');
+      featList.innerHTML = (currentProduct.features_list || []).map(f => `
+        <li style="display: flex; align-items: center; gap: 0.65rem; color: var(--text-main); font-size: 0.92rem;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
+          <span>${escapeHtml(f)}</span>
+        </li>
+      `).join('');
+
+      if (currentProduct.plans.length > 0) {
+        selectedPlan = (prevSelectedId && currentProduct.plans.find(pl => pl.id === prevSelectedId)) || currentProduct.plans[0];
+      }
+
+      renderPlans();
+
+      document.getElementById('loading-state').style.display = 'none';
+      document.getElementById('product-view').style.display = 'block';
+      return true;
+    }
+
     async function loadProduct(id) {
+      const cacheKey = `wx_cache_prod_${id}`;
+      let paintedCached = false;
+      try {
+        const raw = sessionStorage.getItem(cacheKey);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          paintedCached = applyProductData(cached);
+        }
+      } catch (e) {}
+
       try {
         const res = await fetch(`/api/products/${id}`, { credentials: 'include' });
         const data = await res.json();
 
         if (!data.success || !data.product) {
-          document.getElementById('loading-state').innerHTML = `
-            <h2>Product Not Found</h2>
-            <p style="margin-top: 1rem;"><a href="/products.html" class="btn btn-primary">Browse Panels</a></p>
-          `;
+          if (!paintedCached) {
+            document.getElementById('loading-state').innerHTML = `
+              <h2>Product Not Found</h2>
+              <p style="margin-top: 1rem;"><a href="/products.html" class="btn btn-primary">Browse Panels</a></p>
+            `;
+          }
           return;
         }
 
-        currentProduct = data.product;
-        currentProduct.plans = data.plans || [];
-
-        document.title = `${currentProduct.name} — White X Store`;
-        document.getElementById('bread-product-name').textContent = currentProduct.name;
-        document.getElementById('detail-title').textContent = currentProduct.name;
-        document.getElementById('detail-cat').textContent = currentProduct.category;
-        document.getElementById('detail-cat-badge').textContent = currentProduct.category;
-
-        const catIconEl = document.getElementById('detail-cat-icon');
-        if (catIconEl) {
-          catIconEl.innerHTML = typeof getCategorySvg === 'function' ? getCategorySvg(currentProduct.category) : '';
-        }
-
-        const proof = getProductSocialProof(currentProduct);
-        const scoreEl = document.getElementById('detail-rating-score');
-        if (scoreEl) scoreEl.textContent = proof.rating;
-
-        const revEl = document.getElementById('detail-reviews-count');
-        if (revEl) revEl.textContent = proof.reviewsFormatted;
-
-        const purEl = document.getElementById('detail-purchases-count');
-        if (purEl) purEl.textContent = proof.purchasesFormatted;
-
-        const starsEl = document.getElementById('detail-rating-stars');
-        if (starsEl) {
-          const r = parseFloat(proof.rating) || 5.0;
-          const starFull = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-          const starHalf = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.55;"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
-          starsEl.innerHTML = r >= 4.95 ? starFull.repeat(5) : (starFull.repeat(4) + starHalf);
-        }
-
-        document.getElementById('detail-desc').textContent = currentProduct.description;
-        document.getElementById('detail-img').src = currentProduct.image;
-
-        const isMaintenance = currentProduct.is_maintenance === true;
-        const isInStock = currentProduct.is_in_stock !== false;
-        const stockCountEl = document.getElementById('detail-stock-count');
-        const alertBox = document.getElementById('stock-status-alert-box');
-        const deliveryText = document.getElementById('stock-delivery-text');
-        const checkoutBtn = document.getElementById('btn-proceed-checkout');
-        const maintOverlay = document.getElementById('detail-maint-overlay');
-        const statusBadge = document.getElementById('detail-status-badge');
-
-        if (maintOverlay) {
-          maintOverlay.style.display = isMaintenance ? 'flex' : 'none';
-        }
-
-        if (isMaintenance) {
-          if (statusBadge) {
-            statusBadge.className = 'badge badge-warning';
-            statusBadge.innerHTML = '<span class="pulse-dot" style="background:#f59e0b;"></span> Maintenance';
-          }
-          stockCountEl.textContent = 'In Maintenance';
-          stockCountEl.style.color = '#fbbf24';
-          if (alertBox) {
-            alertBox.style.background = 'rgba(245, 158, 11, 0.14)';
-            alertBox.style.borderColor = 'rgba(245, 158, 11, 0.42)';
-          }
-          if (deliveryText) {
-            deliveryText.textContent = 'Under Maintenance — Purchases Paused';
-            deliveryText.style.color = '#fbbf24';
-          }
-          if (checkoutBtn) {
-            checkoutBtn.disabled = true;
-            checkoutBtn.textContent = 'In Maintenance';
-          }
-        } else if (!isInStock) {
-          stockCountEl.textContent = 'Out of Stock';
-          stockCountEl.style.color = '#f87171';
-          if (alertBox) {
-            alertBox.style.background = 'var(--danger-soft)';
-            alertBox.style.borderColor = 'rgba(239, 68, 68, 0.35)';
-          }
-          if (deliveryText) {
-            deliveryText.textContent = 'Restocking Soon — Orders Paused';
-            deliveryText.style.color = '#f87171';
-          }
-          if (checkoutBtn) {
-            checkoutBtn.disabled = true;
-            checkoutBtn.textContent = 'Out of Stock';
-          }
-        } else {
-          stockCountEl.textContent = `${data.available_stock || 'Instant'} Available`;
-          if (checkoutBtn) {
-            checkoutBtn.disabled = false;
-          }
-        }
-
-        const featList = document.getElementById('detail-features-list');
-        featList.innerHTML = (currentProduct.features_list || []).map(f => `
-          <li style="display: flex; align-items: center; gap: 0.65rem; color: var(--text-main); font-size: 0.92rem;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>${escapeHtml(f)}</span>
-          </li>
-        `).join('');
-
-        if (currentProduct.plans.length > 0) {
-          selectedPlan = currentProduct.plans[0];
-        }
-
-        renderPlans();
-
-        document.getElementById('loading-state').style.display = 'none';
-        document.getElementById('product-view').style.display = 'block';
+        applyProductData(data);
+        try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
       } catch (err) {
         console.error('Failed to load product:', err);
-        document.getElementById('loading-state').innerHTML = `<p style="color:var(--danger)">Failed to load product details.</p>`;
+        if (!paintedCached) {
+          document.getElementById('loading-state').innerHTML = `<p style="color:var(--danger)">Failed to load product details.</p>`;
+        }
       }
     }
 

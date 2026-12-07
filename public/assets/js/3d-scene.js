@@ -16,6 +16,7 @@
   function isAdminPage() {
     return (
       window.location.pathname.includes('admin') ||
+      window.location.pathname.includes('/white') ||
       document.body.id === 'admin-body' ||
       Boolean(document.getElementById('admin-orders-tbody'))
     );
@@ -412,12 +413,26 @@
   }
 
   function init() {
-    if (!startThreeScene()) {
-      setTimeout(() => {
-        if (!startThreeScene()) {
-          startFallback2D();
-        }
-      }, 120);
+    if (isAdminPage()) return;
+    const bootScene = () => {
+      // On narrow mobile screens, use ultra-light 2D particles so touch scrolling & card loads stay 60fps
+      if (window.innerWidth < 768) {
+        startFallback2D();
+        return;
+      }
+      if (!startThreeScene()) {
+        setTimeout(() => {
+          if (!startThreeScene()) {
+            startFallback2D();
+          }
+        }, 120);
+      }
+    };
+
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(bootScene, { timeout: 280 });
+    } else {
+      setTimeout(bootScene, 120);
     }
   }
 

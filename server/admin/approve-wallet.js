@@ -54,23 +54,24 @@ export default async function handler(req, res) {
     } else {
       // Calculate from currency and rates
       const ratesRes = await client.query(
-        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate')"
+        "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate')"
       );
       const ratesMap = {};
       ratesRes.rows.forEach(r => {
         ratesMap[r.setting_key] = r.setting_value;
       });
 
-      const nprRate = parseFloat(ratesMap.npr_usd_rate || '134.50');
-      const inrRate = parseFloat(ratesMap.inr_usd_rate || '84.00');
+      const nprRate = parseFloat(ratesMap.npr_usd_rate || '155.00');
+      const inrRate = parseFloat(ratesMap.inr_usd_rate || '100.00');
+      const nprInrRate = parseFloat(ratesMap.npr_inr_rate || '1.60');
 
       const rawAmount = parseFloat(tx.amount);
       if (tx.currency === 'NPR') {
         creditNpr = rawAmount;
-      } else if (tx.currency === 'USD') {
+      } else if (tx.currency === 'USD' || tx.currency === 'USDT') {
         creditNpr = rawAmount * nprRate;
       } else if (tx.currency === 'INR') {
-        creditNpr = (rawAmount / inrRate) * nprRate;
+        creditNpr = nprInrRate > 0 ? (rawAmount * nprInrRate) : ((rawAmount / inrRate) * nprRate);
       } else {
         creditNpr = rawAmount;
       }
