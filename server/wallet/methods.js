@@ -1,4 +1,5 @@
 import { query } from '../../lib/db.js';
+import { buildCompactImageUrl } from '../../lib/image-serve.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -8,7 +9,13 @@ export default async function handler(req, res) {
   try {
     const [methodsRes, settingsRes] = await Promise.all([
       query(
-        "SELECT id, method_name, currency, account_id, account_holder, instructions, description, qr_image, logo_url, min_amount, checkout_visible FROM payment_methods WHERE status = 'active' ORDER BY sort_order ASC, id ASC"
+        `SELECT id, method_name, currency, account_id, account_holder, instructions, description,
+                CASE WHEN qr_image LIKE 'data:%' THEN NULL ELSE qr_image END as ext_qr,
+                md5(COALESCE(qr_image, '')) as qr_hash,
+                CASE WHEN logo_url LIKE 'data:%' THEN NULL ELSE logo_url END as ext_logo,
+                md5(COALESCE(logo_url, '')) as logo_hash,
+                min_amount, checkout_visible
+         FROM payment_methods WHERE status = 'active' ORDER BY sort_order ASC, id ASC`
       ),
       query(
         "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'min_topup_npr', 'show_currency_rates_card')"
@@ -20,12 +27,21 @@ export default async function handler(req, res) {
       settingsMap[r.setting_key] = r.setting_value;
     });
 
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    }
+
     return res.status(200).json({
       success: true,
-      methods: (methodsRes.rows || []).map(m => ({
-        ...m,
-        min_amount: parseFloat(m.min_amount !== null && m.min_amount !== undefined ? m.min_amount : 100)
-      })),
+      methods: (methodsRes.rows || []).map(m => {
+        const { ext_qr, qr_hash, ext_logo, logo_hash, ...rest } = m;
+        return {
+          ...rest,
+          qr_image: buildCompactImageUrl(ext_qr, qr_hash, `/api/wallet/image?id=${m.id}&field=qr`),
+          logo_url: buildCompactImageUrl(ext_logo, logo_hash, `/api/wallet/image?id=${m.id}&field=logo`),
+          min_amount: parseFloat(m.min_amount !== null && m.min_amount !== undefined ? m.min_amount : 100)
+        };
+      }),
       rates: {
         USD: 1,
         NPR: parseFloat(settingsMap.npr_usd_rate || '155.00'),

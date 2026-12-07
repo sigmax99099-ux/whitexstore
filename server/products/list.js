@@ -1,5 +1,6 @@
 import { query } from '../../lib/db.js';
 import { ensureProductCascadeSchema } from '../../lib/schema-migration.js';
+import { buildCompactImageUrl } from '../../lib/image-serve.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -16,7 +17,8 @@ export default async function handler(req, res) {
         p.category,
         p.description,
         p.features,
-        p.image,
+        CASE WHEN p.image LIKE 'data:%' THEN NULL ELSE p.image END as external_image,
+        md5(COALESCE(p.image, '')) as image_hash,
         p.status,
         p.featured,
         p.sort_order,
@@ -86,22 +88,27 @@ export default async function handler(req, res) {
       rates,
       site_notice: settingsMap.site_notice || '',
       whatsapp_number: settingsMap.whatsapp_number || '+9779800000000',
-      products: (productsRes?.rows || []).map(prod => ({
-        ...prod,
-        lowest_price_usd: parseFloat(prod.lowest_price_usd).toFixed(2),
-        original_lowest_price_usd: parseFloat(prod.original_lowest_price_usd || prod.lowest_price_usd).toFixed(2),
-        max_discount_percent: parseFloat(prod.max_discount_percent || 0),
-        is_in_stock: prod.is_in_stock !== false,
-        is_maintenance: prod.is_maintenance === true,
-        features_list: prod.features ? prod.features.split('\n').map(f => f.trim()).filter(Boolean) : []
-      }))
+      products: (productsRes?.rows || []).map(prod => {
+        const { external_image, image_hash, ...rest } = prod;
+        const compactImg = buildCompactImageUrl(external_image, image_hash, `/api/products/image?id=${prod.id}`);
+        return {
+          ...rest,
+          image: compactImg || '/assets/images/store-hero-clean.png',
+          lowest_price_usd: parseFloat(prod.lowest_price_usd).toFixed(2),
+          original_lowest_price_usd: parseFloat(prod.original_lowest_price_usd || prod.lowest_price_usd).toFixed(2),
+          max_discount_percent: parseFloat(prod.max_discount_percent || 0),
+          is_in_stock: prod.is_in_stock !== false,
+          is_maintenance: prod.is_maintenance === true,
+          features_list: prod.features ? prod.features.split('\n').map(f => f.trim()).filter(Boolean) : []
+        };
+      })
     });
   } catch (err) {
     console.error('Products list error:', err);
     // Graceful fallback to guarantee 100% storefront uptime
     return res.status(200).json({
       success: true,
-      rates: { USD: 1, NPR: 134.50, INR: 84.00 },
+      rates: { USD: 1, NPR: 155.00, INR: 100.00, NPR_INR: 1.60 },
       site_notice: '⚡ Instant 24/7 Auto Delivery Active. Fully undetected on all current game patches!',
       whatsapp_number: '+9779800000000',
       products: [

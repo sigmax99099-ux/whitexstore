@@ -1,13 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add Balance &amp; Wallet — White X Store</title>
-  <meta name="description" content="Add balance to your White X Store wallet using eSewa, Khalti, Bank Transfer, UPI, or Binance USDT.">
+  <meta name="description"
+    content="Add balance to your White X Store wallet using eSewa, Khalti, Bank Transfer, UPI, or Binance USDT.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
@@ -18,6 +22,7 @@
     }
   </style>
 </head>
+
 <body>
   <div id="vanta-3d-bg" aria-hidden="true"></div>
 
@@ -50,7 +55,10 @@
       <div class="wallet-card" style="margin-bottom: 1.5rem;">
         <div class="wallet-header">
           <div class="wallet-title">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="2" y1="10" x2="22" y2="10" />
+            </svg>
             <span>Store Wallet Balance</span>
           </div>
           <span class="badge badge-undetected"><span class="pulse-dot"></span> Instant Checkout Active</span>
@@ -60,13 +68,15 @@
           <div class="currency-cell primary-currency">
             <span class="currency-tag">Primary Balance (NPR)</span>
             <div class="currency-val" id="bal-npr">NPR 0.00</div>
-            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Used directly for all purchases</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Used directly for all
+              purchases</div>
           </div>
 
           <div class="currency-cell">
             <span class="currency-tag">Indian Rupee (INR)</span>
             <div class="currency-val" id="bal-inr">₹0.00</div>
-            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Live exchange conversion</div>
+            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.25rem;">Live exchange conversion
+            </div>
           </div>
 
           <div class="currency-cell">
@@ -105,11 +115,14 @@
           </div>
 
           <div class="form-group">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
               <label class="form-label" for="topup-amount" style="margin:0;">Enter the amount</label>
-              <span id="topup-min-inline" style="font-size:0.74rem; color:#fbbf24; font-weight:600;">Minimum: NPR 200</span>
+              <span id="topup-min-inline" style="font-size:0.74rem; color:#fbbf24; font-weight:600;">Minimum: NPR
+                200</span>
             </div>
-            <input type="number" id="topup-amount" class="form-input wx-amount-input" placeholder="500" min="1" step="any" inputmode="decimal">
+            <input type="number" id="topup-amount" class="form-input wx-amount-input" placeholder="500" min="1"
+              step="any" inputmode="decimal">
             <div class="wx-quick-amounts">
               <button type="button" class="wx-quick-amt-btn" onclick="setQuickAmount(500)">500</button>
               <button type="button" class="wx-quick-amt-btn" onclick="setQuickAmount(1000)">1,000</button>
@@ -126,12 +139,15 @@
           </div>
 
           <!-- Conversion estimation preview -->
-          <div id="conversion-preview" class="card-inner-box" style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1.15rem; border-style: dashed !important;">
+          <div id="conversion-preview" class="card-inner-box"
+            style="display: none; padding: 0.75rem 1rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1.15rem; border-style: dashed !important;">
             <span style="color: var(--text-muted);">Estimated Wallet Balance Credit: </span>
-            <strong id="estimated-npr" style="color: var(--accent-emerald); font-family: var(--font-mono);">NPR 0</strong>
+            <strong id="estimated-npr" style="color: var(--accent-emerald); font-family: var(--font-mono);">NPR
+              0</strong>
           </div>
 
-          <button type="button" id="btn-open-checkout" class="btn btn-primary btn-block btn-lg btn-glow wx-add-money-cta" onclick="openSecureCheckout()">
+          <button type="button" id="btn-open-checkout"
+            class="btn btn-primary btn-block btn-lg btn-glow wx-add-money-cta" onclick="openSecureCheckout()">
             CLICK HERE TO ADD BALANCE
           </button>
         </div>
@@ -139,7 +155,15 @@
         <!-- My Deposits Card -->
         <div class="card wx-deposits-card" style="margin-top: 1.4rem;">
           <div class="wx-deposits-head">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polyline points="3 6 4 7 6 5"/><polyline points="3 12 4 13 6 11"/><polyline points="3 18 4 19 6 17"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <polyline points="3 6 4 7 6 5" />
+              <polyline points="3 12 4 13 6 11" />
+              <polyline points="3 18 4 19 6 17" />
+            </svg>
             <h3 style="margin: 0;">My Deposits</h3>
           </div>
 
@@ -183,22 +207,39 @@
 
         <!-- Header Bar -->
         <div class="wx-sc-topbar">
-          <button type="button" class="wx-sc-icon-btn" id="sc-back-btn" onclick="handleCheckoutBack()" aria-label="Go back" title="Back">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <button type="button" class="wx-sc-icon-btn" id="sc-back-btn" onclick="handleCheckoutBack()"
+            aria-label="Go back" title="Back">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
           </button>
 
           <div class="wx-sc-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.4">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
             <span>SECURE CHECKOUT</span>
           </div>
 
           <div class="wx-sc-top-actions">
-            <a href="https://wa.me/9779746672469" target="_blank" rel="noopener noreferrer" id="sc-support-link" class="wx-sc-support-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            <a href="https://wa.me/9779746672469" target="_blank" rel="noopener noreferrer" id="sc-support-link"
+              class="wx-sc-support-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                <path
+                  d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+              </svg>
               <span>Support</span>
             </a>
-            <button type="button" class="wx-sc-icon-btn" onclick="closeSecureCheckout()" aria-label="Close" title="Close">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <button type="button" class="wx-sc-icon-btn" onclick="closeSecureCheckout()" aria-label="Close"
+              title="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           </div>
         </div>
@@ -210,14 +251,19 @@
           <!-- Merchant Row -->
           <div class="wx-sc-merchant-row">
             <div class="wx-sc-merchant-left">
-              <img src="/assets/images/white-x-logo.png" alt="White X Logo" class="brand-logo-img" style="width: 40px; height: 40px;">
+              <img src="/assets/images/white-x-logo.png" alt="White X Logo" class="brand-logo-img"
+                style="width: 40px; height: 40px;">
               <div>
                 <div class="wx-sc-merchant-name">WHITE X STORE</div>
                 <div class="wx-sc-invoice-text">Invoice: <span id="sc-invoice-id">DEP#000000</span></div>
               </div>
             </div>
             <span class="wx-sc-details-pill">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
               <span>Verified</span>
             </span>
           </div>
@@ -247,8 +293,10 @@
             <div class="wx-sc-section-title">Select Payment Method</div>
 
             <div class="wx-sc-tabs" id="sc-method-tabs">
-              <button type="button" class="wx-sc-tab active" data-tab="mobile" onclick="switchGatewayTab('mobile')">Mobile Banking</button>
-              <button type="button" class="wx-sc-tab" data-tab="crypto" onclick="switchGatewayTab('crypto')">Binance (USDT)</button>
+              <button type="button" class="wx-sc-tab active" data-tab="mobile"
+                onclick="switchGatewayTab('mobile')">Mobile Banking</button>
+              <button type="button" class="wx-sc-tab" data-tab="crypto" onclick="switchGatewayTab('crypto')">Binance
+                (USDT)</button>
             </div>
 
             <div class="wx-sc-gateway-grid" id="sc-gateway-grid"></div>
@@ -267,7 +315,8 @@
           <div class="wx-sc-invoice-card">
             <div class="wx-sc-inv-row">
               <span class="wx-sc-label">Invoice No:</span>
-              <strong class="wx-sc-val" style="font-family: var(--font-mono);" id="sc-acc-invoice-no">DEP#000000</strong>
+              <strong class="wx-sc-val" style="font-family: var(--font-mono);"
+                id="sc-acc-invoice-no">DEP#000000</strong>
             </div>
 
             <div class="wx-sc-inv-amount-row">
@@ -275,20 +324,28 @@
                 <div class="wx-sc-inv-amt-label">TOTAL AMOUNT:</div>
                 <div class="wx-sc-inv-amt-val tabular-nums" id="sc-acc-total-amount">NPR 500</div>
               </div>
-              <button type="button" class="wx-sc-copy-amt-btn" onclick="copyPayableAmount()" title="Copy amount" aria-label="Copy amount">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <button type="button" class="wx-sc-copy-amt-btn" onclick="copyPayableAmount()" title="Copy amount"
+                aria-label="Copy amount">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
               </button>
             </div>
 
-            <div class="wx-sc-inv-row" style="border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.25rem;">
+            <div class="wx-sc-inv-row"
+              style="border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.25rem;">
               <span class="wx-sc-label">Charge:</span>
               <strong class="wx-sc-val" id="sc-acc-charge">NPR 0</strong>
             </div>
           </div>
 
           <div class="form-group" style="margin-bottom: 0.75rem;">
-            <label class="form-label wx-sc-sender-label" for="sc-sender-account" id="sc-sender-label">Your eSewa / Bank Account Name</label>
-            <input type="text" id="sc-sender-account" class="form-input wx-sc-sender-input" placeholder="Enter your eSewa / Bank Account Name" autocomplete="off">
+            <label class="form-label wx-sc-sender-label" for="sc-sender-account" id="sc-sender-label">Your eSewa / Bank
+              Account Name</label>
+            <input type="text" id="sc-sender-account" class="form-input wx-sc-sender-input"
+              placeholder="Enter your eSewa / Bank Account Name" autocomplete="off">
           </div>
 
           <p class="wx-sc-terms-note">
@@ -296,7 +353,8 @@
           </p>
 
           <div class="wx-sc-dual-btns">
-            <button type="button" class="btn btn-primary btn-lg btn-glow wx-sc-proceed-btn" onclick="proceedToPaymentDetails()">
+            <button type="button" class="btn btn-primary btn-lg btn-glow wx-sc-proceed-btn"
+              onclick="proceedToPaymentDetails()">
               Proceed
             </button>
             <button type="button" class="btn btn-outline btn-lg wx-sc-close-btn" onclick="closeSecureCheckout()">
@@ -318,7 +376,8 @@
             </div>
             <div style="text-align: right;">
               <div class="wx-sc-pay-amt-badge tabular-nums" id="sc-pay-amount-badge">NPR 500</div>
-              <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 2px;" id="gw-min-badge">Min: NPR 100</div>
+              <div style="font-size: 0.68rem; color: var(--text-dim); margin-top: 2px;" id="gw-min-badge">Min: NPR 100
+              </div>
             </div>
           </div>
 
@@ -348,15 +407,21 @@
           </div>
 
           <!-- Auto-Verify Status & Currency Conversion Banner -->
-          <div id="sc-autopay-banner" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;">
+          <div id="sc-autopay-banner"
+            style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;">
             <div style="display: flex; align-items: center; gap: 0.55rem;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
               <div>
                 <div style="font-size: 0.82rem; font-weight: 700; color: #34d399;">Auto-Verification Active</div>
-                <div style="font-size: 0.72rem; color: var(--text-muted);" id="sc-autopay-credit-note">Instant wallet credit after payment</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);" id="sc-autopay-credit-note">Instant wallet
+                  credit after payment</div>
               </div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyTrackingCode()" title="Copy Tracking ID for Remarks" style="font-family: var(--font-mono); font-size: 0.75rem;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyTrackingCode()"
+              title="Copy Tracking ID for Remarks" style="font-family: var(--font-mono); font-size: 0.75rem;">
               Ref: <span id="sc-pay-tracking-code">WXS000000</span>
             </button>
           </div>
@@ -364,13 +429,20 @@
           <!-- Process & Important Notes -->
           <div class="wx-sc-notes-card">
             <div class="wx-sc-notes-title">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
               <span>Payment Process &amp; Important Note</span>
             </div>
             <ol class="wx-sc-notes-list">
               <li>Send the <strong>exact payable amount</strong> shown above using the QR code or Account ID.</li>
-              <li>Put <strong id="sc-note-tracking-ref" style="font-family: var(--font-mono); color: var(--accent-cyan);">WXS000000</strong> in remarks (or pay from your entered account name) for instant match.</li>
-              <li>Click <strong>Payment Done</strong> below &mdash; our system verifies and credits your wallet in your selected currency rate automatically.</li>
+              <li>Put <strong id="sc-note-tracking-ref"
+                  style="font-family: var(--font-mono); color: var(--accent-cyan);">WXS000000</strong> in remarks (or
+                pay from your entered account name) for instant match.</li>
+              <li>Click <strong>Payment Done</strong> below &mdash; our system verifies and credits your wallet in your
+                selected currency rate automatically.</li>
             </ol>
             <div class="wx-sc-custom-note" id="gw-instructions"></div>
           </div>
@@ -379,31 +451,40 @@
           <form id="topup-form">
             <div class="form-group">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
-                <label class="form-label" for="topup-ref" style="margin-bottom: 0;">Transaction ID / Reference Number</label>
+                <label class="form-label" for="topup-ref" style="margin-bottom: 0;">Transaction ID / Reference
+                  Number</label>
                 <span style="font-size: 0.72rem; color: var(--text-dim);">Optional</span>
               </div>
-              <input type="text" id="topup-ref" class="form-input" placeholder="Optional — e.g. eSewa / UPI / Bank TxID">
+              <input type="text" id="topup-ref" class="form-input"
+                placeholder="Optional — e.g. eSewa / UPI / Bank TxID">
             </div>
 
             <div class="form-group">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem;">
-                <label class="form-label" for="topup-screenshot" style="margin-bottom: 0;">Transaction Proof (Screenshot)</label>
+                <label class="form-label" for="topup-screenshot" style="margin-bottom: 0;">Transaction Proof
+                  (Screenshot)</label>
                 <span style="font-size: 0.72rem; color: var(--text-dim);">Optional (Fallback)</span>
               </div>
-              <input type="file" id="topup-screenshot" class="form-input" accept="image/jpeg,image/png,image/webp" style="padding: 0.5rem;">
+              <input type="file" id="topup-screenshot" class="form-input" accept="image/jpeg,image/png,image/webp"
+                style="padding: 0.5rem;">
               <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.25rem;">
                 Not required for instant Auto-Verify. Max 5MB (JPG, PNG, WEBP) if uploading manually.
               </div>
             </div>
 
             <div id="screenshot-preview-box" style="display: none; margin-bottom: 1rem; text-align: center;">
-              <img id="screenshot-preview-img" src="" alt="Proof Preview" style="max-height: 150px; max-width: 100%; border-radius: 10px; border: 1px solid var(--bg-card-border);">
+              <img id="screenshot-preview-img" src="" alt="Proof Preview"
+                style="max-height: 150px; max-width: 100%; border-radius: 10px; border: 1px solid var(--bg-card-border);">
             </div>
 
             <div id="captcha-slot"></div>
 
-            <button type="submit" id="btn-topup-submit" class="btn btn-primary btn-block btn-lg btn-glow wx-payment-done-btn">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <button type="submit" id="btn-topup-submit"
+              class="btn btn-primary btn-block btn-lg btn-glow wx-payment-done-btn">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
               <span>Payment Done</span>
             </button>
           </form>
@@ -416,24 +497,32 @@
           <div id="av-confetti-layer" class="wx-confetti-layer"></div>
 
           <div id="av-status-icon-wrap" class="wx-av-icon-ring is-checking">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
           </div>
 
           <h3 id="av-status-title" style="margin: 0 0 0.4rem; font-size: 1.3rem;">Auto-Verifying Payment...</h3>
-          <p id="av-status-desc" style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1rem; line-height: 1.5;">
-            Checking your payment every 3 seconds automatically (up to 20 checks). Your wallet balance adds automatically once confirmed.
+          <p id="av-status-desc"
+            style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 1rem; line-height: 1.5;">
+            Checking your payment every 3 seconds automatically (up to 20 checks). Your wallet balance adds
+            automatically once confirmed.
           </p>
 
           <!-- 1-2-3 Second Countdown Cycle & Attempt Progress Bar -->
           <div id="av-countdown-box" class="wx-av-countdown-wrap">
             <div class="wx-av-123-row">
-              <span style="color: #94a3b8; font-weight: 700;">Attempt <strong id="av-attempt-count" style="color:#fff; font-family:var(--font-mono);">1</strong> / 20</span>
+              <span style="color: #94a3b8; font-weight: 700;">Attempt <strong id="av-attempt-count"
+                  style="color:#fff; font-family:var(--font-mono);">1</strong> / 20</span>
               <div class="wx-av-sec-dots" aria-label="3-second cycle timer">
                 <span style="font-size:0.72rem; color:var(--text-dim); margin-right:2px;">Cycle:</span>
                 <span class="wx-av-sec-dot active" id="av-sec-dot-1">1</span>
                 <span class="wx-av-sec-dot" id="av-sec-dot-2">2</span>
                 <span class="wx-av-sec-dot" id="av-sec-dot-3">3</span>
-                <span style="font-size:0.72rem; color:#38bdf8; font-family:var(--font-mono); margin-left:4px;" id="av-countdown-text">1s</span>
+                <span style="font-size:0.72rem; color:#38bdf8; font-family:var(--font-mono); margin-left:4px;"
+                  id="av-countdown-text">1s</span>
               </div>
             </div>
             <div class="wx-av-progress-track">
@@ -443,14 +532,17 @@
 
           <!-- Congratulations Banner (Shown on Verified) -->
           <div id="av-congrats-banner" class="wx-av-congrats-banner" style="display: none;">
-            <div style="font-size: 1.05rem; font-weight: 800; color: #34d399; margin-bottom: 0.25rem;">Congratulations! Top-Up Successful!</div>
-            <div id="av-congrats-sub" style="font-size: 0.86rem; color: #e2e8f0;">Balance added to your wallet automatically.</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: #34d399; margin-bottom: 0.25rem;">Congratulations!
+              Top-Up Successful!</div>
+            <div id="av-congrats-sub" style="font-size: 0.86rem; color: #e2e8f0;">Balance added to your wallet
+              automatically.</div>
           </div>
 
           <div class="wx-sc-summary-box" style="text-align: left; max-width: 460px; margin: 0 auto 1.25rem;">
             <div class="wx-sc-row">
               <span class="wx-sc-label">Tracking ID:</span>
-              <strong class="wx-sc-val wx-sc-accent" style="font-family: var(--font-mono);" id="av-track-id">WXS000000</strong>
+              <strong class="wx-sc-val wx-sc-accent" style="font-family: var(--font-mono);"
+                id="av-track-id">WXS000000</strong>
             </div>
             <div class="wx-sc-row">
               <span class="wx-sc-label">Paid Amount:</span>
@@ -458,7 +550,8 @@
             </div>
             <div class="wx-sc-row">
               <span class="wx-sc-label">Wallet Balance Added:</span>
-              <strong class="wx-sc-val" style="color: var(--accent-emerald); font-family: var(--font-mono);" id="av-credit-npr">NPR 0</strong>
+              <strong class="wx-sc-val" style="color: var(--accent-emerald); font-family: var(--font-mono);"
+                id="av-credit-npr">NPR 0</strong>
             </div>
             <div class="wx-sc-row">
               <span class="wx-sc-label">Verification Status:</span>
@@ -468,10 +561,15 @@
 
           <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem;">
             <button type="button" id="av-check-now-btn" class="btn btn-primary" onclick="pollAutopayOnce(true)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10" />
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+              </svg>
               <span>Check Now</span>
             </button>
-            <button type="button" id="av-retry-loop-btn" class="btn btn-primary" style="display:none;" onclick="restartAutopayLoop()">
+            <button type="button" id="av-retry-loop-btn" class="btn btn-primary" style="display:none;"
+              onclick="restartAutopayLoop()">
               <span>Re-Check (20x Auto-Verify)</span>
             </button>
             <button type="button" class="btn btn-outline" onclick="finishAutopayView()">
@@ -482,7 +580,10 @@
 
         <!-- Secure Footer -->
         <div class="wx-sc-footer">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2.2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
           <span>Secure checkout &middot; Verified safely &middot; Instant wallet credit</span>
         </div>
       </div>
@@ -501,7 +602,6 @@
   </footer>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js" defer></script>
   <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let paymentMethods = [];
@@ -1394,4 +1494,5 @@
     }
   </script>
 </body>
+
 </html>

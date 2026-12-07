@@ -90,13 +90,12 @@
   </footer>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js" defer></script>
   <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let allProducts = [];
     let currentCategory = 'All';
 
-    document.addEventListener('DOMContentLoaded', () => {
+    (function bootstrapProductsPage() {
       const urlParams = new URLSearchParams(window.location.search);
       const catParam = urlParams.get('cat');
       if (catParam) {
@@ -109,7 +108,7 @@
 
       initSearch();
       fetchProducts();
-    });
+    })();
 
     function buildCategoryPills() {
       const container = document.getElementById('category-pills-list');
@@ -169,6 +168,9 @@
           filterAndRenderProducts();
           renderedFromCache = true;
         }
+      }
+      if (!renderedFromCache && grid && typeof renderSkeletonCardsHtml === 'function') {
+        grid.innerHTML = renderSkeletonCardsHtml(6);
       }
 
       try {
@@ -244,7 +246,7 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => render7SProductCardHtml(p)).join('');
+      grid.innerHTML = filtered.map((p, idx) => render7SProductCardHtml(p, idx)).join('');
       if (typeof updateAllPricesOnPage === 'function') {
         updateAllPricesOnPage();
       }

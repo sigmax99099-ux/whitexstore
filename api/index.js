@@ -14,6 +14,7 @@ import authReset from '../server/auth/reset-password.js';
 // Products
 import productsList from '../server/products/list.js';
 import productDetail from '../server/products/[id].js';
+import productImage from '../server/products/image.js';
 
 // Orders
 import ordersSubmit from '../server/orders/submit.js';
@@ -26,6 +27,7 @@ import walletHistory from '../server/wallet/history.js';
 import walletAutopayInit from '../server/wallet/autopay-init.js';
 import walletAutopayStatus from '../server/wallet/autopay-status.js';
 import walletAutopayWebhook from '../server/wallet/autopay-webhook.js';
+import walletImage from '../server/wallet/image.js';
 
 // Notifications
 import notifyHandler from '../server/notify.js';
@@ -117,6 +119,7 @@ const routes = {
 
   // Products
   '/api/products/list': productsList,
+  '/api/products/image': productImage,
 
   // Categories (Public)
   '/api/categories': adminCategories,
@@ -130,6 +133,7 @@ const routes = {
 
   // Wallet
   '/api/wallet/methods': walletMethods,
+  '/api/wallet/image': walletImage,
   '/api/wallet/submit': walletSubmit,
   '/api/wallet/history': walletHistory,
   '/api/wallet/autopay-init': walletAutopayInit,
@@ -224,7 +228,9 @@ const PERSISTENT_RATE_POLICIES = [
 
 const RATE_LIMIT_EXEMPT_PATHS = new Set([
   '/api/wallet/autopay-webhook',
-  '/api/admin/cron/retry-deliveries'
+  '/api/admin/cron/retry-deliveries',
+  '/api/products/image',
+  '/api/wallet/image'
 ]);
 
 function rejectRateLimited(res, rateCheck, maxRequests) {

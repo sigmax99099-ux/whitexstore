@@ -1,6 +1,7 @@
 import { query } from '../../lib/db.js';
 import { getAuthUser } from '../../lib/auth.js';
 import { ensureProductCascadeSchema } from '../../lib/schema-migration.js';
+import { buildCompactImageUrl } from '../../lib/image-serve.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -16,9 +17,16 @@ export default async function handler(req, res) {
 
     const productId = parseInt(id, 10);
 
-    // Fetch product
+    // Fetch product (avoid pulling huge data:image base64 blob into JSON)
     const productRes = await query(
-      'SELECT id, name, category, description, features, image, status, featured, COALESCE(is_in_stock, TRUE) as is_in_stock, COALESCE(is_maintenance, FALSE) as is_maintenance FROM products WHERE id = $1',
+      `SELECT id, name, category, description, features,
+              CASE WHEN image LIKE 'data:%' THEN NULL ELSE image END as external_image,
+              md5(COALESCE(image, '')) as image_hash,
+              status, featured,
+              COALESCE(fulfillment_mode, 'auto') as fulfillment_mode,
+              COALESCE(is_in_stock, TRUE) as is_in_stock,
+              COALESCE(is_maintenance, FALSE) as is_maintenance
+       FROM products WHERE id = $1`,
       [productId]
     );
 
@@ -110,10 +118,14 @@ export default async function handler(req, res) {
       };
     });
 
+    const { external_image, image_hash, ...cleanProduct } = product;
+    const compactImg = buildCompactImageUrl(external_image, image_hash, `/api/products/image?id=${product.id}`);
+
     return res.status(200).json({
       success: true,
       product: {
-        ...product,
+        ...cleanProduct,
+        image: compactImg || '/assets/images/store-hero-clean.png',
         is_in_stock: product.is_in_stock !== false,
         is_maintenance: product.is_maintenance === true,
         features_list: product.features ? product.features.split('\n').map(f => f.trim()).filter(Boolean) : []

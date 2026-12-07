@@ -379,54 +379,85 @@
     window.addEventListener('resize', resize, { passive: true });
 
     const particles = [];
-    const count = Math.min(36, Math.floor(window.innerWidth / 34));
+    const count = Math.min(28, Math.max(12, Math.floor(window.innerWidth / 42)));
     for (let i = 0; i < count; i++) {
       particles.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.4,
-        vy: (Math.random() - 0.5) * 0.4,
-        radius: Math.random() * 1.6 + 0.8,
-        alpha: Math.random() * 0.4 + 0.15,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        radius: Math.random() * 1.5 + 0.8,
+        alpha: Math.random() * 0.36 + 0.14,
         color: i % 2 === 0 ? '#f43f5e' : '#22d3ee'
       });
     }
 
+    function drawStaticOrFrame() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.alpha;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const isMobileOrCoarse = window.innerWidth < 900 ||
+      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    // Draw once cleanly on mobile/touch so scroll stays locked at 60-120fps with zero GPU contention
+    drawStaticOrFrame();
+    if (isMobileOrCoarse) {
+      window.addEventListener('resize', () => { resize(); drawStaticOrFrame(); }, { passive: true });
+      return;
+    }
+
     function animate() {
       if (!document.hidden) {
-        ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.x = (p.x + p.vx + width) % width;
           p.y = (p.y + p.vy + height) % height;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.alpha;
-          ctx.fill();
-          ctx.globalAlpha = 1;
         }
+        drawStaticOrFrame();
       }
       requestAnimationFrame(animate);
     }
     requestAnimationFrame(animate);
   }
 
+  function loadThreeAndStart() {
+    if (typeof THREE !== 'undefined') {
+      if (!startThreeScene()) startFallback2D();
+      return;
+    }
+    if (document.querySelector('script[data-wx-three="1"]')) return;
+    const s = document.createElement('script');
+    s.src = '/assets/js/three.r134.min.js';
+    s.async = true;
+    s.setAttribute('data-wx-three', '1');
+    s.onload = () => {
+      if (!startThreeScene()) startFallback2D();
+    };
+    s.onerror = () => startFallback2D();
+    document.head.appendChild(s);
+  }
+
   function init() {
     if (isAdminPage()) return;
     const bootScene = () => {
-      // On narrow mobile screens, use ultra-light 2D particles so touch scrolling & card loads stay 60fps
-      if (window.innerWidth < 768) {
+      const isMobileOrTouch = window.innerWidth < 900 ||
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (isMobileOrTouch) {
         startFallback2D();
         return;
       }
-      if (!startThreeScene()) {
-        setTimeout(() => {
-          if (!startThreeScene()) {
-            startFallback2D();
-          }
-        }, 120);
-      }
+      loadThreeAndStart();
     };
 
     if ('requestIdleCallback' in window) {

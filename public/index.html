@@ -596,7 +596,6 @@
 
   <!-- Scripts -->
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js" defer></script>
   <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     const STORE_SOCIAL_META = {
@@ -616,13 +615,13 @@
       return STORE_SOCIAL_META[(platform || 'custom').toLowerCase()] || STORE_SOCIAL_META.custom;
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
+    (function bootstrapHomePage() {
       if (typeof renderHeroSlider === 'function') {
         renderHeroSlider();
       }
       loadFeaturedProducts();
       loadStorefrontSocialChannels();
-    });
+    })();
 
     async function loadStorefrontSocialChannels() {
       try {
@@ -715,7 +714,7 @@
         if (af !== bf) return af - bf;
         return (Number(a.sort_order || 0) - Number(b.sort_order || 0)) || (Number(a.id) - Number(b.id));
       });
-      container.innerHTML = sorted.map(p => render7SProductCardHtml(p)).join('');
+      container.innerHTML = sorted.map((p, idx) => render7SProductCardHtml(p, idx)).join('');
       if (typeof updateAllPricesOnPage === 'function') {
         updateAllPricesOnPage();
       }
@@ -732,6 +731,9 @@
         if (cached && cached.products && cached.products.length > 0) {
           renderedFromCache = renderHomeProductsList(cached.products);
         }
+      }
+      if (!renderedFromCache && container && typeof renderSkeletonCardsHtml === 'function') {
+        container.innerHTML = renderSkeletonCardsHtml(4);
       }
 
       try {

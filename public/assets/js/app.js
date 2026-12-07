@@ -80,6 +80,15 @@ const Store = {
 document.documentElement.setAttribute('data-theme', Store.theme);
 if (document.body) document.body.setAttribute('data-theme', Store.theme);
 
+// Overlap network fetches with HTML/DOM parsing for instant page loads
+window._earlySettingsPromise = fetch('/api/settings').catch(() => null);
+if ((location.pathname === '/' || location.pathname.includes('index') || location.pathname.includes('products')) &&
+    !location.pathname.includes('/white')) {
+  setTimeout(() => {
+    if (typeof fetchProductsListCached === 'function') fetchProductsListCached();
+  }, 0);
+}
+
 // Initialize Application (parallel auth + settings fetch for faster load)
 document.addEventListener('DOMContentLoaded', async () => {
   initThemeToggle();
@@ -180,19 +189,19 @@ function initIntroScreen() {
   if (!intro) return;
 
   const hasSeenIntro = sessionStorage.getItem('wx_intro_seen');
-  if (hasSeenIntro) {
+  const isSmallScreen = window.innerWidth < 900;
+  if (hasSeenIntro || isSmallScreen) {
     intro.style.display = 'none';
+    sessionStorage.setItem('wx_intro_seen', 'true');
     return;
   }
 
   requestAnimationFrame(() => {
+    intro.classList.add('hide');
+    sessionStorage.setItem('wx_intro_seen', 'true');
     setTimeout(() => {
-      intro.classList.add('hide');
-      sessionStorage.setItem('wx_intro_seen', 'true');
-      setTimeout(() => {
-        intro.style.display = 'none';
-      }, 170);
-    }, 35);
+      intro.style.display = 'none';
+    }, 140);
   });
 }
 
@@ -415,8 +424,11 @@ async function loadRatesAndSettings() {
   } catch (e) { }
 
   try {
-    const res = await fetch('/api/settings');
-    if (res.ok) {
+    const res = window._earlySettingsPromise
+      ? await window._earlySettingsPromise
+      : await fetch('/api/settings');
+    window._earlySettingsPromise = null;
+    if (res && res.ok) {
       const data = await res.json();
       applySettingsPayload(data);
       try { localStorage.setItem('wx_cache_settings_v1', JSON.stringify(data)); } catch (e) { }
@@ -2615,7 +2627,22 @@ function getProductSocialProof(productOrId) {
   };
 }
 
-function render7SProductCardHtml(p) {
+function renderSkeletonCardsHtml(count = 4) {
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    html += `
+      <div class="wx-skeleton-card" aria-hidden="true">
+        <div class="wx-skeleton-thumb"></div>
+        <div class="wx-skeleton-line" style="width:68%;"></div>
+        <div class="wx-skeleton-line" style="width:42%; height:10px; opacity:0.65;"></div>
+      </div>
+    `;
+  }
+  return html;
+}
+window.renderSkeletonCardsHtml = renderSkeletonCardsHtml;
+
+function render7SProductCardHtml(p, index = 0) {
   const pName = p.name || 'Game Software';
   const pCat = p.category || 'PC PANEL';
   const lowestPriceUsd = p.lowest_price_usd || '0.00';
@@ -2653,7 +2680,7 @@ function render7SProductCardHtml(p) {
   return `
     <article class="card product-card wx-prism-card ${isMaintenance ? 'is-maintenance' : ''}" id="product-${p.id}">
       <div class="card-cover-wrap" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">
-        <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" decoding="async" loading="eager" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
+        <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" decoding="async" loading="${index < 4 ? 'eager' : 'lazy'}" fetchpriority="${index < 4 ? 'high' : 'low'}" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
         <div class="card-cover-scrim"></div>
         ${isMaintenance ? `
           <div class="wx-maint-overlay" aria-label="Product In Maintenance">

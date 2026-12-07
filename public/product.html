@@ -149,10 +149,14 @@
                     <span style="color: var(--text-muted); font-size: 0.86rem; display: block;">Key Amount</span>
                     <span id="summary-unit-hint" style="font-size: 0.72rem; color: var(--text-dim);">1 key</span>
                   </div>
-                  <div class="wx-qty-control" style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--bg-input); border:1px solid var(--bg-card-border); border-radius:10px; padding:0.2rem 0.3rem;">
-                    <button type="button" id="btn-qty-minus" class="wx-qty-btn" aria-label="Decrease key amount" style="width:30px; height:30px; border-radius:8px; border:none; background:rgba(255,255,255,0.06); color:var(--text-main); font-size:1.05rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">-</button>
-                    <input type="number" id="product-qty-input" value="1" min="1" max="50" aria-label="Key amount" style="width:42px; text-align:center; background:transparent; border:none; color:var(--text-main); font-family:var(--font-mono); font-size:0.95rem; font-weight:800; outline:none;">
-                    <button type="button" id="btn-qty-plus" class="wx-qty-btn" aria-label="Increase key amount" style="width:30px; height:30px; border-radius:8px; border:none; background:rgba(56,189,248,0.16); color:var(--accent-cyan); font-size:1.05rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">+</button>
+                  <div class="wx-qty-control"
+                    style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--bg-input); border:1px solid var(--bg-card-border); border-radius:10px; padding:0.2rem 0.3rem;">
+                    <button type="button" id="btn-qty-minus" class="wx-qty-btn" aria-label="Decrease key amount"
+                      style="width:30px; height:30px; border-radius:8px; border:none; background:rgba(255,255,255,0.06); color:var(--text-main); font-size:1.05rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">-</button>
+                    <input type="number" id="product-qty-input" value="1" min="1" max="50" aria-label="Key amount"
+                      style="width:42px; text-align:center; background:transparent; border:none; color:var(--text-main); font-family:var(--font-mono); font-size:0.95rem; font-weight:800; outline:none;">
+                    <button type="button" id="btn-qty-plus" class="wx-qty-btn" aria-label="Increase key amount"
+                      style="width:30px; height:30px; border-radius:8px; border:none; background:rgba(56,189,248,0.16); color:var(--accent-cyan); font-size:1.05rem; font-weight:800; cursor:pointer; display:inline-flex; align-items:center; justify-content:center;">+</button>
                   </div>
                 </div>
                 <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -280,7 +284,6 @@
   </footer>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js" defer></script>
   <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let currentProduct = null;
@@ -297,7 +300,7 @@
       updateSummary();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    (function bootstrapProductDetail() {
       const urlParams = new URLSearchParams(window.location.search);
       const prodId = urlParams.get('id');
 
@@ -337,7 +340,7 @@
       window.addEventListener('currencyChanged', () => {
         if (currentProduct) renderPlans();
       });
-    });
+    })();
 
     function getProductSocialProof(productOrId) {
       if (typeof window.getProductSocialProof === 'function' && window.getProductSocialProof !== getProductSocialProof) {
@@ -510,8 +513,20 @@
         if (raw) {
           const cached = JSON.parse(raw);
           paintedCached = applyProductData(cached);
+        } else if (typeof getCachedProductsList === 'function') {
+          const listCache = getCachedProductsList();
+          const quickProd = (listCache?.products || []).find(p => String(p.id) === String(id));
+          if (quickProd) {
+            paintedCached = applyProductData({
+              success: true,
+              product: { ...quickProd, plans: [], _plansPending: true },
+              plans: [],
+              available_stock: quickProd.available_keys_count || 'Instant',
+              rates: listCache.rates
+            });
+          }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const res = await fetch(`/api/products/${id}`, { credentials: 'include' });
@@ -528,7 +543,7 @@
         }
 
         applyProductData(data);
-        try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) {}
+        try { sessionStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) { }
       } catch (err) {
         console.error('Failed to load product:', err);
         if (!paintedCached) {
@@ -549,7 +564,15 @@
     function renderPlans() {
       const container = document.getElementById('plans-container');
       if (!currentProduct.plans || currentProduct.plans.length === 0) {
-        container.innerHTML = `<p style="color:var(--text-dim)">No subscription plans currently active.</p>`;
+        if (currentProduct._plansPending) {
+          container.innerHTML = `
+            <div class="wx-skeleton-line" style="height:64px; margin:0; border-radius:12px;"></div>
+            <div class="wx-skeleton-line" style="height:64px; margin:0; border-radius:12px;"></div>
+            <div class="wx-skeleton-line" style="height:64px; margin:0; border-radius:12px;"></div>
+          `;
+        } else {
+          container.innerHTML = `<p style="color:var(--text-dim)">No subscription plans currently active.</p>`;
+        }
         return;
       }
 

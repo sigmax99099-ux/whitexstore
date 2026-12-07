@@ -1,18 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout &amp; Instant Key Delivery — White X Store</title>
-  <meta name="description" content="Confirm your software license order with your wallet balance and receive your key in under 3 seconds.">
+  <meta name="description"
+    content="Confirm your software license order with your wallet balance and receive your key in under 3 seconds.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
   <link rel="shortcut icon" href="/favicon.ico">
 </head>
+
 <body>
   <div id="vanta-3d-bg" aria-hidden="true"></div>
 
@@ -52,9 +57,11 @@
         </div>
 
         <!-- Login Prompt If Guest -->
-        <div id="auth-warning" style="display: none; padding: 1.25rem; background: var(--primary-soft); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: var(--radius-md); margin-bottom: 1.5rem; text-align: center;">
+        <div id="auth-warning"
+          style="display: none; padding: 1.25rem; background: var(--primary-soft); border: 1px solid rgba(244, 63, 94, 0.35); border-radius: var(--radius-md); margin-bottom: 1.5rem; text-align: center;">
           <h4 style="margin-bottom: 0.35rem;">Authentication Required</h4>
-          <p style="font-size: 0.88rem; margin-bottom: 1rem;">Please sign in to complete your purchase and receive your license key.</p>
+          <p style="font-size: 0.88rem; margin-bottom: 1rem;">Please sign in to complete your purchase and receive your
+            license key.</p>
           <div style="display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap;">
             <a href="/login.html" id="btn-login-redirect" class="btn btn-primary btn-sm">Sign In to Continue</a>
             <a href="/register.html" class="btn btn-outline btn-sm">Create Account</a>
@@ -64,41 +71,56 @@
         <!-- Product Summary Box -->
         <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.35rem;">
           <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem;">
-            <img id="item-image" src="/assets/images/store-hero-clean.png" alt="Software Preview" style="width: 68px; height: 68px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--bg-card-border);">
+            <img id="item-image" src="/assets/images/store-hero-clean.png" alt="Software Preview"
+              style="width: 68px; height: 68px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--bg-card-border);">
             <div style="min-width: 0;">
-              <div id="item-category" style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700;">Category</div>
+              <div id="item-category"
+                style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-cyan); text-transform: uppercase; font-weight: 700;">
+                Category</div>
               <h3 id="item-name" style="font-size: 1.2rem; margin: 0.1rem 0;">Product Name</h3>
               <div id="item-plan" style="color: var(--text-muted); font-size: 0.86rem;">Plan Duration</div>
             </div>
           </div>
 
-          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.5rem;">
+          <div
+            style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.5rem;">
             <div>
               <span style="color: var(--text-muted); font-size: 0.86rem; display: block;">Key Amount</span>
               <span id="checkout-unit-hint" style="font-size: 0.74rem; color: var(--text-dim);">1 key</span>
             </div>
-            <div style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--bg-input); border:1px solid var(--bg-card-border); border-radius:10px; padding:0.2rem 0.3rem;">
-              <button type="button" id="btn-co-qty-minus" class="wx-qty-btn" style="width:28px; height:28px; border-radius:7px; border:none; background:rgba(255,255,255,0.06); color:var(--text-main); font-size:1rem; font-weight:800; cursor:pointer;">-</button>
-              <span id="checkout-qty-val" style="min-width:28px; text-align:center; font-family:var(--font-mono); font-size:0.92rem; font-weight:800; color:var(--text-main);">1</span>
-              <button type="button" id="btn-co-qty-plus" class="wx-qty-btn" style="width:28px; height:28px; border-radius:7px; border:none; background:rgba(56,189,248,0.16); color:var(--accent-cyan); font-size:1rem; font-weight:800; cursor:pointer;">+</button>
+            <div
+              style="display:inline-flex; align-items:center; gap:0.35rem; background:var(--bg-input); border:1px solid var(--bg-card-border); border-radius:10px; padding:0.2rem 0.3rem;">
+              <button type="button" id="btn-co-qty-minus" class="wx-qty-btn"
+                style="width:28px; height:28px; border-radius:7px; border:none; background:rgba(255,255,255,0.06); color:var(--text-main); font-size:1rem; font-weight:800; cursor:pointer;">-</button>
+              <span id="checkout-qty-val"
+                style="min-width:28px; text-align:center; font-family:var(--font-mono); font-size:0.92rem; font-weight:800; color:var(--text-main);">1</span>
+              <button type="button" id="btn-co-qty-plus" class="wx-qty-btn"
+                style="width:28px; height:28px; border-radius:7px; border:none; background:rgba(56,189,248,0.16); color:var(--accent-cyan); font-size:1rem; font-weight:800; cursor:pointer;">+</button>
             </div>
           </div>
 
-          <div id="row-original-price" style="display: none; justify-content: space-between; align-items: center; border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.75rem;">
+          <div id="row-original-price"
+            style="display: none; justify-content: space-between; align-items: center; border-top: 1px solid var(--bg-card-border); padding-top: 0.75rem; margin-top: 0.75rem;">
             <span style="color: var(--text-dim); font-size: 0.86rem;">Original Price</span>
-            <span id="price-original-usd" style="text-decoration: line-through; color: var(--text-dim); font-size: 0.92rem; font-weight: 600;">$0.00</span>
+            <span id="price-original-usd"
+              style="text-decoration: line-through; color: var(--text-dim); font-size: 0.92rem; font-weight: 600;">$0.00</span>
           </div>
 
-          <div id="row-plan-discount" style="display: none; justify-content: space-between; align-items: center; margin-top: 0.4rem;">
-            <span style="color: var(--info); font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+          <div id="row-plan-discount"
+            style="display: none; justify-content: space-between; align-items: center; margin-top: 0.4rem;">
+            <span
+              style="color: var(--info); font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
               <span>Plan Discount</span>
-              <span id="label-plan-discount-percent" class="badge" style="font-size: 0.68rem; color: var(--info);">-0%</span>
+              <span id="label-plan-discount-percent" class="badge"
+                style="font-size: 0.68rem; color: var(--info);">-0%</span>
             </span>
             <span id="price-plan-discount-usd" style="color: var(--info); font-weight: 700;">-$0.00</span>
           </div>
 
-          <div id="row-discount-price" style="display: none; justify-content: space-between; align-items: center; margin-top: 0.4rem;">
-            <span style="color: var(--accent-emerald); font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
+          <div id="row-discount-price"
+            style="display: none; justify-content: space-between; align-items: center; margin-top: 0.4rem;">
+            <span
+              style="color: var(--accent-emerald); font-size: 0.86rem; font-weight: 600; display: flex; align-items: center; gap: 0.4rem;">
               <span>Promo Coupon</span>
               <span id="label-discount-percent" class="badge badge-undetected" style="font-size: 0.68rem;">-0%</span>
             </span>
@@ -109,60 +131,80 @@
             <span id="label-total-savings" class="badge badge-undetected">Total Savings: $0.00</span>
           </div>
 
-          <div style="border-top: 1px solid var(--bg-card-border); padding-top: 0.9rem; display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+          <div
+            style="border-top: 1px solid var(--bg-card-border); padding-top: 0.9rem; display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
             <span style="color: var(--text-muted); font-size: 0.9rem;">Order Total (USD)</span>
-            <span id="price-usd" class="tabular-nums" style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--text-main); font-weight: 700;">$0.00</span>
+            <span id="price-usd" class="tabular-nums"
+              style="font-family: var(--font-heading); font-size: 1.35rem; color: var(--text-main); font-weight: 700;">$0.00</span>
           </div>
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
             <span style="color: var(--text-muted); font-size: 0.9rem;">Wallet Deduction (NPR)</span>
             <div style="text-align: right;">
-              <span id="price-original-npr" style="display: none; text-decoration: line-through; color: var(--text-dim); font-size: 0.85rem; margin-right: 0.5rem;"></span>
-              <span id="price-npr" class="tabular-nums" style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--primary); font-weight: 700;">NPR 0</span>
+              <span id="price-original-npr"
+                style="display: none; text-decoration: line-through; color: var(--text-dim); font-size: 0.85rem; margin-right: 0.5rem;"></span>
+              <span id="price-npr" class="tabular-nums"
+                style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--primary); font-weight: 700;">NPR
+                0</span>
             </div>
           </div>
         </div>
 
         <!-- Redeem Code Box -->
-        <div id="redeem-code-card" class="card-inner-box" style="border-style: dashed !important; border-color: rgba(34, 211, 238, 0.32) !important; border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.35rem;">
+        <div id="redeem-code-card" class="card-inner-box"
+          style="border-style: dashed !important; border-color: rgba(34, 211, 238, 0.32) !important; border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.35rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-            <label for="input-redeem-code" style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.06em; margin: 0;">
+            <label for="input-redeem-code"
+              style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.06em; margin: 0;">
               Promo / Redeem Code
             </label>
             <span style="font-size: 0.74rem; color: var(--text-dim);">Optional</span>
           </div>
 
           <div id="redeem-input-area" style="display: flex; gap: 0.55rem;">
-            <input type="text" id="input-redeem-code" class="form-input" placeholder="ENTER CODE (e.g. WHITEX20)" style="text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.08em; flex: 1;" autocomplete="off" spellcheck="false">
-            <button type="button" id="btn-apply-redeem" class="btn btn-outline" style="min-width: 96px; border-color: rgba(34, 211, 238, 0.35); color: var(--accent-cyan);">
+            <input type="text" id="input-redeem-code" class="form-input" placeholder="ENTER CODE (e.g. WHITEX20)"
+              style="text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.08em; flex: 1;"
+              autocomplete="off" spellcheck="false">
+            <button type="button" id="btn-apply-redeem" class="btn btn-outline"
+              style="min-width: 96px; border-color: rgba(34, 211, 238, 0.35); color: var(--accent-cyan);">
               Apply
             </button>
           </div>
 
-          <div id="applied-redeem-banner" style="display: none; margin-top: 0.8rem; background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-sm); padding: 0.8rem 1rem; align-items: center; justify-content: space-between; gap: 0.75rem;">
+          <div id="applied-redeem-banner"
+            style="display: none; margin-top: 0.8rem; background: var(--success-soft); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: var(--radius-sm); padding: 0.8rem 1rem; align-items: center; justify-content: space-between; gap: 0.75rem;">
             <div>
               <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <strong id="applied-code-text" style="color: var(--accent-emerald); font-family: var(--font-mono); font-size: 0.96rem;">WHITEX20</strong>
+                <strong id="applied-code-text"
+                  style="color: var(--accent-emerald); font-family: var(--font-mono); font-size: 0.96rem;">WHITEX20</strong>
                 <span id="applied-badge-text" class="badge badge-undetected" style="font-size: 0.68rem;">20% OFF</span>
               </div>
               <div id="applied-expiry-text" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
                 Discount applied to order.
               </div>
             </div>
-            <button type="button" id="btn-remove-redeem" class="btn btn-outline btn-sm" style="border-color: rgba(239, 68, 68, 0.4); color: var(--danger);">
+            <button type="button" id="btn-remove-redeem" class="btn btn-outline btn-sm"
+              style="border-color: rgba(239, 68, 68, 0.4); color: var(--danger);">
               Remove
             </button>
           </div>
 
-          <div id="redeem-error-msg" style="display: none; margin-top: 0.6rem; color: var(--danger); font-size: 0.8rem; background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 0.45rem 0.75rem;"></div>
+          <div id="redeem-error-msg"
+            style="display: none; margin-top: 0.6rem; color: var(--danger); font-size: 0.8rem; background: var(--danger-soft); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 6px; padding: 0.45rem 0.75rem;">
+          </div>
         </div>
 
         <!-- Wallet Status Box -->
-        <div id="wallet-status-box" class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.5rem;">
+        <div id="wallet-status-box" class="card-inner-box"
+          style="border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.5rem;">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
             <div>
-              <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">Your Wallet Balance</div>
-              <div id="user-balance-npr" class="tabular-nums" style="font-family: var(--font-heading); font-size: 1.45rem; color: var(--text-main); font-weight: 700;">NPR 0.00</div>
+              <div
+                style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase;">
+                Your Wallet Balance</div>
+              <div id="user-balance-npr" class="tabular-nums"
+                style="font-family: var(--font-heading); font-size: 1.45rem; color: var(--text-main); font-weight: 700;">
+                NPR 0.00</div>
             </div>
             <div id="balance-badge">
               <span class="badge badge-undetected">Checking...</span>
@@ -192,8 +234,11 @@
 
       <!-- Success / Key Delivered Overlay -->
       <div class="card" id="key-success-card" style="display: none; padding: 2.25rem; text-align: center;">
-        <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--success-soft); border: 1px solid rgba(16,185,129,0.35); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+        <div
+          style="width: 56px; height: 56px; border-radius: 50%; background: var(--success-soft); border: 1px solid rgba(16,185,129,0.35); color: var(--accent-emerald); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
         </div>
         <h2 style="color: var(--accent-emerald); margin-bottom: 0.45rem;">Order Completed &amp; Key Delivered</h2>
         <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 1.35rem;">
@@ -204,7 +249,8 @@
           <div class="license-key-pill" id="delivered-key-text" style="font-size: 1.15rem; padding: 0.85rem 1.4rem;">
             WHITEX-XXXX-XXXX-XXXX
           </div>
-          <div id="delivered-extra-keys" style="margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;"></div>
+          <div id="delivered-extra-keys"
+            style="margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;"></div>
         </div>
 
         <div id="success-key-timer-box" style="text-align:left; margin-bottom: 1.1rem;"></div>
@@ -214,9 +260,11 @@
           <a href="/dashboard.html" class="btn btn-outline btn-sm">Open Dashboard</a>
         </div>
 
-        <div class="card-inner-box" style="border-radius: var(--radius-md); padding: 1.25rem; text-align: left; font-size: 0.86rem;">
+        <div class="card-inner-box"
+          style="border-radius: var(--radius-md); padding: 1.25rem; text-align: left; font-size: 0.86rem;">
           <strong style="color: var(--text-main);">Quick Activation Steps</strong>
-          <ol style="margin-left: 1.2rem; margin-top: 0.55rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem;">
+          <ol
+            style="margin-left: 1.2rem; margin-top: 0.55rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.35rem;">
             <li>Disable Real-time Protection and Vanguard/Faceit if running.</li>
             <li>Download the official White X Loader from your client dashboard.</li>
             <li>Run the loader as Administrator and paste your license key above.</li>
@@ -229,7 +277,6 @@
   </main>
 
   <script src="/assets/js/app.js"></script>
-  <script src="/assets/js/three.r134.min.js" defer></script>
   <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     let productId = null;
@@ -686,4 +733,5 @@
     }
   </script>
 </body>
+
 </html>

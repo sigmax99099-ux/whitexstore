@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    await query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS quantity INT DEFAULT 1').catch(() => {});
+    await query('ALTER TABLE orders ADD COLUMN IF NOT EXISTS quantity INT DEFAULT 1').catch(() => { });
 
     const [ordersRes, allDownloadsRes] = await Promise.all([
       query(
