@@ -40,7 +40,7 @@ export function computeKeyExpiryDate(startDate, days, durationType = 'days') {
 }
 
 let schemaEnsured = false;
-async function ensureDeliverySchema() {
+export async function ensureDeliverySchema() {
   if (schemaEnsured) return;
   try {
     await query(`

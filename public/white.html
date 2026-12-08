@@ -2900,7 +2900,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         <div
           style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
           <h2 style="color: #fff;">// DELIVERIES</h2>
-          <div style="display: flex; gap: 0.75rem;">
+          <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
             <select id="deliveries-filter-status" class="form-select" style="width: auto;">
               <option value="all">All Statuses</option>
               <option value="pending">Pending</option>
@@ -2909,7 +2909,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
               <option value="flagged">Flagged</option>
             </select>
             <input type="text" id="deliveries-search-input" class="form-input"
-              placeholder="Search order, customer, product..." style="width: 300px;">
+              placeholder="Search order, customer, product..." style="width: 260px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadDeliveries()">Refresh</button>
           </div>
         </div>
 
@@ -14297,22 +14298,31 @@ X-API-Key: wx_live_YOUR_KEY</pre>
        ============================================================== */
     let deliveriesFilterStatus = 'all';
     let deliveriesSearch = '';
+    let deliveriesSearchTimer = null;
+
+    function maskKey(key) {
+      if (!key || typeof key !== 'string') return '****';
+      const clean = key.trim();
+      if (clean.length <= 8) return clean.slice(0, 2) + '****' + clean.slice(-2);
+      return clean.slice(0, 4) + '••••' + clean.slice(-4);
+    }
 
     async function loadDeliveries() {
       const tbody = document.getElementById('admin-deliveries-tbody');
+      if (!tbody) return;
       const status = deliveriesFilterStatus;
       const search = deliveriesSearch;
 
       let url = '/api/admin/deliveries?limit=50';
-      if (status !== 'all') url += '&status=' + status;
+      if (status !== 'all') url += '&status=' + encodeURIComponent(status);
       if (search) url += '&search=' + encodeURIComponent(search);
 
       try {
         const res = await fetch(url, { credentials: "include" });
         const data = await res.json();
 
-        if (!data.success) {
-          tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding: 2rem; color: var(--danger);">Failed to load deliveries.</td></tr>`;
+        if (!res.ok || !data.success) {
+          tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; padding: 2rem; color: var(--danger);">${escapeHtml(data?.message || 'Failed to load deliveries.')}</td></tr>`;
           return;
         }
 
@@ -14324,47 +14334,55 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         }
 
         tbody.innerHTML = deliveries.map(d => {
-          const keysMasked = d.keys ? d.keys.map(k => maskKey(k)).join('<br>') : '-';
-          const keysRaw = d.keys_raw ? d.keys_raw.join('<br>') : '-';
+          const maskedArr = Array.isArray(d.keys) && d.keys.length > 0 ? d.keys : [];
+          const rawArr = Array.isArray(d.keys_raw) && d.keys_raw.length > 0 ? d.keys_raw : [];
+          const keysMasked = maskedArr.length > 0 ? maskedArr.map(k => escapeHtml(maskKey(k))).join('<br>') : '-';
+          const keysRaw = rawArr.length > 0 ? rawArr.map(k => escapeHtml(k)).join('<br>') : '-';
           const statusBadge = getDeliveryStatusBadge(d.status);
-          const profit = d.profit ? `$${d.profit}` : 'N/A';
-          const supplierCost = d.total_cost ? `$${parseFloat(d.total_cost).toFixed(2)}` : 'N/A';
-          const salePrice = d.amount_usd ? `$${parseFloat(d.amount_usd).toFixed(2)}` : 'N/A';
+          const profit = d.profit !== null && d.profit !== undefined ? `$${d.profit}` : 'N/A';
+          const supplierCost = d.total_cost !== null && d.total_cost !== undefined ? `$${parseFloat(d.total_cost).toFixed(2)}` : 'N/A';
+          const salePrice = d.amount_usd !== null && d.amount_usd !== undefined ? `$${parseFloat(d.amount_usd).toFixed(2)}` : 'N/A';
+          const durCount = parseInt(d.days, 10) || 0;
+          const isHours = String(d.duration_type || '').toLowerCase().startsWith('hour');
+          const durStr = durCount > 0 ? `${durCount} ${isHours ? 'hr' : 'd'}` : 'Lifetime';
+          const qtyStr = (d.quantity && d.quantity > 1) ? ` <span class="badge" style="font-size:0.65rem;">x${d.quantity}</span>` : '';
 
           return `
             <tr>
-              <td><strong>#${escapeHtml(d.order_code)}</strong></td>
+              <td><strong>#${escapeHtml(d.order_code)}</strong>${qtyStr}</td>
               <td>
-                ${escapeHtml(d.customer_name)}<br>
-                <span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(d.customer_email)}</span>
+                ${escapeHtml(d.customer_name || 'User')}<br>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">${escapeHtml(d.customer_email || '')}</span>
               </td>
               <td>
                 <strong style="color: #fff;">${escapeHtml(d.product_name)}</strong><br>
                 <span style="color: var(--text-muted); font-size: 0.8rem;">${escapeHtml(d.plan_name)}</span>
               </td>
-              <td>${d.days} days</td>
+              <td>${durStr}</td>
               <td>
-                <details>
-                  <summary style="cursor: pointer; color: var(--primary); font-family: monospace; font-size: 0.85rem;">
-                    ${keysMasked} (click to reveal)
-                  </summary>
-                  <div style="margin-top: 0.5rem; font-family: monospace; font-size: 0.8rem;">${keysRaw}</div>
-                </details>
+                ${rawArr.length > 0 ? `
+                  <details>
+                    <summary style="cursor: pointer; color: var(--primary); font-family: monospace; font-size: 0.85rem;">
+                      ${keysMasked} (reveal)
+                    </summary>
+                    <div style="margin-top: 0.5rem; font-family: monospace; font-size: 0.8rem; word-break: break-all;">${keysRaw}</div>
+                  </details>
+                ` : '<span style="color: var(--text-dim);">-</span>'}
               </td>
               <td>${supplierCost}</td>
               <td>${salePrice}</td>
               <td>${profit}</td>
               <td>${statusBadge}</td>
-              <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--danger); font-size: 0.75rem;">
+              <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--danger); font-size: 0.75rem;" title="${escapeHtml(d.last_error || '')}">
                 ${escapeHtml(d.last_error || '-')}
               </td>
-              <td>${d.attempts}/${d.max_attempts}</td>
+              <td>${d.attempts || 0}/${d.max_attempts || 5}</td>
               <td>
-                ${d.status === 'failed' || d.status === 'flagged' ? `
-                  <button class="btn btn-outline btn-sm" onclick="retryDelivery(${d.id})" style="margin-bottom: 0.3rem;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><polyline points='23 4 23 10 17 10'/><polyline points='1 20 1 14 7 14'/><path d='M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15'/></svg> Retry</button>
-                  <button class="btn btn-outline btn-sm" style="color: var(--primary);" onclick="refundDelivery(${d.id})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><line x1='12' y1='1' x2='12' y2='23'/><path d='M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'/></svg> Refund</button>
-                ` : d.status === 'pending' ? `
-                  <button class="btn btn-outline btn-sm" onclick="retryDelivery(${d.id})" disabled><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><circle cx='12' cy='12' r='10'/><polyline points='12 6 12 12 16 14'/></svg> Processing</button>
+                ${d.status === 'failed' || d.status === 'flagged' || d.status === 'pending' ? `
+                  <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="retryDelivery(${d.id})">Retry</button>
+                    <button type="button" class="btn btn-outline btn-sm" style="color: var(--primary);" onclick="refundDelivery(${d.id})">Refund</button>
+                  </div>
                 ` : `
                   <span style="color: var(--text-dim); font-size: 0.8rem;">Done</span>
                 `}
@@ -14373,7 +14391,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           `;
         }).join('');
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="12" style="color:var(--danger); text-align:center;">Failed to load deliveries.</td></tr>`;
+        console.error('loadDeliveries error:', err);
+        tbody.innerHTML = `<tr><td colspan="12" style="color:var(--danger); text-align:center;">Failed to load deliveries: ${escapeHtml(err.message)}</td></tr>`;
       }
     }
 
@@ -14383,7 +14402,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         case 'pending': return '<span class="badge badge-warning"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:inline-block;vertical-align:-2px;flex-shrink:0;\"><circle cx=\'12\' cy=\'12\' r=\'10\'/><polyline points=\'12 6 12 12 16 14\'/></svg> Pending</span>';
         case 'failed': return '<span class="badge badge-danger"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:inline-block;vertical-align:-2px;flex-shrink:0;\"><circle cx=\'12\' cy=\'12\' r=\'10\'/><line x1=\'15\' y1=\'9\' x2=\'9\' y2=\'15\'/><line x1=\'9\' y1=\'9\' x2=\'15\' y2=\'15\'/></svg> Failed</span>';
         case 'flagged': return '<span class="badge badge-danger"><span style=\"display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;vertical-align:middle;flex-shrink:0;\"></span> Flagged</span>';
-        default: return `<span class="badge badge-warning">${status}</span>`;
+        default: return `<span class="badge badge-warning">${escapeHtml(String(status || 'unknown'))}</span>`;
       }
     }
 
@@ -14394,7 +14413,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
     document.getElementById('deliveries-search-input')?.addEventListener('input', (e) => {
       deliveriesSearch = e.target.value;
-      loadDeliveries();
+      if (deliveriesSearchTimer) clearTimeout(deliveriesSearchTimer);
+      deliveriesSearchTimer = setTimeout(loadDeliveries, 250);
     });
 
     async function retryDelivery(id) {
@@ -14407,7 +14427,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         });
         const data = await res.json();
         if (data.success) {
-          showToast('Delivery queued for retry', 'success');
+          showToast(data.message || 'Delivery retry triggered', data.delivered ? 'success' : 'info');
           loadDeliveries();
         } else {
           showToast(data.message || 'Failed to retry', 'error');
@@ -14438,6 +14458,10 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         showToast('Error: ' + err.message, 'error');
       }
     }
+
+    window.loadDeliveries = loadDeliveries;
+    window.retryDelivery = retryDelivery;
+    window.refundDelivery = refundDelivery;
 
     /* ==============================================================
        HWID RESET
