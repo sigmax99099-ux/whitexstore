@@ -10,6 +10,7 @@ import authMe from '../server/auth/me.js';
 import authUpdateProfile from '../server/auth/update-profile.js';
 import authForgot from '../server/auth/forgot-password.js';
 import authReset from '../server/auth/reset-password.js';
+import authGoogle from '../server/auth/google.js';
 
 // Products
 import productsList from '../server/products/list.js';
@@ -116,6 +117,7 @@ const routes = {
   '/api/auth/update-profile': authUpdateProfile,
   '/api/auth/forgot-password': authForgot,
   '/api/auth/reset-password': authReset,
+  '/api/auth/google': authGoogle,
 
   // Products
   '/api/products/list': productsList,
@@ -219,7 +221,7 @@ const PERSISTENT_RATE_POLICIES = [
   { match: (p, m) => p === '/api/admin/login' && m === 'POST', max: 10, windowMs: 15 * 60 * 1000, lockMs: 15 * 60 * 1000, keySuffix: 'admin_login' },
   { match: (p, m) => p === '/api/admin/verify-gate' && m === 'POST', max: 6, windowMs: 10 * 60 * 1000, lockMs: 10 * 60 * 1000, keySuffix: 'gate_verify' },
   { match: (p, m) => (p === '/api/auth/forgot-password' || p === '/api/auth/reset-password') && m === 'POST', max: 5, windowMs: 10 * 60 * 1000, lockMs: 10 * 60 * 1000, keySuffix: 'auth_reset' },
-  { match: (p, m) => (p === '/api/auth/login' || p === '/api/auth/register') && m === 'POST', max: 10, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'auth_entry' },
+  { match: (p, m) => (p === '/api/auth/login' || p === '/api/auth/register' || p === '/api/auth/google') && m === 'POST', max: 10, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'auth_entry' },
   { match: (p, m) => p === '/api/redeem/validate' && m === 'POST', max: 10, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'redeem' },
   { match: (p, m) => (p === '/api/orders/submit' || p === '/api/wallet/submit' || p === '/api/wallet/autopay-init') && m === 'POST', max: 12, windowMs: 60 * 1000, lockMs: 2 * 60 * 1000, keySuffix: 'checkout' },
   { match: (p, m) => (p === '/api/v1/reseller/create-key' || p === '/api/reseller/create-key') && m === 'POST', max: 30, windowMs: 60 * 1000, lockMs: 60 * 1000, keySuffix: 'reseller_create', includeApiKey: true },

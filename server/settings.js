@@ -5,7 +5,7 @@ let _lastGoodSettingsPayload = null;
 async function fetchSettingsAndSocialRows() {
   return Promise.all([
     query(
-      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key', 'turnstile_entry_gate')"
+      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key', 'turnstile_entry_gate', 'google_auth_enabled', 'google_client_id')"
     ),
     query(
       `SELECT id, platform, title, url, icon, badge, sort_order
@@ -51,7 +51,9 @@ export default async function handler(req, res) {
       maintenance_until: '',
       turnstile_enabled: 'false',
       turnstile_site_key: '',
-      turnstile_entry_gate: 'false'
+      turnstile_entry_gate: 'false',
+      google_auth_enabled: 'false',
+      google_client_id: ''
     };
 
     settingsRes.rows.forEach(r => {
@@ -94,6 +96,12 @@ export default async function handler(req, res) {
       turnstileSiteKey
     );
 
+    const googleClientId = String(process.env.GOOGLE_CLIENT_ID || settings.google_client_id || '').trim();
+    const googleAuthEnabled = Boolean(
+      (settings.google_auth_enabled === 'true' || Boolean(process.env.GOOGLE_CLIENT_ID)) &&
+      googleClientId
+    );
+
     if (typeof res.setHeader === 'function') {
       res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
     }
@@ -107,6 +115,10 @@ export default async function handler(req, res) {
         enabled: turnstileEnabled,
         site_key: turnstileEnabled ? turnstileSiteKey : '',
         entry_gate: Boolean(turnstileEnabled && settings.turnstile_entry_gate === 'true')
+      },
+      google_auth: {
+        enabled: googleAuthEnabled,
+        client_id: googleAuthEnabled ? googleClientId : ''
       },
       whatsapp_number: settings.whatsapp_number,
       site_notice: settings.site_notice,
@@ -154,6 +166,10 @@ export default async function handler(req, res) {
         enabled: envTurnstileOn,
         site_key: envTurnstileOn ? envSiteKey : '',
         entry_gate: false
+      },
+      google_auth: {
+        enabled: Boolean(process.env.GOOGLE_CLIENT_ID),
+        client_id: String(process.env.GOOGLE_CLIENT_ID || '').trim()
       },
       whatsapp_number: '+9779746672469',
       site_notice: '⚡ Instant 24/7 Automated Key Delivery Active. 100% Undetected on Latest Game Patches.',

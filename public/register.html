@@ -98,6 +98,8 @@
           </button>
         </form>
 
+        <div id="google-auth-slot"></div>
+
         <div style="text-align: center; margin-top: 1.5rem; font-size: 0.86rem; color: var(--text-muted);">
           Already have an account? <a href="/login.html" style="color: var(--primary); font-weight: 600;">Sign In</a>
         </div>
@@ -163,6 +165,12 @@
       if (refParam && refInput) {
         refInput.value = refParam.toUpperCase().trim();
         verifyCode(refInput.value);
+      }
+
+      if (typeof setupGoogleAuth === 'function') {
+        setupGoogleAuth('google-auth-slot', {
+          getReferralCode: () => (refInput ? refInput.value.trim().toUpperCase() : '')
+        });
       }
 
       const form = document.getElementById('register-form');

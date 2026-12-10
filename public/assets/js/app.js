@@ -68,6 +68,10 @@ const Store = {
     siteKey: '',
     entryGate: false
   },
+  googleAuth: {
+    enabled: false,
+    clientId: ''
+  },
   siteSettings: {
     whatsapp_number: '+9779800000000',
     site_notice: '',
@@ -104,6 +108,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           entryGate: Boolean(cached.turnstile.entry_gate)
         };
         if (Store.turnstile.entryGate) initCloudflareEntryGate();
+      }
+      if (cached?.google_auth?.enabled && cached?.google_auth?.client_id) {
+        Store.googleAuth = {
+          enabled: true,
+          clientId: String(cached.google_auth.client_id || '').trim()
+        };
       }
     }
   } catch (e) { }
@@ -408,6 +418,17 @@ function applySettingsPayload(data) {
         if (el && el.getAttribute('data-wx-provider') !== (Store.turnstile.enabled ? 'turnstile' : 'wxsec') && !Store.isCaptchaPassed) {
           setupCaptcha(cid, meta && meta.onSuccess);
         }
+      });
+    }
+  }
+  if (data.google_auth) {
+    Store.googleAuth = {
+      enabled: Boolean(data.google_auth.enabled && data.google_auth.client_id),
+      clientId: String(data.google_auth.client_id || '').trim()
+    };
+    if (window._wxGoogleAuthRegistry) {
+      Object.entries(window._wxGoogleAuthRegistry).forEach(([cid, opts]) => {
+        setupGoogleAuth(cid, opts);
       });
     }
   }
@@ -2937,6 +2958,145 @@ window.computeClientKeyExpiryIso = computeClientKeyExpiryIso;
 window.formatRemainingDuration = formatRemainingDuration;
 window.buildKeyTimerBoxHtml = buildKeyTimerBoxHtml;
 window.startLiveKeyTimers = startLiveKeyTimers;
+
+/* ==============================================================
+   CONTINUE WITH GOOGLE (GOOGLE IDENTITY SERVICES)
+   ============================================================== */
+let _googleGisScriptPromise = null;
+function loadGoogleGisScript() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    return Promise.resolve(window.google);
+  }
+  if (_googleGisScriptPromise) return _googleGisScriptPromise;
+  _googleGisScriptPromise = new Promise((resolve, reject) => {
+    const existing = document.querySelector('script[data-wx-gis="1"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(window.google));
+      existing.addEventListener('error', () => reject(new Error('Google script failed to load')));
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.setAttribute('data-wx-gis', '1');
+    s.onload = () => resolve(window.google);
+    s.onerror = () => {
+      _googleGisScriptPromise = null;
+      reject(new Error('Google Sign-In script unreachable'));
+    };
+    document.head.appendChild(s);
+  });
+  return _googleGisScriptPromise;
+}
+
+function setupGoogleAuth(containerId, options = {}) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  window._wxGoogleAuthRegistry = window._wxGoogleAuthRegistry || {};
+  window._wxGoogleAuthRegistry[containerId] = options;
+
+  const googleSvg = `
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink:0;">
+      <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+      <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+    </svg>
+  `;
+
+  const enabled = Boolean(Store.googleAuth && Store.googleAuth.enabled && Store.googleAuth.clientId);
+  const currentRenderedClientId = container.getAttribute('data-google-cid') || '';
+  if (enabled && currentRenderedClientId === Store.googleAuth.clientId && container.getAttribute('data-google-ready') === '1') {
+    return;
+  }
+
+  container.innerHTML = `
+    <div style="display:flex; align-items:center; gap:0.75rem; margin:1.15rem 0 0.95rem;">
+      <div style="flex:1; height:1px; background:var(--bg-card-border);"></div>
+      <span style="font-size:0.72rem; font-weight:700; color:var(--text-dim); letter-spacing:0.08em; text-transform:uppercase;">OR</span>
+      <div style="flex:1; height:1px; background:var(--bg-card-border);"></div>
+    </div>
+    <div id="${containerId}-gis-target" style="display:${enabled ? 'flex' : 'none'}; justify-content:center; width:100%; min-height:44px;"></div>
+    <button type="button" id="${containerId}-fallback-btn" class="btn btn-outline btn-block" style="display:${enabled ? 'none' : 'flex'}; align-items:center; justify-content:center; gap:0.65rem; min-height:44px; border-color:var(--bg-card-border); background:rgba(255,255,255,0.03); font-weight:600;">
+      ${googleSvg}
+      <span>Continue with Google</span>
+    </button>
+  `;
+
+  const fallbackBtn = document.getElementById(`${containerId}-fallback-btn`);
+  if (!enabled) {
+    container.removeAttribute('data-google-cid');
+    container.removeAttribute('data-google-ready');
+    if (fallbackBtn) {
+      fallbackBtn.onclick = () => {
+        showToast('Continue with Google is not configured yet. Ask Admin to set Google Client ID in Settings.', 'warning');
+      };
+    }
+    return;
+  }
+
+  container.setAttribute('data-google-cid', Store.googleAuth.clientId);
+  const targetEl = document.getElementById(`${containerId}-gis-target`);
+
+  loadGoogleGisScript()
+    .then((g) => {
+      if (!g?.accounts?.id || !targetEl) return;
+      g.accounts.id.initialize({
+        client_id: Store.googleAuth.clientId,
+        callback: async (response) => {
+          if (!response?.credential) return;
+          showToast('Verifying Google account...', 'info');
+          try {
+            const refInput = typeof options.getReferralCode === 'function' ? options.getReferralCode() : '';
+            const res = await fetch('/api/auth/google', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                credential: response.credential,
+                referral_code: refInput || undefined
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+              showToast(data.message || 'Google Sign-In failed.', 'error');
+              return;
+            }
+            if (data.token) localStorage.setItem('wx_token', data.token);
+            if (data.user) Store.user = data.user;
+            showToast(data.message || 'Signed in with Google!', 'success');
+            const urlParams = new URLSearchParams(window.location.search);
+            const redirect = urlParams.get('redirect') || '/dashboard.html';
+            setTimeout(() => { window.location.href = redirect; }, 450);
+          } catch (err) {
+            showToast('Network error signing in with Google.', 'error');
+          }
+        }
+      });
+
+      targetEl.innerHTML = '';
+      const widthPx = Math.min(380, Math.max(240, targetEl.parentElement?.clientWidth || 340));
+      g.accounts.id.renderButton(targetEl, {
+        type: 'standard',
+        theme: Store.theme === 'light' ? 'outline' : 'filled_black',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'rectangular',
+        width: widthPx
+      });
+      container.setAttribute('data-google-ready', '1');
+    })
+    .catch(() => {
+      if (targetEl) targetEl.style.display = 'none';
+      if (fallbackBtn) {
+        fallbackBtn.style.display = 'flex';
+        fallbackBtn.onclick = () => showToast('Could not load Google Sign-In script. Disable ad-blocker or refresh.', 'warning');
+      }
+    });
+}
+window.setupGoogleAuth = setupGoogleAuth;
 
 
 

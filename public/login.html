@@ -76,6 +76,8 @@
           </button>
         </form>
 
+        <div id="google-auth-slot"></div>
+
         <div style="text-align: center; margin-top: 1.5rem; font-size: 0.86rem; color: var(--text-muted);">
           Don't have an account? <a href="/register.html" style="color: var(--primary); font-weight: 600;">Create
             one</a>
@@ -89,6 +91,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       setupCaptcha('captcha-slot');
+      if (typeof setupGoogleAuth === 'function') setupGoogleAuth('google-auth-slot');
 
       const form = document.getElementById('login-form');
       form.addEventListener('submit', async (e) => {

@@ -2440,6 +2440,21 @@ X-API-Key: wx_live_YOUR_KEY</pre>
               </div>
             </div>
 
+            <h3 style="color: #60a5fa; margin-bottom: 0.5rem; margin-top: 1.5rem;">Continue with Google Sign-In</h3>
+            <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius-md); padding: 0.9rem 1rem; margin-bottom: 1rem;">
+              <label style="display: flex; align-items: center; gap: 0.6rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: #fff; margin-bottom: 0.4rem;">
+                <input type="checkbox" id="setting-google-auth-enabled">
+                <span>Enable &quot;Continue with Google&quot; on Client Login &amp; Register Pages</span>
+              </label>
+              <div style="font-size: 0.74rem; color: var(--text-dim); margin-bottom: 0.7rem;">
+                In Google Cloud Console → APIs &amp; Services → Credentials → OAuth 2.0 Client ID (Web App), add Authorized JavaScript origins: <code>https://whitexmods.shop</code> and <code>https://whitexsttore.vercel.app</code>.
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="setting-google-client-id">Google OAuth Client ID</label>
+                <input type="text" id="setting-google-client-id" class="form-input" placeholder="1234567890-xxxxxxxx.apps.googleusercontent.com">
+              </div>
+            </div>
+
             <h3 style="color: #34d399; margin-bottom: 0.5rem; margin-top: 1.5rem;"><svg width="14" height="14"
                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                 stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;">
@@ -9740,21 +9755,6 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
         const badgeHtml = getPriceDiffBadgeHtml(normalVal, customVal);
         const statusBadge = hasCustom
-          ? `<span class="badge" style="background: rgba(52, 211, 153, 0.15); border: 1px solid #34d399; color: #34d399; font-weight: 700; font-size: 0.72rem;">Custom <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'/><line x1='7' y1='7' x2='7.01' y2='7'/></svg></span>`
-          : `<span class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-dim); font-size: 0.72rem;">Default <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;vertical-align:middle;flex-shrink:0;"></span></span>`;
-
-        return `
-          <tr id="rp-row-${p.plan_id}">
-            <td>
-              <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${escapeHtml(p.product_name)}</div>
-              <div style="font-size: 0.75rem; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;">${escapeHtml(p.product_category || 'Game Cheat')}</div>
-            </td>
-            <td>
-              <div style="font-weight: 600; color: #e2e8f0;">${escapeHtml(p.plan_name)}</div>
-              <div style="font-size: 0.75rem; color: var(--text-dim);">${p.days ? `${p.days} Day${p.days === 1 ? '' : 's'}` : (p.duration_type || 'Access')}</div>
-            </td>
-            <td style="text-align: right; font-weight: 700; color: #94a3b8; font-size: 0.95rem;">
-              $${normalVal.toFixed(2)}
             </td>
             <td>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -10341,6 +10341,11 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           const tsSecretKey = document.getElementById('setting-turnstile-secret-key');
           if (tsSecretKey) tsSecretKey.value = s.turnstile_secret_key || '';
 
+          const gEnabled = document.getElementById('setting-google-auth-enabled');
+          if (gEnabled) gEnabled.checked = s.google_auth_enabled === 'true';
+          const gClientId = document.getElementById('setting-google-client-id');
+          if (gClientId) gClientId.value = s.google_client_id || '';
+
           const refRef = document.getElementById('setting-ref-referrer');
           if (refRef) refRef.value = s.referral_reward_referrer_npr || '50';
           const refFee = document.getElementById('setting-ref-referee');
@@ -10565,6 +10570,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         turnstile_entry_gate: document.getElementById('setting-turnstile-entry-gate') && document.getElementById('setting-turnstile-entry-gate').checked ? 'true' : 'false',
         turnstile_site_key: document.getElementById('setting-turnstile-site-key') ? document.getElementById('setting-turnstile-site-key').value.trim() : '',
         turnstile_secret_key: document.getElementById('setting-turnstile-secret-key') ? document.getElementById('setting-turnstile-secret-key').value.trim() : '',
+        google_auth_enabled: document.getElementById('setting-google-auth-enabled') && document.getElementById('setting-google-auth-enabled').checked ? 'true' : 'false',
+        google_client_id: document.getElementById('setting-google-client-id') ? document.getElementById('setting-google-client-id').value.trim() : '',
         referral_reward_referrer_npr: document.getElementById('setting-ref-referrer') ? document.getElementById('setting-ref-referrer').value.trim() : '50',
         referral_reward_referee_npr: document.getElementById('setting-ref-referee') ? document.getElementById('setting-ref-referee').value.trim() : '50',
         referral_monthly_limit: document.getElementById('setting-ref-limit') ? document.getElementById('setting-ref-limit').value.trim() : '1',
