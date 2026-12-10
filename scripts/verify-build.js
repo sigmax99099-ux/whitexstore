@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import vm from 'vm';
 import { execFileSync } from 'child_process';
 
 const ROOT = process.cwd();
@@ -62,9 +63,27 @@ for (const dir of RUNTIME_DB_DIRS) {
   }
 }
 
+const htmlFiles = fs.existsSync(path.join(ROOT, 'public'))
+  ? fs.readdirSync(path.join(ROOT, 'public')).filter((f) => f.endsWith('.html'))
+  : [];
+
+for (const file of htmlFiles) {
+  const htmlPath = path.join(ROOT, 'public', file);
+  const html = fs.readFileSync(htmlPath, 'utf-8');
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)];
+  scripts.forEach((match, idx) => {
+    try {
+      new vm.Script(match[1], { filename: `public/${file}#script-${idx}` });
+    } catch (err) {
+      console.error(`[verify] Inline JS syntax check failed in public/${file}#script-${idx}:`, err.message);
+      failures++;
+    }
+  });
+}
+
 if (failures > 0) {
   console.error(`[verify] Failed with ${failures} error(s). Deployment aborted to protect production.`);
   process.exit(1);
 }
 
-console.log(`[verify] Checked ${jsFiles.length} JS files and ${REQUIRED_FILES.length} core assets: OK (DB safe).`);
+console.log(`[verify] Checked ${jsFiles.length} JS files, ${htmlFiles.length} HTML files, and ${REQUIRED_FILES.length} core assets: OK (DB safe).`);

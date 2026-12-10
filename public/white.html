@@ -536,6 +536,7 @@
     .cloak-404-card {
       max-width: 480px;
       width: 100%;
+      touch-action: manipulation;
     }
 
     .cloak-404-code {
@@ -548,6 +549,7 @@
       text-shadow: 0 0 35px rgba(255, 42, 133, 0.45);
       user-select: none;
       cursor: default;
+      touch-action: manipulation;
       transition: transform 0.15s ease;
     }
 
@@ -5330,6 +5332,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
     let adminLockoutTimer = null;
     let cloakEasterClicks = 0;
     let cloakEasterTimer = null;
+    let cloakTriggersInitialized = false;
 
     // --- STEALTH GATE & CLOAK CONTROLLER ---
     function openCloakPromptModal() {
@@ -5368,13 +5371,17 @@ X-API-Key: wx_live_YOUR_KEY</pre>
     }
 
     function initCloakTriggers() {
-      // 1. Five quick clicks on the 404 code
-      const trigger = document.getElementById('cloak-easter-trigger');
+      if (cloakTriggersInitialized) return;
+      cloakTriggersInitialized = true;
+
+      // 1. Five quick clicks/taps on the 404 code or card (ignoring links/buttons)
+      const trigger = document.querySelector('#admin-404-screen .cloak-404-card') || document.getElementById('cloak-easter-trigger');
       if (trigger) {
-        trigger.addEventListener('click', () => {
+        trigger.addEventListener('click', (e) => {
+          if (e.target && e.target.closest('a, button')) return;
           cloakEasterClicks++;
           if (cloakEasterTimer) clearTimeout(cloakEasterTimer);
-          cloakEasterTimer = setTimeout(() => { cloakEasterClicks = 0; }, 2500);
+          cloakEasterTimer = setTimeout(() => { cloakEasterClicks = 0; }, 4000);
           if (cloakEasterClicks >= 5) {
             cloakEasterClicks = 0;
             openCloakPromptModal();
@@ -5488,6 +5495,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       enableCloak();
       return false;
     }
+
+    initCloakTriggers();
 
     document.addEventListener('DOMContentLoaded', async () => {
       initCloakTriggers();
@@ -9755,6 +9764,21 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 
         const badgeHtml = getPriceDiffBadgeHtml(normalVal, customVal);
         const statusBadge = hasCustom
+          ? `<span class="badge" style="background: rgba(52, 211, 153, 0.15); border: 1px solid #34d399; color: #34d399; font-weight: 700; font-size: 0.72rem;">Custom <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:-2px;flex-shrink:0;"><path d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'/><line x1='7' y1='7' x2='7.01' y2='7'/></svg></span>`
+          : `<span class="badge" style="background: rgba(255, 255, 255, 0.05); color: var(--text-dim); font-size: 0.72rem;">Default <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;vertical-align:middle;flex-shrink:0;"></span></span>`;
+
+        return `
+          <tr id="rp-row-${p.plan_id}">
+            <td>
+              <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${escapeHtml(p.product_name)}</div>
+              <div style="font-size: 0.75rem; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.5px;">${escapeHtml(p.product_category || 'Game Cheat')}</div>
+            </td>
+            <td>
+              <div style="font-weight: 600; color: #e2e8f0;">${escapeHtml(p.plan_name)}</div>
+              <div style="font-size: 0.75rem; color: var(--text-dim);">${p.days ? `${p.days} Day${p.days === 1 ? '' : 's'}` : (p.duration_type || 'Access')}</div>
+            </td>
+            <td style="text-align: right; font-weight: 700; color: #94a3b8; font-size: 0.95rem;">
+              $${normalVal.toFixed(2)}
             </td>
             <td>
               <div style="display: flex; align-items: center; gap: 0.4rem;">
@@ -14700,4 +14724,3 @@ X-API-Key: wx_live_YOUR_KEY</pre>
 </body>
 
 </html>
-... [truncated for diff preview]
