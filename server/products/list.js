@@ -143,6 +143,9 @@ export default async function handler(req, res) {
     return res.status(200).json(payload);
   } catch (err) {
     console.error('Products list error:', err);
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'no-store');
+    }
     // Graceful fallback to guarantee 100% storefront uptime
     return res.status(200).json({
       success: true,
