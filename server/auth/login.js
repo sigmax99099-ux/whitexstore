@@ -35,10 +35,10 @@ export default async function handler(req, res) {
 
     const cleanEmail = String(email).trim().toLowerCase();
 
-    // Query user by email
+    // Query user by email (case-insensitive & trimmed to match legacy and Google accounts)
     const userRes = await query(
       `SELECT id, name, email, phone, password_hash, user_type, reseller_discount, wallet_balance, status, referral_code 
-       FROM users WHERE email = $1 LIMIT 1`,
+       FROM users WHERE LOWER(TRIM(email)) = $1 LIMIT 1`,
       [cleanEmail]
     );
 

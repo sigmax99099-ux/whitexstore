@@ -34,10 +34,21 @@ if (!window._wxFetchWrapped) {
       setReqHeader(init.headers, 'Authorization', 'Bearer ' + userToken);
     }
 
-    // Inject White X Security session token when available
-    if (typeof Store !== 'undefined' && Store.wxSessionToken && urlStr.includes('/api/')) {
+    // Inject White X Security session token when available (memory or recent entry gate session)
+    let verifyToken = (typeof Store !== 'undefined' && Store.wxSessionToken) ? Store.wxSessionToken : '';
+    if (!verifyToken) {
+      try {
+        const storedTok = sessionStorage.getItem('wx_cf_session_token');
+        const storedTs = parseInt(sessionStorage.getItem('wx_cf_session_ts') || '0', 10);
+        if (storedTok && storedTs && (Date.now() - storedTs) < 12 * 60 * 1000) {
+          verifyToken = storedTok;
+          if (typeof Store !== 'undefined') Store.wxSessionToken = storedTok;
+        }
+      } catch (e) { }
+    }
+    if (verifyToken && urlStr.includes('/api/')) {
       init.headers = init.headers || {};
-      setReqHeader(init.headers, 'X-WX-Verify', Store.wxSessionToken);
+      setReqHeader(init.headers, 'X-WX-Verify', verifyToken);
     }
 
     const response = await _clientOriginalFetch.call(this, input, init);
@@ -400,9 +411,10 @@ function applySettingsPayload(data) {
       initCloudflareEntryGate();
     }
     if ((Store.turnstile.enabled !== prevEnabled || Store.turnstile.siteKey !== prevKey) && window._wxCaptchaRegistry) {
+      const desiredProvider = Store.turnstile.enabled ? 'turnstile' : 'wxsec';
       Object.entries(window._wxCaptchaRegistry).forEach(([cid, meta]) => {
         const el = document.getElementById(cid);
-        if (el && el.getAttribute('data-wx-provider') !== (Store.turnstile.enabled ? 'turnstile' : 'wxsec') && !Store.isCaptchaPassed) {
+        if (el && el.getAttribute('data-wx-provider') !== desiredProvider && !(desiredProvider === 'wxsec' && Store.isCaptchaPassed)) {
           setupCaptcha(cid, meta && meta.onSuccess);
         }
       });
@@ -1276,17 +1288,35 @@ function setupCaptcha(containerId, onSuccess) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token })
     })
-      .then(r => r.json())
-      .then(srvData => {
-        if (srvData?.success && srvData?.session_token) {
-          Store.wxSessionToken = srvData.session_token;
-        }
+      .then(async (r) => {
+        const srvData = await r.json().catch(() => ({}));
+        return { ok: r.ok, data: srvData };
       })
       .catch(e => {
         console.warn('[WX Security] Server token exchange note:', e.message);
+        return { ok: true, data: null };
       });
 
-    await Promise.all([minScanDelay, serverExchange]);
+    const [, srvResult] = await Promise.all([minScanDelay, serverExchange]);
+
+    if (srvResult && srvResult.ok === false) {
+      Store.isCaptchaPassed = false;
+      Store.wxSessionToken = null;
+      widget.classList.remove('wx-verifying');
+      shield.style.borderColor = 'rgba(244,63,94,0.6)';
+      shield.innerHTML = '';
+      label.innerHTML = '<span style="color:#f43f5e;">Verification Retry Needed</span>';
+      if (Store.turnstile && Store.turnstile.enabled && Store.turnstile.siteKey) {
+        setupCaptcha(containerId, onSuccess);
+      } else {
+        showToast(srvResult.data?.error || 'Security verification required. Please retry.', 'warning');
+      }
+      return;
+    }
+
+    if (srvResult?.data?.success && srvResult?.data?.session_token) {
+      Store.wxSessionToken = srvResult.data.session_token;
+    }
 
     Store.isCaptchaPassed = true;
 
@@ -1433,6 +1463,11 @@ function initCloudflareEntryGate() {
             if (r.ok && data?.success) {
               try {
                 sessionStorage.setItem('wx_cf_gate_verified_ts', String(Date.now()));
+                if (data.session_token) {
+                  Store.wxSessionToken = data.session_token;
+                  sessionStorage.setItem('wx_cf_session_token', data.session_token);
+                  sessionStorage.setItem('wx_cf_session_ts', String(Date.now()));
+                }
               } catch (e) { }
               if (statusEl) statusEl.innerHTML = '<span style="color:#10b981;">Verified! Entering whitexmods.shop...</span>';
               gate.style.opacity = '0';
@@ -3208,55 +3243,38 @@ function setupGoogleAuth(containerId, options = {}) {
         50% { background-position: 100% 50%; }
         100% { background-position: 0% 50%; }
       }
-      @keyframes wxGooglePulse {
-        0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0.22), 0 10px 26px rgba(2,6,23,0.45); }
-        50% { box-shadow: 0 0 0 4px rgba(56,189,248,0.12), 0 12px 30px rgba(244,63,94,0.22); }
-      }
       .wx-google-animated-shell {
-        position: relative;
-        padding: 1.5px;
-        border-radius: 16px;
-        background: linear-gradient(120deg, #38bdf8, #8b5cf6, #f43f5e, #34d399, #38bdf8);
+        display: flex;
+        justify-content: center;
+        padding: 2px;
+        border-radius: 8px;
+        background: linear-gradient(120deg, #4285F4, #34A853, #FBBC05, #EA4335, #4285F4);
         background-size: 240% 240%;
-        animation: wxGoogleGlow 5s ease infinite, wxGooglePulse 3s ease-in-out infinite;
-        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: wxGoogleGlow 6s ease infinite;
+        box-shadow: 0 6px 20px rgba(2, 6, 23, 0.35);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
       }
       .wx-google-animated-shell:hover {
-        transform: translateY(-2px) scale(1.01);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 26px rgba(66, 133, 244, 0.28);
       }
       .wx-google-animated-inner {
-        border-radius: 14.5px;
-        background: rgba(10, 15, 29, 0.96);
-        padding: 0.75rem 0.85rem 0.85rem;
-      }
-      [data-theme="light"] .wx-google-animated-inner {
+        width: 100%;
+        border-radius: 6px;
         background: #ffffff;
-      }
-      .wx-google-pill-head {
+        padding: 2px;
         display: flex;
+        justify-content: center;
         align-items: center;
-        justify-content: space-between;
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: #94a3b8;
-        margin-bottom: 0.55rem;
-      }
-      .wx-google-pill-tag {
-        color: #38bdf8;
-        background: rgba(56,189,248,0.12);
-        border: 1px solid rgba(56,189,248,0.28);
-        padding: 1px 8px;
-        border-radius: 999px;
-        font-size: 0.66rem;
-        letter-spacing: 0.04em;
+        overflow: hidden;
       }
     `;
     document.head.appendChild(st);
   }
 
   const buttonMarkup = `
-    <div id="${containerId}-gis-target" style="display:${enabled ? 'flex' : 'none'}; justify-content:center; width:100%; min-height:44px;"></div>
-    <button type="button" id="${containerId}-fallback-btn" class="btn btn-outline btn-block" style="display:${enabled ? 'none' : 'flex'}; align-items:center; justify-content:center; gap:0.65rem; min-height:44px; border-color:var(--bg-card-border); background:rgba(255,255,255,0.03); font-weight:600;">
+    <div id="${containerId}-gis-target" style="display:${enabled ? 'flex' : 'none'}; justify-content:center; align-items:center; width:100%; min-height:40px;"></div>
+    <button type="button" id="${containerId}-fallback-btn" class="btn" style="display:${enabled ? 'none' : 'flex'}; align-items:center; justify-content:center; gap:10px; width:100%; height:40px; min-height:40px; padding:0 16px; border:1px solid #dadce0; border-radius:4px; background:#ffffff; color:#3c4043; font-family:'Roboto','Inter',Arial,sans-serif; font-size:14px; font-weight:500; letter-spacing:0.25px; cursor:pointer;">
       ${googleSvg}
       <span>Continue with Google</span>
     </button>
@@ -3272,10 +3290,6 @@ function setupGoogleAuth(containerId, options = {}) {
     ${isAnimated ? `
       <div class="wx-google-animated-shell">
         <div class="wx-google-animated-inner">
-          <div class="wx-google-pill-head">
-            <span>Fast 1-Click Sign-In</span>
-            <span class="wx-google-pill-tag">GOOGLE AUTH</span>
-          </div>
           ${buttonMarkup}
         </div>
       </div>
@@ -3350,13 +3364,15 @@ function setupGoogleAuth(containerId, options = {}) {
       });
 
       targetEl.innerHTML = '';
-      const widthPx = Math.min(380, Math.max(240, targetEl.parentElement?.clientWidth || 340));
+      const measured = Math.floor(targetEl.clientWidth || targetEl.parentElement?.clientWidth || 340);
+      const widthPx = Math.min(360, Math.max(240, measured));
       g.accounts.id.renderButton(targetEl, {
         type: 'standard',
-        theme: Store.theme === 'light' ? 'outline' : 'filled_black',
+        theme: 'outline',
         size: 'large',
         text: 'continue_with',
         shape: 'rectangular',
+        logo_alignment: 'center',
         width: widthPx
       });
       container.setAttribute('data-google-ready', '1');

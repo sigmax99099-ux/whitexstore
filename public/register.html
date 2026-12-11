@@ -273,6 +273,7 @@
       if (typeof setupGoogleAuth === 'function') {
         setupGoogleAuth('google-auth-slot', {
           hideDivider: true,
+          animated: true,
           requireConsentCheckboxId: 'reg-privacy-check',
           getReferralCode: () => (refInput ? refInput.value.trim().toUpperCase() : '')
         });
