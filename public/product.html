@@ -175,6 +175,19 @@
                 </svg>
               </button>
 
+              <!-- Direct Product Redeem Code Box -->
+              <div id="product-redeem-box" class="card-inner-box" style="border-radius: var(--radius-md); padding: 0.8rem 0.9rem; margin-bottom: 0.75rem; border-style: dashed; border-color: rgba(34, 211, 238, 0.3);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+                  <span style="font-size:0.74rem; font-weight:700; color:var(--accent-cyan); font-family:var(--font-mono); text-transform:uppercase;">Redeem Code</span>
+                  <span style="font-size:0.7rem; color:var(--text-dim);">Optional</span>
+                </div>
+                <div style="display:flex; gap:0.45rem;">
+                  <input type="text" id="product-redeem-input" class="form-input" placeholder="Enter Redeem / Gift Code" style="font-family:var(--font-mono); text-transform:uppercase; font-weight:700; padding:0.5rem 0.7rem; font-size:0.84rem;" autocomplete="off" spellcheck="false">
+                  <button type="button" id="btn-product-redeem" class="btn btn-outline btn-sm" style="white-space:nowrap; border-color:rgba(34,211,238,0.4); color:var(--accent-cyan); font-weight:700;">Redeem</button>
+                </div>
+                <div id="product-redeem-status" style="display:none; margin-top:0.42rem; font-size:0.76rem; line-height:1.4;"></div>
+              </div>
+
               <div style="text-align: center; font-size: 0.76rem; color: var(--text-dim); margin-bottom: 1.25rem;">
                 Payment is debited securely from your wallet balance. Keys are allocated immediately.
               </div>
@@ -336,6 +349,108 @@
         }
         window.location.href = `/checkout.html?product_id=${currentProduct.id}&plan_id=${selectedPlan.id}&qty=${selectedQty}`;
       });
+
+      const redeemInput = document.getElementById('product-redeem-input');
+      const redeemBtn = document.getElementById('btn-product-redeem');
+      const redeemStatus = document.getElementById('product-redeem-status');
+
+      if (redeemInput) {
+        redeemInput.addEventListener('input', () => {
+          redeemInput.value = redeemInput.value.toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+          if (redeemStatus) redeemStatus.style.display = 'none';
+        });
+        redeemInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (redeemBtn) redeemBtn.click();
+          }
+        });
+      }
+
+      if (redeemBtn && redeemInput) {
+        redeemBtn.addEventListener('click', async () => {
+          if (!currentProduct) return;
+          const code = redeemInput.value.trim().toUpperCase();
+          if (!code) {
+            if (redeemStatus) {
+              redeemStatus.style.display = 'block';
+              redeemStatus.style.color = 'var(--danger)';
+              redeemStatus.textContent = 'Please enter a redeem code.';
+            }
+            redeemInput.focus();
+            return;
+          }
+
+          redeemBtn.disabled = true;
+          redeemBtn.textContent = 'Checking...';
+          if (redeemStatus) redeemStatus.style.display = 'none';
+
+          try {
+            const res = await fetch('/api/redeem/validate', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                code,
+                product_id: currentProduct.id,
+                plan_id: selectedPlan ? selectedPlan.id : undefined,
+                quantity: selectedQty
+              })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.success || !data.valid) {
+              if (redeemStatus) {
+                redeemStatus.style.display = 'block';
+                redeemStatus.style.color = 'var(--danger)';
+                redeemStatus.textContent = data.message || 'Invalid or expired redeem code.';
+              }
+              return;
+            }
+
+            const targetPlanId = data.granted_plan_id || selectedPlan?.id;
+            if (!targetPlanId) {
+              if (redeemStatus) {
+                redeemStatus.style.display = 'block';
+                redeemStatus.style.color = 'var(--danger)';
+                redeemStatus.textContent = 'Please select a plan first.';
+              }
+              return;
+            }
+
+            const qtyToUse = data.is_free_plan ? 1 : selectedQty;
+            const checkoutUrl = `/checkout.html?product_id=${currentProduct.id}&plan_id=${targetPlanId}&qty=${qtyToUse}&code=${encodeURIComponent(data.code)}`;
+            if (redeemStatus) {
+              redeemStatus.style.display = 'block';
+              redeemStatus.style.color = 'var(--accent-emerald)';
+              redeemStatus.innerHTML = data.is_free_plan
+                ? `<strong>Free Key Unlocked (${escapeHtml(data.granted_plan_name || 'Plan')})!</strong> Redirecting to claim...`
+                : `<strong>Code Valid (${escapeHtml(data.discount_label)})!</strong> Redirecting to checkout...`;
+            }
+
+            if (typeof Store === 'undefined' || !Store.user) {
+              window.location.href = `/login.html?redirect=${encodeURIComponent(checkoutUrl)}`;
+            } else {
+              window.location.href = checkoutUrl;
+            }
+          } catch (err) {
+            if (redeemStatus) {
+              redeemStatus.style.display = 'block';
+              redeemStatus.style.color = 'var(--danger)';
+              redeemStatus.textContent = 'Could not verify code right now.';
+            }
+          } finally {
+            redeemBtn.disabled = false;
+            redeemBtn.textContent = 'Redeem';
+          }
+        });
+      }
+
+      if (!document.querySelector('link[href="/checkout.html"][rel="prefetch"]')) {
+        const l = document.createElement('link');
+        l.rel = 'prefetch';
+        l.href = '/checkout.html';
+        document.head.appendChild(l);
+      }
 
       window.addEventListener('currencyChanged', () => {
         if (currentProduct) renderPlans();
@@ -517,10 +632,11 @@
           const listCache = getCachedProductsList();
           const quickProd = (listCache?.products || []).find(p => String(p.id) === String(id));
           if (quickProd) {
+            const hasPlans = Array.isArray(quickProd.plans) && quickProd.plans.length > 0;
             paintedCached = applyProductData({
               success: true,
-              product: { ...quickProd, plans: [], _plansPending: true },
-              plans: [],
+              product: { ...quickProd, _plansPending: !hasPlans },
+              plans: hasPlans ? quickProd.plans : [],
               available_stock: quickProd.available_keys_count || 'Instant',
               rates: listCache.rates
             });

@@ -3,6 +3,9 @@ import { getAuthUser } from '../../lib/auth.js';
 import { ensureProductCascadeSchema } from '../../lib/schema-migration.js';
 import { buildCompactImageUrl } from '../../lib/image-serve.js';
 
+const _productDetailCache = new Map();
+const PRODUCT_DETAIL_TTL_MS = 20000;
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
@@ -16,6 +19,16 @@ export default async function handler(req, res) {
     }
 
     const productId = parseInt(id, 10);
+    const user = await getAuthUser(req);
+    if (!user || user.user_type !== 'reseller') {
+      const cached = _productDetailCache.get(productId);
+      if (cached && Date.now() - cached.ts < PRODUCT_DETAIL_TTL_MS) {
+        if (!user && typeof res.setHeader === 'function') {
+          res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
+        }
+        return res.status(200).json({ ...cached.payload, user_tier: user ? user.user_type : 'guest' });
+      }
+    }
 
     // Fetch product (avoid pulling huge data:image base64 blob into JSON)
     const productRes = await query(
@@ -36,9 +49,8 @@ export default async function handler(req, res) {
 
     const product = productRes.rows[0];
 
-    // Parallel fetch of user auth, plans, stock, and exchange rates
-    const [user, plansRes, stockRes, settingsRes] = await Promise.all([
-      getAuthUser(req),
+    // Parallel fetch of plans, stock, and exchange rates
+    const [plansRes, stockRes, settingsRes] = await Promise.all([
       query(
         'SELECT id, product_id, plan_name, duration_type, days, price_usd, discount_percent FROM plans WHERE product_id = $1 ORDER BY price_usd ASC',
         [productId]
@@ -79,7 +91,7 @@ export default async function handler(req, res) {
     };
 
     if (!user && typeof res.setHeader === 'function') {
-      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
     }
 
     // Process plans with discounts & reseller pricing
@@ -121,7 +133,7 @@ export default async function handler(req, res) {
     const { external_image, image_hash, ...cleanProduct } = product;
     const compactImg = buildCompactImageUrl(external_image, image_hash, `/api/products/image?id=${product.id}`);
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       product: {
         ...cleanProduct,
@@ -134,7 +146,11 @@ export default async function handler(req, res) {
       available_stock: availableStock,
       rates,
       user_tier: user ? user.user_type : 'guest'
-    });
+    };
+    if (!user || user.user_type !== 'reseller') {
+      _productDetailCache.set(productId, { payload, ts: Date.now() });
+    }
+    return res.status(200).json(payload);
   } catch (err) {
     console.error('Product details error:', err);
     return res.status(500).json({ success: false, message: 'Failed to retrieve product details.' });

@@ -119,6 +119,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (e) { }
   initCurrencySelector();
   initMobileNav();
+  initInstantNavigationPrefetch();
   init3DTilt();
   await Promise.all([checkAuth(), loadRatesAndSettings()]);
   initWhatsAppWidget();
@@ -196,23 +197,8 @@ window.setThemeMode = setThemeMode;
    ============================================================== */
 function initIntroScreen() {
   const intro = document.getElementById('intro-screen');
-  if (!intro) return;
-
-  const hasSeenIntro = sessionStorage.getItem('wx_intro_seen');
-  const isSmallScreen = window.innerWidth < 900;
-  if (hasSeenIntro || isSmallScreen) {
-    intro.style.display = 'none';
-    sessionStorage.setItem('wx_intro_seen', 'true');
-    return;
-  }
-
-  requestAnimationFrame(() => {
-    intro.classList.add('hide');
-    sessionStorage.setItem('wx_intro_seen', 'true');
-    setTimeout(() => {
-      intro.style.display = 'none';
-    }, 140);
-  });
+  if (intro) intro.style.display = 'none';
+  try { sessionStorage.setItem('wx_intro_seen', 'true'); } catch (e) { }
 }
 
 /* ==============================================================
@@ -498,6 +484,19 @@ async function fetchProductsListCached({ forceRefresh = false } = {}) {
         const payload = { ...data, _ts: Date.now() };
         window._wxProductsCache = payload;
         try { localStorage.setItem('wx_cache_products_v1', JSON.stringify(payload)); } catch (e) { }
+        try {
+          data.products.forEach((p) => {
+            if (p && p.id && Array.isArray(p.plans)) {
+              sessionStorage.setItem(`wx_cache_prod_${p.id}`, JSON.stringify({
+                success: true,
+                product: p,
+                plans: p.plans,
+                available_stock: p.available_keys_count || 0,
+                rates: data.rates
+              }));
+            }
+          });
+        } catch (e) { }
         return payload;
       }
       throw new Error(data?.message || 'Invalid products response');
@@ -750,6 +749,16 @@ async function checkAuth() {
       const data = await res.json();
       if (data.authenticated && data.user) {
         Store.user = data.user;
+        try {
+          sessionStorage.setItem('wx_cache_user_v1', JSON.stringify({
+            id: data.user.id,
+            name: data.user.name,
+            email: data.user.email,
+            wallet_balance: data.user.wallet_balance,
+            user_type: data.user.user_type,
+            reseller_discount: data.user.reseller_discount
+          }));
+        } catch (e) { }
         document.body.classList.add('user-authenticated');
         document.body.classList.add('auth-checked');
         renderLoggedInNav(data.user);
@@ -762,6 +771,7 @@ async function checkAuth() {
     if (res.status === 401) {
       localStorage.removeItem('wx_token');
     }
+    try { sessionStorage.removeItem('wx_cache_user_v1'); } catch (e) { }
 
     Store.user = null;
     document.body.classList.remove('user-authenticated');
@@ -881,6 +891,7 @@ function renderGuestNav() {
 async function handleLogout() {
   try {
     localStorage.removeItem('wx_token');
+    try { sessionStorage.removeItem('wx_cache_user_v1'); } catch (e) { }
     Store.user = null;
     document.body.classList.remove('user-authenticated');
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -1055,6 +1066,9 @@ function setupCaptcha(containerId, onSuccess) {
   window._wxCaptchaRegistry = window._wxCaptchaRegistry || {};
   window._wxCaptchaRegistry[containerId] = { onSuccess };
 
+  // Avoid tearing down an active/rendering Turnstile widget unnecessarily
+  if (container.getAttribute('data-cf-rendering') === '1') return;
+
   // Reset verification state whenever widget is (re)initialized
   Store.isCaptchaPassed = false;
   Store.wxVerifyToken = null;
@@ -1075,11 +1089,16 @@ function setupCaptcha(containerId, onSuccess) {
   // Render official Cloudflare Turnstile when enabled & configured
   if (Store.turnstile && Store.turnstile.enabled && Store.turnstile.siteKey) {
     container.setAttribute('data-wx-provider', 'turnstile');
+    container.setAttribute('data-cf-rendering', '1');
+    const hostLabel = window.location.hostname || 'whitexmods.shop';
     container.innerHTML = `
-      <div id="${uid}" class="wx-verify-widget" style="flex-direction:column; align-items:stretch; gap:0.5rem; cursor:default; padding:0.75rem 0.9rem;">
+      <div id="${uid}" class="wx-verify-widget" style="flex-direction:column; align-items:stretch; gap:0.55rem; cursor:default; padding:0.85rem 1rem; background:linear-gradient(145deg, rgba(13,18,34,0.92), rgba(7,10,20,0.94)); border:1px solid rgba(56,189,248,0.28); box-shadow:0 8px 24px rgba(2,6,23,0.45);">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
-          <span style="font-size:0.72rem; font-weight:700; color:#38bdf8; letter-spacing:0.4px; text-transform:uppercase;">Cloudflare Security Check</span>
-          <span id="${uid}-cf-badge" style="font-size:0.65rem; font-weight:700; color:#94a3b8;">Checking...</span>
+          <div style="display:flex; align-items:center; gap:0.45rem;">
+            <img src="/assets/images/white-x-logo.png" alt="White X" style="width:18px; height:18px; border-radius:4px; object-fit:cover;">
+            <span style="font-size:0.74rem; font-weight:800; color:#e2e8f0; letter-spacing:0.35px;">${hostLabel} <span style="color:#38bdf8;">· Security</span></span>
+          </div>
+          <span id="${uid}-cf-badge" style="font-size:0.66rem; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); padding:2px 8px; border-radius:999px;">Checking...</span>
         </div>
         <div id="${uid}-cf-mount" style="min-height:65px; display:flex; align-items:center; justify-content:center;"></div>
       </div>
@@ -1090,8 +1109,11 @@ function setupCaptcha(containerId, onSuccess) {
 
     loadCloudflareTurnstileScript()
       .then((ts) => {
-        if (!ts || typeof ts.render !== 'function' || !document.getElementById(uid + '-cf-mount')) return;
-        const cfId = ts.render(mountEl, {
+        container.removeAttribute('data-cf-rendering');
+        const currentMount = document.getElementById(uid + '-cf-mount');
+        if (!ts || typeof ts.render !== 'function' || !currentMount) return;
+        currentMount.innerHTML = '';
+        const cfId = ts.render(currentMount, {
           sitekey: Store.turnstile.siteKey,
           theme: Store.theme === 'light' ? 'light' : 'dark',
           callback: async (cfToken) => {
@@ -1164,6 +1186,7 @@ function setupCaptcha(containerId, onSuccess) {
         if (badgeEl) badgeEl.textContent = 'Required';
       })
       .catch(() => {
+        container.removeAttribute('data-cf-rendering');
         if (badgeEl) {
           badgeEl.textContent = 'Cloudflare Blocked';
           badgeEl.style.color = '#f43f5e';
@@ -1296,18 +1319,32 @@ function setupCaptcha(containerId, onSuccess) {
 
 /* ==============================================================
    FULL-PAGE CLOUDFLARE SECURITY VERIFICATION GATE (WITH WHITE X LOGO)
+   Only shown on storefront entry (Home / Panels / Product) for smooth UX
    ============================================================== */
 function initCloudflareEntryGate() {
-  const path = (window.location.pathname || '').toLowerCase();
-  if (path.includes('admin') || path.endsWith('/white') || path.endsWith('/white.html')) return;
+  const path = (window.location.pathname || '/').toLowerCase();
+  const isEntryPage =
+    path === '/' ||
+    path === '/index' ||
+    path === '/index.html' ||
+    path === '/products' ||
+    path === '/products.html' ||
+    path === '/product' ||
+    path === '/product.html';
+  if (!isEntryPage) return;
   if (!Store.turnstile || !Store.turnstile.enabled || !Store.turnstile.entryGate || !Store.turnstile.siteKey) return;
 
   try {
     const passedAt = parseInt(sessionStorage.getItem('wx_cf_gate_verified_ts') || '0', 10);
-    if (passedAt && Date.now() - passedAt < 15 * 60 * 1000) return;
+    if (passedAt && Date.now() - passedAt < 30 * 60 * 1000) return;
   } catch (e) { }
 
   if (document.getElementById('wx-cf-entry-gate')) return;
+
+  // Preload storefront catalog while Cloudflare check runs so Home renders instantaneously
+  if (typeof fetchProductsListCached === 'function') {
+    setTimeout(() => { fetchProductsListCached().catch(() => null); }, 0);
+  }
 
   const isLight = Store.theme === 'light';
   const hostName = window.location.hostname || 'whitexmods.shop';
@@ -1317,47 +1354,51 @@ function initCloudflareEntryGate() {
   gate.id = 'wx-cf-entry-gate';
   gate.style.cssText = `
     position: fixed; inset: 0; z-index: 99999;
-    background: ${isLight ? '#f8fafc' : '#090d16'};
+    background: ${isLight
+      ? 'radial-gradient(circle at 20% 20%, rgba(56,189,248,0.14), transparent 45%), radial-gradient(circle at 80% 80%, rgba(244,63,94,0.10), transparent 45%), #f8fafc'
+      : 'radial-gradient(circle at 20% 20%, rgba(56,189,248,0.14), transparent 45%), radial-gradient(circle at 80% 80%, rgba(244,63,94,0.12), transparent 45%), #060913'};
     color: ${isLight ? '#0f172a' : '#f1f5f9'};
-    display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-    padding: 1.75rem 1.25rem;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 1.5rem 1.15rem;
     font-family: Inter, system-ui, -apple-system, sans-serif;
-    transition: opacity 0.22s ease;
+    transition: opacity 0.18s ease, transform 0.18s ease;
     overflow-y: auto;
   `;
 
   gate.innerHTML = `
-    <div style="width:100%; max-width:560px; display:flex; align-items:center; justify-content:space-between; padding-bottom:0.75rem; border-bottom:1px solid ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'};">
-      <div style="display:flex; align-items:center; gap:0.65rem;">
-        <img src="/assets/images/white-x-logo.png" alt="White X Store Logo" style="width:38px; height:38px; border-radius:10px; object-fit:cover; box-shadow:0 0 18px rgba(56,189,248,0.28);">
-        <div style="font-weight:800; font-size:1.05rem; letter-spacing:0.06em;">WHITE <span style="color:#38bdf8;">X</span> STORE</div>
+    <div style="width:100%; max-width:460px; background:${isLight ? 'rgba(255,255,255,0.9)' : 'rgba(13,18,34,0.88)'}; backdrop-filter:blur(16px); border:1px solid ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(56,189,248,0.22)'}; border-radius:20px; padding:1.6rem 1.5rem; box-shadow:0 24px 60px rgba(2,6,23,0.45);">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:0.95rem; margin-bottom:1.15rem; border-bottom:1px solid ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'};">
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <img src="/assets/images/white-x-logo.png" alt="White X Logo" style="width:34px; height:34px; border-radius:9px; object-fit:cover; box-shadow:0 0 18px rgba(56,189,248,0.3);">
+          <div style="font-weight:800; font-size:0.98rem; letter-spacing:0.05em;">WHITE <span style="color:#f43f5e;">X</span> STORE</div>
+        </div>
+        <span style="font-size:0.68rem; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.28); padding:0.22rem 0.55rem; border-radius:999px;">CLOUDFLARE</span>
       </div>
-      <span style="font-size:0.72rem; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.25); padding:0.25rem 0.6rem; border-radius:999px;">CLOUDFLARE PROTECTED</span>
-    </div>
 
-    <div style="width:100%; max-width:560px; margin:auto 0; padding:1.75rem 0;">
       <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
-        <img src="/assets/images/white-x-logo.png" alt="White X" style="width:46px; height:46px; border-radius:12px; object-fit:cover; border:1px solid rgba(56,189,248,0.3);">
+        <div style="width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg, rgba(244,63,94,0.18), rgba(56,189,248,0.18)); border:1px solid rgba(56,189,248,0.28); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+          <img src="/assets/images/white-x-logo.png" alt="White X" style="width:28px; height:28px; border-radius:7px; object-fit:cover;">
+        </div>
         <div>
-          <h1 style="margin:0; font-size:clamp(1.35rem,4vw,1.85rem); font-weight:800; letter-spacing:-0.02em;">${hostName}</h1>
-          <div style="font-size:0.95rem; font-weight:600; color:${isLight ? '#334155' : '#cbd5e1'}; margin-top:0.15rem;">Performing security verification</div>
+          <h1 style="margin:0; font-size:1.3rem; font-weight:800; letter-spacing:-0.02em;">${hostName}</h1>
+          <div style="font-size:0.86rem; font-weight:600; color:${isLight ? '#334155' : '#cbd5e1'}; margin-top:0.1rem;">Performing security verification</div>
         </div>
       </div>
 
-      <p style="margin:0.85rem 0 1.25rem; font-size:0.9rem; line-height:1.55; color:${isLight ? '#475569' : '#94a3b8'};">
-        This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot.
+      <p style="margin:0.4rem 0 1.05rem; font-size:0.82rem; line-height:1.5; color:${isLight ? '#475569' : '#94a3b8'};">
+        Checking your connection automatically so you get fast, protected access to White X Store.
       </p>
 
-      <div id="wx-entry-cf-mount" style="min-height:70px; display:flex; align-items:center; justify-content:flex-start;"></div>
+      <div id="wx-entry-cf-mount" style="min-height:66px; display:flex; align-items:center; justify-content:center; background:${isLight ? 'rgba(241,245,249,0.85)' : 'rgba(6,10,22,0.7)'}; border:1px solid ${isLight ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.06)'}; border-radius:12px; padding:0.45rem;"></div>
 
-      <div id="wx-entry-cf-status" style="margin-top:0.75rem; font-size:0.82rem; font-weight:600; color:${isLight ? '#64748b' : '#94a3b8'}; display:flex; align-items:center; gap:0.65rem;">
+      <div id="wx-entry-cf-status" style="margin-top:0.8rem; font-size:0.8rem; font-weight:600; color:${isLight ? '#64748b' : '#94a3b8'}; display:flex; align-items:center; justify-content:center; gap:0.5rem;">
         <span>Verifying browser security...</span>
       </div>
-    </div>
 
-    <div style="width:100%; max-width:560px; padding-top:0.75rem; border-top:1px solid ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'}; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; font-size:0.74rem; color:${isLight ? '#64748b' : '#64748b'};">
-      <span>Ray ID: <code style="font-family:monospace;">${rayId}</code></span>
-      <span>Performance &amp; security by Cloudflare</span>
+      <div style="margin-top:1.1rem; padding-top:0.75rem; border-top:1px solid ${isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)'}; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; font-size:0.7rem; color:#64748b;">
+        <span>Ray ID: <code style="font-family:monospace;">${rayId}</code></span>
+        <span>Protected by Cloudflare</span>
+      </div>
     </div>
   `;
 
@@ -1368,11 +1409,12 @@ function initCloudflareEntryGate() {
   loadCloudflareTurnstileScript()
     .then((ts) => {
       if (!ts || typeof ts.render !== 'function' || !mountEl) return;
+      mountEl.innerHTML = '';
       const cfId = ts.render(mountEl, {
         sitekey: Store.turnstile.siteKey,
         theme: isLight ? 'light' : 'dark',
         callback: async (cfToken) => {
-          if (statusEl) statusEl.innerHTML = '<span style="color:#38bdf8;">Confirming Cloudflare token...</span>';
+          if (statusEl) statusEl.innerHTML = '<span style="color:#38bdf8;">Confirming token...</span>';
           try {
             const r = await fetch('/api/security/verify', {
               method: 'POST',
@@ -1385,11 +1427,10 @@ function initCloudflareEntryGate() {
               try {
                 sessionStorage.setItem('wx_cf_gate_verified_ts', String(Date.now()));
               } catch (e) { }
-              if (statusEl) statusEl.innerHTML = '<span style="color:#10b981;">Verified! Opening White X Store...</span>';
-              setTimeout(() => {
-                gate.style.opacity = '0';
-                setTimeout(() => gate.remove(), 230);
-              }, 220);
+              if (statusEl) statusEl.innerHTML = '<span style="color:#10b981;">Verified! Entering whitexmods.shop...</span>';
+              gate.style.opacity = '0';
+              gate.style.transform = 'scale(0.985)';
+              setTimeout(() => gate.remove(), 180);
             } else {
               if (statusEl) statusEl.innerHTML = '<span style="color:#f43f5e;">Verification failed. Retrying...</span>';
               try { ts.reset(cfId); } catch (e) { }
@@ -1401,7 +1442,7 @@ function initCloudflareEntryGate() {
         'error-callback': (errCode) => {
           if (statusEl) {
             statusEl.innerHTML = `
-              <span style="color:#f43f5e;">Cloudflare check error (${errCode || 'retry'})</span>
+              <span style="color:#f43f5e;">Check error (${errCode || 'retry'})</span>
               <button type="button" id="wx-entry-retry-btn" style="padding:0.25rem 0.65rem; border-radius:6px; border:1px solid rgba(56,189,248,0.4); background:rgba(56,189,248,0.14); color:#38bdf8; cursor:pointer; font-size:0.75rem; font-weight:700;">Retry</button>
             `;
             const btn = document.getElementById('wx-entry-retry-btn');
@@ -1420,6 +1461,54 @@ function initCloudflareEntryGate() {
     });
 }
 window.initCloudflareEntryGate = initCloudflareEntryGate;
+
+/* ==============================================================
+   ZERO-DELAY HOVER/TOUCH PREFETCHING FOR INSTANT PAGE TRANSITIONS
+   ============================================================== */
+function initInstantNavigationPrefetch() {
+  if (window._wxPrefetchBound) return;
+  window._wxPrefetchBound = true;
+  const prefetchedUrls = new Set();
+
+  function warmUrl(href) {
+    if (!href || typeof href !== 'string') return;
+    if (href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('http')) return;
+    const pathOnly = href.split('#')[0];
+    if (!pathOnly || prefetchedUrls.has(pathOnly)) return;
+    prefetchedUrls.add(pathOnly);
+
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = pathOnly;
+    document.head.appendChild(link);
+
+    const prodMatch = pathOnly.match(/\/product(?:\.html)?\?id=(\d+)/i);
+    if (prodMatch && prodMatch[1]) {
+      const pid = prodMatch[1];
+      const cacheKey = `wx_cache_prod_${pid}`;
+      if (!sessionStorage.getItem(cacheKey)) {
+        fetch(`/api/products/${pid}`, { credentials: 'include' })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (d && d.success) {
+              try { sessionStorage.setItem(cacheKey, JSON.stringify(d)); } catch (e) { }
+            }
+          })
+          .catch(() => { });
+      }
+    }
+  }
+
+  const onHint = (e) => {
+    const anchor = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!anchor) return;
+    const href = anchor.getAttribute('href');
+    warmUrl(href);
+  };
+
+  document.addEventListener('pointerenter', onHint, { capture: true, passive: true });
+  document.addEventListener('touchstart', onHint, { capture: true, passive: true });
+}
 
 /* ==============================================================
    WHATSAPP FLOATING BUTTON (REAL-TIME SYNCED)
@@ -3012,12 +3101,14 @@ function setupGoogleAuth(containerId, options = {}) {
     return;
   }
 
+  const showDivider = !options.hideDivider;
   container.innerHTML = `
+    ${showDivider ? `
     <div style="display:flex; align-items:center; gap:0.75rem; margin:1.15rem 0 0.95rem;">
       <div style="flex:1; height:1px; background:var(--bg-card-border);"></div>
       <span style="font-size:0.72rem; font-weight:700; color:var(--text-dim); letter-spacing:0.08em; text-transform:uppercase;">OR</span>
       <div style="flex:1; height:1px; background:var(--bg-card-border);"></div>
-    </div>
+    </div>` : ''}
     <div id="${containerId}-gis-target" style="display:${enabled ? 'flex' : 'none'}; justify-content:center; width:100%; min-height:44px;"></div>
     <button type="button" id="${containerId}-fallback-btn" class="btn btn-outline btn-block" style="display:${enabled ? 'none' : 'flex'}; align-items:center; justify-content:center; gap:0.65rem; min-height:44px; border-color:var(--bg-card-border); background:rgba(255,255,255,0.03); font-weight:600;">
       ${googleSvg}
@@ -3031,6 +3122,14 @@ function setupGoogleAuth(containerId, options = {}) {
     container.removeAttribute('data-google-ready');
     if (fallbackBtn) {
       fallbackBtn.onclick = () => {
+        if (options.requireConsentCheckboxId) {
+          const cb = document.getElementById(options.requireConsentCheckboxId);
+          if (cb && !cb.checked) {
+            showToast('Please read and agree to the Privacy & Policy first.', 'warning');
+            cb.focus();
+            return;
+          }
+        }
         showToast('Continue with Google is not configured yet. Ask Admin to set Google Client ID in Settings.', 'warning');
       };
     }
@@ -3047,6 +3146,14 @@ function setupGoogleAuth(containerId, options = {}) {
         client_id: Store.googleAuth.clientId,
         callback: async (response) => {
           if (!response?.credential) return;
+          if (options.requireConsentCheckboxId) {
+            const cb = document.getElementById(options.requireConsentCheckboxId);
+            if (cb && !cb.checked) {
+              showToast('Please read and agree to the Privacy & Policy first.', 'warning');
+              cb.focus();
+              return;
+            }
+          }
           showToast('Verifying Google account...', 'info');
           try {
             const refInput = typeof options.getReferralCode === 'function' ? options.getReferralCode() : '';

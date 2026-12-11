@@ -3420,7 +3420,8 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             style="flex: 1; min-width: 220px;" oninput="filterAdminRedeemCodes()">
           <select id="rc-filter-type" class="form-select" style="width: auto; min-width: 160px;"
             onchange="filterAdminRedeemCodes()">
-            <option value="all">All Discount Types</option>
+            <option value="all">All Code Types</option>
+            <option value="free_plan">Free Product Keys</option>
             <option value="percent">Percentage (%)</option>
             <option value="fixed">Fixed Amount ($)</option>
           </select>
@@ -3450,7 +3451,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             <thead>
               <tr>
                 <th style="min-width: 140px;">CODE</th>
-                <th>DISCOUNT</th>
+                <th>REWARD / TARGET</th>
                 <th style="min-width: 210px;">VALIDITY TIME PERIOD</th>
                 <th>USAGE / LIMIT</th>
                 <th>STATUS</th>
@@ -5052,12 +5053,37 @@ X-API-Key: wx_live_YOUR_KEY</pre>
             </button>
           </div>
           <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.25rem;">
-            Clients will type or paste this exact code at checkout to claim their discount.
+            Clients can enter this code directly on the Product page or Checkout page.
           </div>
         </div>
 
-        <!-- Discount Type & Value -->
+        <!-- Redeem Mode -->
+        <div class="form-group">
+          <label class="form-label" for="rc-reward-mode">Code Purpose / Mode *</label>
+          <select id="rc-reward-mode" class="form-select" onchange="onRedeemModeChange()">
+            <option value="free_plan">Free Product Plan Key (100% Free Claim)</option>
+            <option value="discount">Discount Voucher (% / $ OFF)</option>
+          </select>
+        </div>
+
+        <!-- Product & Plan Target -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="admin-modal-grid">
+          <div class="form-group">
+            <label class="form-label" id="rc-product-label" for="rc-product-id">Target Product *</label>
+            <select id="rc-product-id" class="form-select" onchange="onRedeemProductChange()">
+              <option value="">Loading products...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" id="rc-plan-label" for="rc-plan-id">Target Plan</label>
+            <select id="rc-plan-id" class="form-select">
+              <option value="">Any Plan of Selected Product</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Discount Type & Value (Only for Discount Voucher mode) -->
+        <div id="rc-discount-fields-wrap" style="display: none; grid-template-columns: 1fr 1fr; gap: 1rem;" class="admin-modal-grid">
           <div class="form-group">
             <label class="form-label" for="rc-type">Discount Type *</label>
             <select id="rc-type" class="form-select" onchange="updateDiscountLabel()">
@@ -5067,7 +5093,7 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           </div>
           <div class="form-group">
             <label class="form-label" id="rc-value-label" for="rc-value">Discount Percentage (%) *</label>
-            <input type="number" id="rc-value" class="form-input" required min="0.01" step="0.01" max="100"
+            <input type="number" id="rc-value" class="form-input" min="0.01" step="0.01" max="100"
               placeholder="e.g. 20 (for 20% off)">
           </div>
         </div>
@@ -11456,9 +11482,16 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           badgeHtml = '<span class="badge badge-undetected">Active <svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"display:inline-block;vertical-align:-2px;flex-shrink:0;\"><polyline points=\'20 6 9 17 4 12\'/></svg></span>';
         }
 
-        const discountBadge = rc.discount_type === 'percent'
-          ? `<span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.85rem;">${rc.discount_value}% OFF</span>`
-          : `<span style="background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.85rem;">$${parseFloat(rc.discount_value).toFixed(2)} OFF</span>`;
+        const isFreePlan = rc.reward_mode === 'free_plan';
+        const targetMeta = rc.product_name
+          ? `<div style="font-size: 0.74rem; color: #cbd5e1; margin-top: 4px; font-weight: 600;">${escapeHtml(rc.product_name)}${rc.plan_name ? ' · ' + escapeHtml(rc.plan_name) : ' · Any Plan'}</div>`
+          : `<div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 3px;">All Products</div>`;
+
+        const discountBadge = isFreePlan
+          ? `<span style="background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.38); font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.8rem;">FREE KEY (100%)</span>${targetMeta}`
+          : (rc.discount_type === 'percent'
+            ? `<span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.85rem;">${rc.discount_value}% OFF</span>${targetMeta}`
+            : `<span style="background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); font-weight: 800; padding: 3px 8px; border-radius: 6px; font-size: 0.85rem;">$${parseFloat(rc.discount_value).toFixed(2)} OFF</span>${targetMeta}`);
 
         const usageText = rc.max_uses > 0
           ? `<strong>${rc.used_count}</strong> / ${rc.max_uses}`
@@ -11532,11 +11565,15 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         if (search) {
           const codeMatch = rc.code.toLowerCase().includes(search);
           const notesMatch = (rc.notes || '').toLowerCase().includes(search);
-          if (!codeMatch && !notesMatch) return false;
+          const prodMatch = (rc.product_name || '').toLowerCase().includes(search);
+          const planMatch = (rc.plan_name || '').toLowerCase().includes(search);
+          if (!codeMatch && !notesMatch && !prodMatch && !planMatch) return false;
         }
 
         // Type
-        if (typeFilter !== 'all' && rc.discount_type !== typeFilter) {
+        if (typeFilter === 'free_plan') {
+          if (rc.reward_mode !== 'free_plan') return false;
+        } else if (typeFilter !== 'all' && rc.discount_type !== typeFilter) {
           return false;
         }
 
@@ -11562,14 +11599,68 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       renderAdminRedeemCodes(filtered);
     }
 
-    function openAddRedeemCodeModal() {
+    async function openAddRedeemCodeModal() {
       const form = document.getElementById('form-redeem-code');
       if (form) form.reset();
 
-      // Default quick expiry: +7 Days
+      const modeSel = document.getElementById('rc-reward-mode');
+      if (modeSel) modeSel.value = 'free_plan';
+
       setRedeemQuickExpiry(168);
       updateDiscountLabel();
       openModal('modal-redeem-code');
+
+      await Promise.all([ensureProductsLoaded(), ensurePlansLoaded()]);
+      populateRedeemProductDropdown();
+      onRedeemModeChange();
+    }
+
+    function populateRedeemProductDropdown() {
+      const prodSel = document.getElementById('rc-product-id');
+      if (!prodSel) return;
+      const mode = document.getElementById('rc-reward-mode')?.value || 'free_plan';
+      const firstLabel = mode === 'free_plan' ? '-- Select Target Product --' : 'All Store Products (Global)';
+      prodSel.innerHTML = `<option value="">${firstLabel}</option>` +
+        (globalProducts || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.category || 'Panel')})</option>`).join('');
+      onRedeemProductChange();
+    }
+
+    function onRedeemModeChange() {
+      const mode = document.getElementById('rc-reward-mode')?.value || 'free_plan';
+      const discWrap = document.getElementById('rc-discount-fields-wrap');
+      const valInput = document.getElementById('rc-value');
+      const prodSel = document.getElementById('rc-product-id');
+      const prodLabel = document.getElementById('rc-product-label');
+      const maxUsesInp = document.getElementById('rc-max-uses');
+
+      const isFree = mode === 'free_plan';
+      if (discWrap) discWrap.style.display = isFree ? 'none' : 'grid';
+      if (valInput) valInput.required = !isFree;
+      if (prodLabel) prodLabel.textContent = isFree ? 'Target Product *' : 'Restrict to Product (Optional)';
+      if (prodSel && prodSel.options.length > 0 && prodSel.options[0].value === '') {
+        prodSel.options[0].textContent = isFree ? '-- Select Target Product --' : 'All Store Products (Global)';
+      }
+      if (maxUsesInp && isFree && (!maxUsesInp.value || maxUsesInp.value === '0')) {
+        maxUsesInp.value = '1';
+      }
+    }
+
+    function onRedeemProductChange() {
+      const prodId = parseInt(document.getElementById('rc-product-id')?.value || '0', 10);
+      const planSel = document.getElementById('rc-plan-id');
+      if (!planSel) return;
+
+      if (!prodId) {
+        planSel.innerHTML = '<option value="">Any Plan Selected by Client</option>';
+        return;
+      }
+
+      const matchingPlans = (globalPlans || []).filter(pl => parseInt(pl.product_id, 10) === prodId);
+      planSel.innerHTML = '<option value="">Any Plan Selected by Client</option>' +
+        matchingPlans.map(pl => {
+          const price = parseFloat(pl.price_usd || 0).toFixed(2);
+          return `<option value="${pl.id}">${escapeHtml(pl.plan_name)} (${pl.days || 1} ${escapeHtml(pl.duration_type || 'Days')} — $${price})</option>`;
+        }).join('');
     }
 
     function randomizeRedeemCode() {
@@ -11616,6 +11707,9 @@ X-API-Key: wx_live_YOUR_KEY</pre>
       e.preventDefault();
       const btn = document.getElementById('btn-save-redeem-code');
       const code = document.getElementById('rc-code').value.trim().toUpperCase();
+      const rewardMode = document.getElementById('rc-reward-mode')?.value || 'discount';
+      const productIdVal = document.getElementById('rc-product-id')?.value || '';
+      const planIdVal = document.getElementById('rc-plan-id')?.value || '';
       const type = document.getElementById('rc-type').value;
       const val = parseFloat(document.getElementById('rc-value').value);
       const validUntil = document.getElementById('rc-valid-until').value;
@@ -11627,13 +11721,19 @@ X-API-Key: wx_live_YOUR_KEY</pre>
         showToast('Redeem code is required', 'warning');
         return;
       }
-      if (isNaN(val) || val <= 0) {
-        showToast('Discount value must be greater than 0', 'warning');
+      if (rewardMode === 'free_plan' && !productIdVal) {
+        showToast('Please select a Product for this Free Plan redeem code', 'warning');
         return;
       }
-      if (type === 'percent' && val > 100) {
-        showToast('Percentage discount cannot exceed 100%', 'warning');
-        return;
+      if (rewardMode !== 'free_plan') {
+        if (isNaN(val) || val <= 0) {
+          showToast('Discount value must be greater than 0', 'warning');
+          return;
+        }
+        if (type === 'percent' && val > 100) {
+          showToast('Percentage discount cannot exceed 100%', 'warning');
+          return;
+        }
       }
       if (!validUntil) {
         showToast('Valid until expiration date is required', 'warning');
@@ -11656,8 +11756,11 @@ X-API-Key: wx_live_YOUR_KEY</pre>
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             code,
-            discount_type: type,
-            discount_value: val,
+            reward_mode: rewardMode,
+            product_id: productIdVal ? parseInt(productIdVal, 10) : null,
+            plan_id: planIdVal ? parseInt(planIdVal, 10) : null,
+            discount_type: rewardMode === 'free_plan' ? 'percent' : type,
+            discount_value: rewardMode === 'free_plan' ? 100 : val,
             valid_until: expiryDate.toISOString(),
             max_uses: maxUses,
             status,

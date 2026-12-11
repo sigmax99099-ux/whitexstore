@@ -30,6 +30,10 @@ export async function ensureRedeemCodesTable() {
       CREATE INDEX IF NOT EXISTS idx_redeem_codes_code ON redeem_codes(code)
     `);
 
+    await query(`ALTER TABLE redeem_codes ADD COLUMN IF NOT EXISTS product_id INT DEFAULT NULL`);
+    await query(`ALTER TABLE redeem_codes ADD COLUMN IF NOT EXISTS plan_id INT DEFAULT NULL`);
+    await query(`ALTER TABLE redeem_codes ADD COLUMN IF NOT EXISTS reward_mode VARCHAR(20) DEFAULT 'discount'`);
+
     // Check count and seed initial samples if table is brand new / empty
     const check = await query('SELECT COUNT(*) as count FROM redeem_codes');
     const count = parseInt(check.rows[0]?.count || '0', 10);
@@ -62,10 +66,14 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     try {
       const result = await query(
-        `SELECT id, code, discount_type, discount_value, valid_from, valid_until,
-                max_uses, used_count, status, notes, created_at, updated_at
-         FROM redeem_codes
-         ORDER BY created_at DESC, id DESC`
+        `SELECT rc.id, rc.code, rc.discount_type, rc.discount_value, rc.valid_from, rc.valid_until,
+                rc.max_uses, rc.used_count, rc.status, rc.notes, rc.created_at, rc.updated_at,
+                rc.product_id, rc.plan_id, COALESCE(rc.reward_mode, 'discount') as reward_mode,
+                p.name as product_name, pl.plan_name, pl.days as plan_days, pl.duration_type as plan_duration_type
+         FROM redeem_codes rc
+         LEFT JOIN products p ON rc.product_id = p.id
+         LEFT JOIN plans pl ON rc.plan_id = pl.id
+         ORDER BY rc.created_at DESC, rc.id DESC`
       );
 
       const now = new Date();
@@ -114,6 +122,9 @@ export default async function handler(req, res) {
     try {
       const {
         code,
+        reward_mode = 'discount',
+        product_id = null,
+        plan_id = null,
         discount_type = 'percent',
         discount_value,
         valid_until,
@@ -132,14 +143,39 @@ export default async function handler(req, res) {
         return res.status(400).json({ success: false, message: 'Code must be between 3 and 50 characters.' });
       }
 
-      const numVal = parseFloat(discount_value);
-      if (isNaN(numVal) || numVal <= 0) {
-        return res.status(400).json({ success: false, message: 'Discount value must be greater than 0.' });
+      const cleanRewardMode = reward_mode === 'free_plan' ? 'free_plan' : 'discount';
+      const cleanProductId = product_id ? parseInt(product_id, 10) : null;
+      const cleanPlanId = plan_id ? parseInt(plan_id, 10) : null;
+
+      let cleanType = discount_type === 'fixed' ? 'fixed' : 'percent';
+      let numVal = parseFloat(discount_value);
+
+      if (cleanProductId) {
+        const prodCheck = await query('SELECT id FROM products WHERE id = $1', [cleanProductId]);
+        if (prodCheck.rows.length === 0) {
+          return res.status(400).json({ success: false, message: 'Selected product was not found.' });
+        }
+        if (cleanPlanId) {
+          const planCheck = await query('SELECT id FROM plans WHERE id = $1 AND product_id = $2', [cleanPlanId, cleanProductId]);
+          if (planCheck.rows.length === 0) {
+            return res.status(400).json({ success: false, message: 'Selected plan does not belong to the selected product.' });
+          }
+        }
       }
 
-      const cleanType = discount_type === 'fixed' ? 'fixed' : 'percent';
-      if (cleanType === 'percent' && numVal > 100) {
-        return res.status(400).json({ success: false, message: 'Percentage discount cannot exceed 100%.' });
+      if (cleanRewardMode === 'free_plan') {
+        if (!cleanProductId) {
+          return res.status(400).json({ success: false, message: 'Please select a Product for a Free Plan redeem code.' });
+        }
+        cleanType = 'percent';
+        numVal = 100;
+      } else {
+        if (isNaN(numVal) || numVal <= 0) {
+          return res.status(400).json({ success: false, message: 'Discount value must be greater than 0.' });
+        }
+        if (cleanType === 'percent' && numVal > 100) {
+          return res.status(400).json({ success: false, message: 'Percentage discount cannot exceed 100%.' });
+        }
       }
 
       if (!valid_until) {
@@ -167,10 +203,10 @@ export default async function handler(req, res) {
       }
 
       const insertRes = await query(
-        `INSERT INTO redeem_codes (code, discount_type, discount_value, valid_from, valid_until, max_uses, used_count, status, notes, created_at, updated_at)
-         VALUES ($1, $2, $3, NOW(), $4, $5, 0, $6, $7, NOW(), NOW())
+        `INSERT INTO redeem_codes (code, discount_type, discount_value, valid_from, valid_until, max_uses, used_count, status, notes, product_id, plan_id, reward_mode, created_at, updated_at)
+         VALUES ($1, $2, $3, NOW(), $4, $5, 0, $6, $7, $8, $9, $10, NOW(), NOW())
          RETURNING *`,
-        [cleanCode, cleanType, numVal, parsedExpiry.toISOString(), cleanMaxUses, cleanStatus, cleanNotes]
+        [cleanCode, cleanType, numVal, parsedExpiry.toISOString(), cleanMaxUses, cleanStatus, cleanNotes, cleanProductId, cleanPlanId, cleanRewardMode]
       );
 
       const created = insertRes.rows[0];

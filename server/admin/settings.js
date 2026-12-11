@@ -1,6 +1,7 @@
 import { query } from '../../lib/db.js';
 import { getAuthAdmin } from '../../lib/auth.js';
 import { invalidateTurnstileCache } from '../security/verify.js';
+import { invalidateSettingsCache } from '../settings.js';
 
 export default async function handler(req, res) {
   const admin = await getAuthAdmin(req);
@@ -42,6 +43,7 @@ export default async function handler(req, res) {
       }
 
       invalidateTurnstileCache();
+      invalidateSettingsCache();
       return res.status(200).json({
         success: true,
         message: 'Settings updated successfully!'

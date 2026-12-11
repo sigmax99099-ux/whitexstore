@@ -5,7 +5,7 @@ import { callSupplierForKey } from '../../lib/keylicense.js';
 import { notifyNewOrder, notifyOrderDelivered } from '../../lib/discord.js';
 import { deliverOrder } from '../../services/delivery.js';
 import { processReferralRewardOnPurchase } from '../../lib/referral.js';
-import { requireTurnstileIfEnabled } from '../security/verify.js';
+import { ensureRedeemCodesTable } from '../admin/redeem-codes.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -18,10 +18,8 @@ export default async function handler(req, res) {
     return res.status(401).json({ success: false, message: 'Unauthorized. Please log in first.' });
   }
 
-  if (!(await requireTurnstileIfEnabled(req, res))) return;
-
   const { product_id, plan_id, redeem_code, quantity } = req.body || {};
-  const orderQty = Math.max(1, Math.min(50, parseInt(quantity || '1', 10) || 1));
+  const requestedQty = Math.max(1, Math.min(50, parseInt(quantity || '1', 10) || 1));
 
   // Check maintenance mode
   try {
@@ -41,6 +39,70 @@ export default async function handler(req, res) {
   const client = await getClient();
 
   try {
+    let effectivePlanId = parseInt(plan_id, 10);
+    let orderQty = requestedQty;
+    let appliedCoupon = null;
+    let isFreePlan = false;
+    let couponDiscountUsd = 0;
+
+    if (redeem_code && String(redeem_code).trim()) {
+      await ensureRedeemCodesTable();
+      const cleanCoupon = String(redeem_code).trim().toUpperCase();
+      const couponRes = await client.query(
+        `SELECT rc.id, rc.code, rc.discount_type, rc.discount_value, rc.valid_until, rc.max_uses, rc.used_count, rc.status,
+                rc.product_id, rc.plan_id, COALESCE(rc.reward_mode, 'discount') as reward_mode,
+                tp.name as target_product_name, tpl.plan_name as target_plan_name
+         FROM redeem_codes rc
+         LEFT JOIN products tp ON rc.product_id = tp.id
+         LEFT JOIN plans tpl ON rc.plan_id = tpl.id
+         WHERE UPPER(rc.code) = $1
+         LIMIT 1`,
+        [cleanCoupon]
+      );
+
+      if (couponRes.rows.length === 0) {
+        client.release && client.release();
+        return res.status(400).json({ success: false, message: `Invalid redeem code "${cleanCoupon}".` });
+      }
+
+      const coupon = couponRes.rows[0];
+      if (coupon.status !== 'active') {
+        client.release && client.release();
+        return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" is inactive or disabled.` });
+      }
+      if (new Date(coupon.valid_until) <= new Date()) {
+        client.release && client.release();
+        return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" has expired.` });
+      }
+      const maxU = parseInt(coupon.max_uses, 10);
+      const usedC = parseInt(coupon.used_count, 10);
+      if (maxU > 0 && usedC >= maxU) {
+        client.release && client.release();
+        return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" has reached maximum usage limit.` });
+      }
+
+      if (coupon.product_id && parseInt(product_id, 10) !== parseInt(coupon.product_id, 10)) {
+        client.release && client.release();
+        return res.status(400).json({
+          success: false,
+          message: `Redeem code "${cleanCoupon}" is only valid for "${coupon.target_product_name || 'its assigned product'}".`
+        });
+      }
+
+      isFreePlan = coupon.reward_mode === 'free_plan' || (coupon.discount_type === 'percent' && parseFloat(coupon.discount_value) >= 100 && Boolean(coupon.product_id));
+      if (isFreePlan) {
+        if (coupon.plan_id) effectivePlanId = parseInt(coupon.plan_id, 10);
+        orderQty = 1;
+      } else if (coupon.plan_id && parseInt(plan_id, 10) !== parseInt(coupon.plan_id, 10)) {
+        client.release && client.release();
+        return res.status(400).json({
+          success: false,
+          message: `Redeem code "${cleanCoupon}" is only valid for plan "${coupon.target_plan_name || 'its assigned plan'}".`
+        });
+      }
+      appliedCoupon = coupon;
+    }
+
     // 1. Fetch Product & Plan details
     const planRes = await client.query(
       `SELECT pl.id as plan_id, pl.plan_name, pl.duration_type, pl.days, pl.price_usd, pl.discount_percent,
@@ -51,7 +113,7 @@ export default async function handler(req, res) {
        FROM plans pl
        JOIN products p ON pl.product_id = p.id
        WHERE pl.id = $1 AND p.id = $2`,
-      [plan_id, product_id]
+      [effectivePlanId, product_id]
     );
 
     if (planRes.rows.length === 0) {
@@ -82,7 +144,7 @@ export default async function handler(req, res) {
         `SELECT COUNT(*)::int as cnt FROM license_keys
          WHERE product_id = $1 AND status = 'available'
            AND (plan_id = $2 OR days = $3 OR days IS NULL OR days = 0)`,
-        [product_id, plan_id, parseInt(item.days, 10) || 0]
+        [product_id, effectivePlanId, parseInt(item.days, 10) || 0]
       );
       const availCnt = stkRes.rows[0]?.cnt || 0;
       if (availCnt < orderQty) {
@@ -109,7 +171,7 @@ export default async function handler(req, res) {
       // Check custom reseller pricing
       const customPriceRes = await client.query(
         'SELECT custom_price_usd FROM reseller_prices WHERE user_id = $1 AND plan_id = $2',
-        [user.id, plan_id]
+        [user.id, effectivePlanId]
       );
       if (customPriceRes.rows.length > 0) {
         unitFinalUsd = parseFloat(customPriceRes.rows[0].custom_price_usd);
@@ -121,58 +183,25 @@ export default async function handler(req, res) {
     unitFinalUsd = parseFloat(unitFinalUsd.toFixed(2));
     let finalPriceUsd = parseFloat((unitFinalUsd * orderQty).toFixed(2));
 
-    // 3b. Validate and Apply Admin Redeem Code if provided
-    let appliedCoupon = null;
-    let couponDiscountUsd = 0;
-
-    if (redeem_code && String(redeem_code).trim()) {
-      const cleanCoupon = String(redeem_code).trim().toUpperCase();
-      const couponRes = await client.query(
-        `SELECT id, code, discount_type, discount_value, valid_until, max_uses, used_count, status
-         FROM redeem_codes
-         WHERE UPPER(code) = $1
-         LIMIT 1`,
-        [cleanCoupon]
-      );
-
-      if (couponRes.rows.length === 0) {
-        client.release && client.release();
-        return res.status(400).json({ success: false, message: `Invalid redeem code "${cleanCoupon}".` });
-      }
-
-      const coupon = couponRes.rows[0];
-
-      if (coupon.status !== 'active') {
-        client.release && client.release();
-        return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" is inactive or disabled.` });
-      }
-
-      if (new Date(coupon.valid_until) <= new Date()) {
-        client.release && client.release();
-        return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" has expired.` });
-      }
-
-      const maxU = parseInt(coupon.max_uses, 10);
-      const usedC = parseInt(coupon.used_count, 10);
-      if (maxU > 0 && usedC >= maxU) {
-        client.release && client.release();
-        return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" has reached maximum usage limit.` });
-      }
-
-      const discVal = parseFloat(coupon.discount_value);
-      if (coupon.discount_type === 'percent') {
-        couponDiscountUsd = (finalPriceUsd * discVal) / 100;
+    // 3b. Apply Validated Admin Redeem Code
+    if (appliedCoupon) {
+      if (isFreePlan) {
+        couponDiscountUsd = finalPriceUsd;
+        finalPriceUsd = 0;
       } else {
-        couponDiscountUsd = discVal;
+        const discVal = parseFloat(appliedCoupon.discount_value);
+        if (appliedCoupon.discount_type === 'percent') {
+          couponDiscountUsd = (finalPriceUsd * discVal) / 100;
+        } else {
+          couponDiscountUsd = discVal;
+        }
+        couponDiscountUsd = Math.min(couponDiscountUsd, finalPriceUsd);
+        couponDiscountUsd = parseFloat(couponDiscountUsd.toFixed(2));
+        finalPriceUsd = parseFloat(Math.max(0, finalPriceUsd - couponDiscountUsd).toFixed(2));
       }
-
-      couponDiscountUsd = Math.min(couponDiscountUsd, finalPriceUsd);
-      couponDiscountUsd = parseFloat(couponDiscountUsd.toFixed(2));
-      finalPriceUsd = parseFloat(Math.max(0, finalPriceUsd - couponDiscountUsd).toFixed(2));
-      appliedCoupon = coupon;
     }
 
-    const finalPriceNpr = parseFloat((finalPriceUsd * nprRate).toFixed(2));
+    const finalPriceNpr = isFreePlan ? 0 : parseFloat((finalPriceUsd * nprRate).toFixed(2));
 
     // 4. BEGIN TRANSACTION
     try { await client.query('BEGIN'); } catch(e) { /* mock: no-op */ }
@@ -232,7 +261,7 @@ export default async function handler(req, res) {
         `INSERT INTO orders (order_code, user_id, product_id, plan_id, amount_usd, status, product_name, plan_name, quantity)
          VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8)
          RETURNING id, order_code, user_id, product_id, plan_id, amount_usd, status, created_at, product_name, plan_name, quantity`,
-        [orderCode, user.id, product_id, plan_id, finalPriceUsd, item.product_name, item.plan_name, orderQty]
+        [orderCode, user.id, product_id, effectivePlanId, finalPriceUsd, item.product_name, item.plan_name, orderQty]
       );
     } catch (insertErr) {
       if (insertErr.message && (insertErr.message.includes('product_name') || insertErr.message.includes('column'))) {
@@ -240,7 +269,7 @@ export default async function handler(req, res) {
           `INSERT INTO orders (order_code, user_id, product_id, plan_id, amount_usd, status)
            VALUES ($1, $2, $3, $4, $5, 'pending')
            RETURNING id, order_code, user_id, product_id, plan_id, amount_usd, status, created_at`,
-          [orderCode, user.id, product_id, plan_id, finalPriceUsd]
+          [orderCode, user.id, product_id, effectivePlanId, finalPriceUsd]
         );
       } else {
         throw insertErr;
@@ -362,6 +391,7 @@ export default async function handler(req, res) {
         referral_reward_npr: refReward?.reward_referee_npr || 0,
         discount_usd: couponDiscountUsd,
         redeem_code: appliedCoupon ? appliedCoupon.code : null,
+        is_free_redeem: Boolean(isFreePlan),
         message: successMsg,
         download_links: downloadLinks,
         supplier_cost: deliveryResult.supplierCost,
@@ -422,6 +452,7 @@ export default async function handler(req, res) {
         referral_reward_npr: refReward?.reward_referee_npr || 0,
         discount_usd: couponDiscountUsd,
         redeem_code: appliedCoupon ? appliedCoupon.code : null,
+        is_free_redeem: Boolean(isFreePlan),
         message,
         download_links: []
       });

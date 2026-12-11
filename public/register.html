@@ -7,7 +7,12 @@
   <meta name="description" content="Register for a free White X Store account. Instant license key delivery, secure wallet balance, and reseller support.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
+    onload="this.onload=null;this.rel='stylesheet'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  </noscript>
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/prism-ui.css">
   <link rel="icon" type="image/png" href="/assets/images/white-x-logo.png">
@@ -35,98 +40,196 @@
 
   <!-- Register Form Main -->
   <main class="section" style="min-height: calc(100vh - 120px); display: flex; align-items: center;">
-    <div class="container" style="max-width: 480px;">
+    <div class="container" style="max-width: 470px;">
       <div class="card auth-card-shell">
         <div style="position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--primary-gradient);"></div>
 
-        <div style="text-align: center; margin-bottom: 1.75rem;">
-          <img src="/assets/images/white-x-logo.png" alt="White X Logo" style="margin: 0 auto 0.85rem; width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(244,63,94,0.45));">
-          <h2 style="font-size: 1.6rem; margin-bottom: 0.3rem;">Create Account</h2>
-          <p style="color: var(--text-muted); font-size: 0.88rem;">Join competitive gamers &amp; verified resellers</p>
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <img src="/assets/images/white-x-logo.png" alt="White X Logo" style="margin: 0 auto 0.8rem; width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 0 12px rgba(244,63,94,0.45));">
+          <h2 style="font-size: 1.55rem; margin-bottom: 0.3rem;">Create Account</h2>
+          <p style="color: var(--text-muted); font-size: 0.86rem;">Instant 1-click access with Google &amp; Promo Code bonus</p>
         </div>
 
-        <form id="register-form">
-          <div class="form-group">
-            <label class="form-label" for="reg-name">Full Name or Alias</label>
-            <input type="text" id="reg-name" class="form-input" placeholder="e.g. ShadowViper" required autocomplete="name">
+        <!-- Promo / Referral Code Input Field (Optional) -->
+        <div class="form-group" style="position: relative; margin-bottom: 1.1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.42rem;">
+            <label class="form-label" for="reg-referral-code" style="margin-bottom: 0;">Promo / Referral Code (Optional)</label>
+            <span id="ref-bonus-badge" class="badge badge-undetected" style="font-size: 0.68rem;">
+              + Both Get Wallet Bonus
+            </span>
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reg-email">Email Address</label>
-            <input type="email" id="reg-email" class="form-input" placeholder="permanent@gmail.com" required autocomplete="email">
-            <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 0.28rem;">
-              Disposable or temporary email addresses are not permitted.
-            </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="reg-referral-code" class="form-input" placeholder="e.g. WX-A1B2C3" style="text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.06em;" autocomplete="off">
+            <button type="button" id="btn-verify-referral" class="btn btn-outline btn-sm" style="white-space: nowrap;">
+              Verify
+            </button>
           </div>
+          <div id="referral-status-msg" style="font-size: 0.76rem; margin-top: 0.38rem; display: none;"></div>
+        </div>
 
-          <div class="form-group">
-            <label class="form-label" for="reg-phone">Phone Number (with country code)</label>
-            <input type="tel" id="reg-phone" class="form-input" placeholder="+977 9800000000 or +91 9800000000" required autocomplete="tel">
-          </div>
+        <!-- Small Privacy & Policy Consent Checkbox -->
+        <div id="reg-consent-box" style="background: rgba(56, 189, 248, 0.06); border: 1px solid rgba(56, 189, 248, 0.22); border-radius: 10px; padding: 0.65rem 0.8rem; margin-bottom: 1rem;">
+          <label for="reg-privacy-check" style="display: flex; align-items: flex-start; gap: 0.55rem; cursor: pointer; font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; margin: 0;">
+            <input type="checkbox" id="reg-privacy-check" style="margin-top: 0.2rem; width: 15px; height: 15px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;">
+            <span>
+              I am 18+ and I have read and agree to the
+              <button type="button" id="btn-open-privacy-modal" style="background: none; border: none; padding: 0; color: #38bdf8; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: 0.8rem;">Privacy &amp; Policy</button>
+            </span>
+          </label>
+        </div>
 
-          <div class="form-group">
-            <label class="form-label" for="reg-password">Password (min 6 characters)</label>
-            <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required autocomplete="new-password">
-          </div>
+        <!-- Continue with Google Slot + Consent Shield -->
+        <div style="position: relative;">
+          <div id="google-auth-slot"></div>
+          <div id="google-consent-shield" title="Please tick Privacy & Policy above first" style="position: absolute; inset: 0; z-index: 5; cursor: pointer; border-radius: 10px;"></div>
+        </div>
 
-          <div class="form-group">
-            <label class="form-label" for="reg-confirm-password">Confirm Password</label>
-            <input type="password" id="reg-confirm-password" class="form-input" placeholder="••••••••" required autocomplete="new-password">
-          </div>
-
-          <!-- Referral Code Input Field (Optional) -->
-          <div class="form-group" style="position: relative;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.38rem;">
-              <label class="form-label" for="reg-referral-code" style="margin-bottom: 0;">Referral Code (Optional)</label>
-              <span id="ref-bonus-badge" class="badge badge-undetected" style="font-size: 0.68rem;">
-                + Both Get Wallet Bonus
-              </span>
-            </div>
-            <div style="display: flex; gap: 0.5rem;">
-              <input type="text" id="reg-referral-code" class="form-input" placeholder="e.g. WX-A1B2C3" style="text-transform: uppercase; font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.06em;" autocomplete="off">
-              <button type="button" id="btn-verify-referral" class="btn btn-outline btn-sm" style="white-space: nowrap;">
-                Verify
-              </button>
-            </div>
-            <div id="referral-status-msg" style="font-size: 0.76rem; margin-top: 0.38rem; display: none;"></div>
-          </div>
-
-          <div id="captcha-slot"></div>
-
-          <button type="submit" id="btn-register-submit" class="btn btn-primary btn-block btn-lg btn-glow">
-            Create Free Account
-          </button>
-        </form>
-
-        <div id="google-auth-slot"></div>
-
-        <div style="text-align: center; margin-top: 1.5rem; font-size: 0.86rem; color: var(--text-muted);">
+        <div style="text-align: center; margin-top: 1.4rem; font-size: 0.86rem; color: var(--text-muted);">
           Already have an account? <a href="/login.html" style="color: var(--primary); font-weight: 600;">Sign In</a>
         </div>
       </div>
     </div>
   </main>
 
+  <!-- Privacy & Policy Modal -->
+  <div id="wx-privacy-modal" class="wx-modal-backdrop" aria-hidden="true">
+    <div class="wx-modal-box" style="max-width: 520px; width: 94%;">
+      <div class="wx-modal-header">
+        <div class="wx-modal-title" style="display:flex; align-items:center; gap:0.5rem;">
+          <img src="/assets/images/white-x-logo.png" alt="White X" style="width:22px; height:22px; border-radius:6px; object-fit:cover;">
+          <span>White X Store — Privacy &amp; Policy</span>
+        </div>
+        <button type="button" class="wx-modal-close" id="btn-close-privacy-modal" title="Close" aria-label="Close">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.55;">
+        <div style="background: rgba(244, 63, 94, 0.08); border: 1px solid rgba(244, 63, 94, 0.25); border-radius: 10px; padding: 0.7rem 0.9rem; margin-bottom: 0.85rem;">
+          <strong style="color: #fff; display: block; margin-bottom: 0.15rem;">Welcome Back to White X Store (whitexmods.shop)</strong>
+          <span style="font-size: 0.78rem; color: #fda4af;">Read properly before creating an account or purchasing any panel.</span>
+        </div>
+
+        <ol style="margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.48rem; color: var(--text-main);">
+          <li><strong>Age 18+:</strong> You must be 18 years or older to access and use White X Store services.</li>
+          <li><strong>Safe Panels:</strong> We provide safe, tested, and maintained panels for supported games.</li>
+          <li><strong>Always Use a Second Account:</strong> We strongly prefer and recommend using a secondary / alt account.</li>
+          <li><strong>Account Ban Disclaimer:</strong> If your game account gets banned or blacklisted, White X Store is not responsible for that.</li>
+          <li><strong>Test First Plan Rule:</strong> Take a 1-day test or lower plan first to test properly, then upgrade to a higher plan.</li>
+          <li><strong>Non-Refundable Payments:</strong> Once you pay money or top up your wallet, payments are strictly non-refundable.</li>
+          <li><strong>Fake Payments = Ban:</strong> Submitting <strong>3 fake payment proofs</strong> will automatically result in a permanent account ban.</li>
+          <li>
+            <strong>Need Help? Join Official Support:</strong>
+            Contact us anytime on
+            <a id="privacy-discord-link" href="https://discord.gg/Re3PhcbAC6" target="_blank" rel="noopener noreferrer" style="color: #818cf8; font-weight: 700;">Discord</a>
+            or
+            <a id="privacy-whatsapp-link" href="https://wa.me/9779746672469" target="_blank" rel="noopener noreferrer" style="color: #4ade80; font-weight: 700;">WhatsApp Support</a>.
+          </li>
+        </ol>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.65rem; margin-top: 1.15rem;">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-cancel-privacy-modal">Close</button>
+          <button type="button" class="btn btn-primary btn-sm btn-glow" id="btn-agree-privacy-modal">I Read &amp; Agree</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="/assets/js/app.js"></script>
   <script src="/assets/js/3d-scene.js" defer></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      setupCaptcha('captcha-slot');
-
       const urlParams = new URLSearchParams(window.location.search);
       const refParam = urlParams.get('ref') || urlParams.get('referral');
       const refInput = document.getElementById('reg-referral-code');
       const refMsg = document.getElementById('referral-status-msg');
       const refBtn = document.getElementById('btn-verify-referral');
+      const privacyCheck = document.getElementById('reg-privacy-check');
+      const consentBox = document.getElementById('reg-consent-box');
+      const consentShield = document.getElementById('google-consent-shield');
+      const privacyModal = document.getElementById('wx-privacy-modal');
 
-      fetch('/api/settings').then(r => r.json()).then(data => {
-        if (data.settings && data.settings.referral_reward_referee_npr) {
-          const badge = document.getElementById('ref-bonus-badge');
-          if (badge) {
-            badge.textContent = `Both Get NPR ${data.settings.referral_reward_referee_npr} Bonus`;
-          }
+      function syncConsentShield() {
+        if (consentShield && privacyCheck) {
+          consentShield.style.display = privacyCheck.checked ? 'none' : 'block';
         }
-      }).catch(() => {});
+        if (consentBox && privacyCheck && privacyCheck.checked) {
+          consentBox.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+        }
+      }
+
+      function openPrivacyModal() {
+        if (!privacyModal) return;
+        const dcLink = document.getElementById('privacy-discord-link');
+        const waLink = document.getElementById('privacy-whatsapp-link');
+        if (dcLink && typeof Store !== 'undefined' && Array.isArray(Store.socialLinks)) {
+          const dc = Store.socialLinks.find(s => String(s.platform || '').toLowerCase() === 'discord' && s.url);
+          if (dc) dcLink.href = dc.url;
+        }
+        if (waLink && typeof Store !== 'undefined' && Store.siteSettings?.whatsapp_number) {
+          const digits = String(Store.siteSettings.whatsapp_number).replace(/[^0-9]/g, '');
+          if (digits) waLink.href = `https://wa.me/${digits}`;
+        }
+        privacyModal.classList.add('show');
+        privacyModal.setAttribute('aria-hidden', 'false');
+      }
+
+      function closePrivacyModal() {
+        if (!privacyModal) return;
+        privacyModal.classList.remove('show');
+        privacyModal.setAttribute('aria-hidden', 'true');
+      }
+
+      document.getElementById('btn-open-privacy-modal')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openPrivacyModal();
+      });
+      document.getElementById('btn-close-privacy-modal')?.addEventListener('click', closePrivacyModal);
+      document.getElementById('btn-cancel-privacy-modal')?.addEventListener('click', closePrivacyModal);
+      document.getElementById('btn-agree-privacy-modal')?.addEventListener('click', () => {
+        if (privacyCheck) privacyCheck.checked = true;
+        syncConsentShield();
+        closePrivacyModal();
+        showToast('Privacy & Policy accepted. Click Continue with Google!', 'success');
+      });
+      if (privacyModal) {
+        privacyModal.addEventListener('click', (e) => {
+          if (e.target === privacyModal) closePrivacyModal();
+        });
+      }
+
+      if (privacyCheck) {
+        privacyCheck.addEventListener('change', syncConsentShield);
+        syncConsentShield();
+      }
+
+      if (consentShield) {
+        consentShield.addEventListener('click', () => {
+          showToast('Please read and tick the Privacy & Policy checkbox first.', 'warning');
+          if (consentBox) {
+            consentBox.style.borderColor = '#f43f5e';
+            consentBox.style.boxShadow = '0 0 0 2px rgba(244,63,94,0.25)';
+            setTimeout(() => { consentBox.style.boxShadow = ''; }, 1400);
+          }
+          openPrivacyModal();
+        });
+      }
+
+      function applySettingsUi(settingsPayload) {
+        const refBonus = settingsPayload?.settings?.referral_reward_referee_npr;
+        const badge = document.getElementById('ref-bonus-badge');
+        if (refBonus && badge) {
+          badge.textContent = `Both Get NPR ${refBonus} Bonus`;
+        }
+      }
+
+      if (typeof Store !== 'undefined' && Store.siteSettings) {
+        try {
+          const cached = JSON.parse(localStorage.getItem('wx_cache_settings_v1') || 'null');
+          if (cached) applySettingsUi(cached);
+        } catch (e) { }
+      }
+      window.addEventListener('settingsLoaded', (ev) => applySettingsUi(ev.detail));
 
       async function verifyCode(codeVal) {
         if (!codeVal || !codeVal.trim()) {
@@ -135,24 +238,24 @@
         }
         refMsg.style.display = 'block';
         refMsg.style.color = 'var(--text-dim)';
-        refMsg.textContent = 'Verifying referral code...';
+        refMsg.textContent = 'Verifying promo / referral code...';
 
         try {
           const res = await fetch(`/api/referrals/validate?code=${encodeURIComponent(codeVal.trim())}`);
           const data = await res.json();
           if (data.valid) {
             refMsg.style.color = 'var(--accent-emerald)';
-            refMsg.innerHTML = `<strong>Valid code from ${escapeHtml(data.referrer_name)}!</strong> When you buy or claim any product, both wallets unlock <strong>NPR ${data.reward_referee_npr}</strong> bonus.`;
+            refMsg.innerHTML = `<strong>Valid code from ${escapeHtml(data.referrer_name)}!</strong> Both wallets unlock <strong>NPR ${data.reward_referee_npr}</strong> bonus on your first store purchase.`;
           } else if (data.limit_reached) {
             refMsg.style.color = 'var(--danger)';
-            refMsg.innerHTML = `<strong>Monthly Limit Reached:</strong> This referrer reached their monthly quota. You can still register without this code.`;
+            refMsg.innerHTML = `<strong>Monthly Limit Reached:</strong> This referrer reached their monthly quota. You can still continue without this code.`;
           } else {
             refMsg.style.color = 'var(--danger)';
-            refMsg.textContent = data.message || 'Invalid referral code.';
+            refMsg.textContent = data.message || 'Invalid promo / referral code.';
           }
         } catch (e) {
           refMsg.style.color = 'var(--danger)';
-          refMsg.textContent = 'Could not verify referral code right now.';
+          refMsg.textContent = 'Could not verify code right now.';
         }
       }
 
@@ -169,88 +272,11 @@
 
       if (typeof setupGoogleAuth === 'function') {
         setupGoogleAuth('google-auth-slot', {
+          hideDivider: true,
+          requireConsentCheckboxId: 'reg-privacy-check',
           getReferralCode: () => (refInput ? refInput.value.trim().toUpperCase() : '')
         });
       }
-
-      const form = document.getElementById('register-form');
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        if (!Store.isCaptchaPassed) {
-          showToast('Please complete the White X Security verification.', 'warning');
-          return;
-        }
-
-        const name = document.getElementById('reg-name').value.trim();
-        const email = document.getElementById('reg-email').value.trim();
-        const phone = document.getElementById('reg-phone').value.trim();
-        const password = document.getElementById('reg-password').value;
-        const confirmPass = document.getElementById('reg-confirm-password').value;
-        const referralCode = refInput ? refInput.value.trim().toUpperCase() : '';
-        const btn = document.getElementById('btn-register-submit');
-
-        if (password !== confirmPass) {
-          showToast('Passwords do not match.', 'error');
-          return;
-        }
-
-        if (password.length < 6) {
-          showToast('Password must be at least 6 characters long.', 'warning');
-          return;
-        }
-
-        btn.disabled = true;
-        btn.textContent = 'Creating Account...';
-
-        try {
-          const res = await fetch('/api/auth/register', {
-            method: 'POST',
-            credentials: 'include',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              name,
-              email,
-              phone,
-              password,
-              referral_code: referralCode || undefined
-            })
-          });
-
-          const data = await res.json();
-
-          if (!res.ok || !data.success) {
-            showToast(data.message || 'Registration failed.', 'error');
-            btn.disabled = false;
-            btn.textContent = 'Create Free Account';
-            if (data.referral_invalid && refMsg) {
-              refMsg.style.display = 'block';
-              refMsg.style.color = 'var(--danger)';
-              refMsg.textContent = data.message;
-            }
-            return;
-          }
-
-          if (data.token) {
-            localStorage.setItem('wx_token', data.token);
-          }
-
-          if (data.referral_applied) {
-            showToast(`Account created! Buy any store product to unlock your NPR ${data.bonus_amount || 50} referral bonus.`, 'success');
-          } else {
-            showToast('Account registered successfully! Welcome to White X.', 'success');
-          }
-
-          setTimeout(() => {
-            window.location.href = '/dashboard.html';
-          }, 800);
-        } catch (err) {
-          console.error('Registration error:', err);
-          showToast('Server error while registering. Please try again.', 'error');
-          btn.disabled = false;
-          btn.textContent = 'Create Free Account';
-        }
-      });
     });
   </script>
 </body>

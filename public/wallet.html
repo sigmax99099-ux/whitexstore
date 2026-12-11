@@ -477,8 +477,6 @@
                 style="max-height: 150px; max-width: 100%; border-radius: 10px; border: 1px solid var(--bg-card-border);">
             </div>
 
-            <div id="captcha-slot"></div>
-
             <button type="submit" id="btn-topup-submit"
               class="btn btn-primary btn-block btn-lg btn-glow wx-payment-done-btn">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
@@ -628,10 +626,27 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
-      setupCaptcha('captcha-slot');
+      initEvents();
 
-      const userRes = await fetch('/api/auth/me', { credentials: 'include' });
-      const authData = await userRes.json();
+      try {
+        const cachedUserRaw = sessionStorage.getItem('wx_cache_user_v1');
+        if (cachedUserRaw) {
+          const cu = JSON.parse(cachedUserRaw);
+          if (cu && cu.id) {
+            currentUser = cu;
+            updateBalanceCards(cu.wallet_balance);
+          }
+        }
+        const cachedMethodsRaw = localStorage.getItem('wx_cache_wallet_methods_v1');
+        if (cachedMethodsRaw) {
+          applyWalletMethodsPayload(JSON.parse(cachedMethodsRaw));
+        }
+      } catch (e) { }
+
+      const [authData] = await Promise.all([
+        fetch('/api/auth/me', { credentials: 'include' }).then(r => r.json()).catch(() => ({})),
+        loadPaymentMethods()
+      ]);
 
       if (!authData.authenticated || !authData.user) {
         window.location.href = '/login.html?redirect=/wallet.html';
@@ -645,11 +660,9 @@
       if (nameEl) nameEl.textContent = currentUser.name || currentUser.email || 'Member';
 
       updateBalanceCards(currentUser.wallet_balance);
-      await loadPaymentMethods();
       renderCurrencyRateCard();
       updateMinBalanceDisplay();
-      await loadTransactionHistory();
-      initEvents();
+      loadTransactionHistory();
 
       window.addEventListener('settingsLoaded', () => {
         if (typeof Store !== 'undefined' && Store.siteSettings) {
@@ -739,30 +752,38 @@
       if (amtInput) amtInput.min = String(minVal);
     }
 
+    function applyWalletMethodsPayload(data) {
+      if (!data || !data.success || !data.methods) return;
+      paymentMethods = data.methods;
+      if (data.rates) {
+        rates = { ...rates, ...data.rates };
+      }
+      if (data.min_topup_npr !== undefined) {
+        globalMinTopupNpr = parseFloat(data.min_topup_npr) || 200;
+      }
+      if (data.show_currency_rates_card !== undefined) {
+        showCurrencyRatesCard = Boolean(data.show_currency_rates_card);
+      }
+
+      const select = document.getElementById('topup-method');
+      if (select) {
+        select.innerHTML = '<option value="">All Payment Methods (Choose in Next Step)</option>' +
+          paymentMethods.map(m => `<option value="${m.id}">${escapeHtml(m.method_name)} (${m.currency})</option>`).join('');
+      }
+
+      updateBalanceCards(currentUser?.wallet_balance || 0);
+      renderCurrencyRateCard();
+      updateMinBalanceDisplay();
+    }
+
     async function loadPaymentMethods() {
       try {
         const res = await fetch('/api/wallet/methods', { credentials: 'include' });
         const data = await res.json();
 
         if (data.success && data.methods) {
-          paymentMethods = data.methods;
-          if (data.rates) {
-            rates = { ...rates, ...data.rates };
-          }
-          if (data.min_topup_npr !== undefined) {
-            globalMinTopupNpr = parseFloat(data.min_topup_npr) || 200;
-          }
-          if (data.show_currency_rates_card !== undefined) {
-            showCurrencyRatesCard = Boolean(data.show_currency_rates_card);
-          }
-
-          const select = document.getElementById('topup-method');
-          select.innerHTML = '<option value="">All Payment Methods (Choose in Next Step)</option>' +
-            paymentMethods.map(m => `<option value="${m.id}">${escapeHtml(m.method_name)} (${m.currency})</option>`).join('');
-
-          updateBalanceCards(currentUser?.wallet_balance || 0);
-          renderCurrencyRateCard();
-          updateMinBalanceDisplay();
+          applyWalletMethodsPayload(data);
+          try { localStorage.setItem('wx_cache_wallet_methods_v1', JSON.stringify(data)); } catch (e) { }
         }
       } catch (err) {
         console.error('Methods error:', err);
@@ -1335,11 +1356,6 @@
 
     async function handleTopupSubmit(e) {
       e.preventDefault();
-
-      if (!Store.isCaptchaPassed) {
-        showToast('Please complete the White X Security verification.', 'warning');
-        return;
-      }
 
       if (!selectedMethod) {
         showToast('Please select a payment method.', 'warning');

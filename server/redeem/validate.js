@@ -20,11 +20,17 @@ export default async function handler(req, res) {
 
     const cleanCode = String(code).trim().toUpperCase();
 
-    // 1. Fetch code record
+    // 1. Fetch code record with optional target product/plan
     const codeRes = await query(
-      `SELECT id, code, discount_type, discount_value, valid_from, valid_until, max_uses, used_count, status, notes
-       FROM redeem_codes
-       WHERE UPPER(code) = $1
+      `SELECT rc.id, rc.code, rc.discount_type, rc.discount_value, rc.valid_from, rc.valid_until,
+              rc.max_uses, rc.used_count, rc.status, rc.notes,
+              rc.product_id, rc.plan_id, COALESCE(rc.reward_mode, 'discount') as reward_mode,
+              tp.name as target_product_name,
+              tpl.plan_name as target_plan_name, tpl.days as target_plan_days, tpl.duration_type as target_plan_duration_type
+       FROM redeem_codes rc
+       LEFT JOIN products tp ON rc.product_id = tp.id
+       LEFT JOIN plans tpl ON rc.plan_id = tpl.id
+       WHERE UPPER(rc.code) = $1
        LIMIT 1`,
       [cleanCode]
     );
@@ -79,18 +85,42 @@ export default async function handler(req, res) {
 
     const discountType = redeem.discount_type; // 'percent' or 'fixed'
     const discountValue = parseFloat(redeem.discount_value);
+    const isFreePlan = redeem.reward_mode === 'free_plan' || (discountType === 'percent' && discountValue >= 100 && Boolean(redeem.product_id));
 
-    // 5. If product & plan are provided, compute exact cart totals
+    if (redeem.product_id && product_id && parseInt(product_id, 10) !== parseInt(redeem.product_id, 10)) {
+      return res.status(400).json({
+        success: false,
+        valid: false,
+        message: `This redeem code is only valid for "${redeem.target_product_name || 'a specific product'}".`
+      });
+    }
+
+    const reqProductId = product_id ? parseInt(product_id, 10) : (redeem.product_id ? parseInt(redeem.product_id, 10) : null);
+    let effectivePlanId = plan_id ? parseInt(plan_id, 10) : null;
+
+    if (isFreePlan) {
+      effectivePlanId = redeem.plan_id ? parseInt(redeem.plan_id, 10) : effectivePlanId;
+    } else if (redeem.plan_id && plan_id && parseInt(plan_id, 10) !== parseInt(redeem.plan_id, 10)) {
+      return res.status(400).json({
+        success: false,
+        valid: false,
+        message: `This redeem code is only valid for plan "${redeem.target_plan_name || 'assigned plan'}".`
+      });
+    } else if (!effectivePlanId && redeem.plan_id) {
+      effectivePlanId = parseInt(redeem.plan_id, 10);
+    }
+
+    // 5. If product & plan are provided/resolved, compute exact cart totals
     let priceDetails = null;
 
-    if (product_id && plan_id) {
+    if (reqProductId && effectivePlanId) {
       const planRes = await query(
         `SELECT pl.id as plan_id, pl.plan_name, pl.days, pl.duration_type, pl.price_usd, pl.discount_percent,
                 p.id as product_id, p.name as product_name
          FROM plans pl
          JOIN products p ON pl.product_id = p.id
          WHERE pl.id = $1 AND p.id = $2`,
-        [parseInt(plan_id, 10), parseInt(product_id, 10)]
+        [effectivePlanId, reqProductId]
       );
 
       if (planRes.rows.length > 0) {
@@ -103,7 +133,7 @@ export default async function handler(req, res) {
         if (user && user.user_type === 'reseller') {
           const customPriceRes = await query(
             'SELECT custom_price_usd FROM reseller_prices WHERE user_id = $1 AND plan_id = $2',
-            [user.id, plan_id]
+            [user.id, effectivePlanId]
           );
           if (customPriceRes.rows.length > 0) {
             baseUsd = parseFloat(customPriceRes.rows[0].custom_price_usd);
@@ -113,7 +143,7 @@ export default async function handler(req, res) {
         }
 
         baseUsd = parseFloat(baseUsd.toFixed(2));
-        const qty = Math.max(1, Math.min(50, parseInt(req.body?.quantity || '1', 10) || 1));
+        const qty = isFreePlan ? 1 : Math.max(1, Math.min(50, parseInt(req.body?.quantity || '1', 10) || 1));
         const subtotalUsd = parseFloat((baseUsd * qty).toFixed(2));
 
         // Fetch NPR exchange rate
@@ -123,7 +153,9 @@ export default async function handler(req, res) {
         const nprRate = parseFloat(rateRes.rows[0]?.setting_value || '155.00');
 
         let discountUsd = 0;
-        if (discountType === 'percent') {
+        if (isFreePlan) {
+          discountUsd = subtotalUsd;
+        } else if (discountType === 'percent') {
           discountUsd = (subtotalUsd * discountValue) / 100;
         } else {
           discountUsd = discountValue;
@@ -133,14 +165,16 @@ export default async function handler(req, res) {
         discountUsd = Math.min(discountUsd, subtotalUsd);
         discountUsd = parseFloat(discountUsd.toFixed(2));
 
-        const finalPriceUsd = parseFloat(Math.max(0, subtotalUsd - discountUsd).toFixed(2));
+        const finalPriceUsd = isFreePlan ? 0 : parseFloat(Math.max(0, subtotalUsd - discountUsd).toFixed(2));
         const originalPriceNpr = parseFloat((subtotalUsd * nprRate).toFixed(2));
-        const finalPriceNpr = parseFloat((finalPriceUsd * nprRate).toFixed(2));
+        const finalPriceNpr = isFreePlan ? 0 : parseFloat((finalPriceUsd * nprRate).toFixed(2));
         const discountNpr = parseFloat((originalPriceNpr - finalPriceNpr).toFixed(2));
 
         priceDetails = {
           product_name: item.product_name,
           plan_name: item.plan_name,
+          days: item.days,
+          duration_type: item.duration_type,
           quantity: qty,
           original_price_usd: subtotalUsd,
           discount_usd: discountUsd,
@@ -157,9 +191,17 @@ export default async function handler(req, res) {
       success: true,
       valid: true,
       code: redeem.code,
+      reward_mode: isFreePlan ? 'free_plan' : 'discount',
+      is_free_plan: isFreePlan,
+      target_product_id: redeem.product_id ? parseInt(redeem.product_id, 10) : null,
+      target_product_name: redeem.target_product_name || null,
+      granted_plan_id: effectivePlanId,
+      granted_plan_name: priceDetails?.plan_name || redeem.target_plan_name || null,
+      granted_plan_days: priceDetails?.days || redeem.target_plan_days || null,
+      granted_plan_duration_type: priceDetails?.duration_type || redeem.target_plan_duration_type || null,
       discount_type: discountType,
-      discount_value: discountValue,
-      discount_label: discountType === 'percent' ? `${discountValue}% OFF` : `$${discountValue.toFixed(2)} OFF`,
+      discount_value: isFreePlan ? 100 : discountValue,
+      discount_label: isFreePlan ? 'FREE KEY (100% OFF)' : (discountType === 'percent' ? `${discountValue}% OFF` : `$${discountValue.toFixed(2)} OFF`),
       valid_until: redeem.valid_until,
       notes: redeem.notes,
       price_details: priceDetails

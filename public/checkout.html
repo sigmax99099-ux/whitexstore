@@ -212,9 +212,6 @@
           </div>
         </div>
 
-        <!-- White X Security Verification -->
-        <div id="captcha-slot" style="margin-bottom: 0.5rem;"></div>
-
         <!-- Action Button -->
         <div id="checkout-action-area">
           <button id="btn-submit-order" class="btn btn-primary btn-block btn-lg btn-glow">
@@ -309,6 +306,7 @@
       productId = urlParams.get('product_id');
       planId = urlParams.get('plan_id');
       orderQty = Math.max(1, Math.min(50, parseInt(urlParams.get('qty') || '1', 10) || 1));
+      const urlCodeParam = (urlParams.get('code') || urlParams.get('redeem') || '').trim().toUpperCase();
       const qtyEl = document.getElementById('checkout-qty-val');
       if (qtyEl) qtyEl.textContent = String(orderQty);
 
@@ -323,21 +321,21 @@
       if (minusBtn) minusBtn.addEventListener('click', () => setCheckoutQty(orderQty - 1));
       if (plusBtn) plusBtn.addEventListener('click', () => setCheckoutQty(orderQty + 1));
 
-      const userRes = await fetch('/api/auth/me', { credentials: 'include' });
-      const authData = await userRes.json();
+      try {
+        const cachedUserRaw = sessionStorage.getItem('wx_cache_user_v1');
+        if (cachedUserRaw) {
+          const cu = JSON.parse(cachedUserRaw);
+          if (cu && cu.id) {
+            Store.user = cu;
+          }
+        }
+        const cachedProdRaw = sessionStorage.getItem(`wx_cache_prod_${productId}`);
+        if (cachedProdRaw) {
+          applyCheckoutProductPayload(JSON.parse(cachedProdRaw));
+        }
+      } catch (e) { }
 
-      if (!authData.authenticated || !authData.user) {
-        document.getElementById('auth-warning').style.display = 'block';
-        document.getElementById('checkout-action-area').style.display = 'none';
-        document.getElementById('btn-login-redirect').href = `/login.html?redirect=${encodeURIComponent(window.location.href)}`;
-      } else {
-        Store.user = authData.user;
-      }
-
-      await loadOrderDetails();
       initRedeemCodeHandlers();
-      setupCaptcha('captcha-slot');
-
       document.getElementById('btn-submit-order').addEventListener('click', submitOrder);
       document.getElementById('btn-copy-key').addEventListener('click', () => {
         if (deliveredKeysList.length > 1) {
@@ -346,7 +344,75 @@
           copyToClipboard(deliveredKey, 'License key copied!');
         }
       });
+
+      const [authData] = await Promise.all([
+        fetch('/api/auth/me', { credentials: 'include' }).then(r => r.json()).catch(() => ({})),
+        loadOrderDetails()
+      ]);
+
+      if (!authData.authenticated || !authData.user) {
+        document.getElementById('auth-warning').style.display = 'block';
+        document.getElementById('checkout-action-area').style.display = 'none';
+        document.getElementById('btn-login-redirect').href = `/login.html?redirect=${encodeURIComponent(window.location.href)}`;
+      } else {
+        Store.user = authData.user;
+        updateBalanceCheck();
+      }
+
+      if (urlCodeParam) {
+        const redeemInp = document.getElementById('input-redeem-code');
+        if (redeemInp) {
+          redeemInp.value = urlCodeParam;
+          await applyRedeemCode();
+        }
+      }
     });
+
+    function applyCheckoutProductPayload(data) {
+      if (!data || !data.success || !data.product) return false;
+      productData = data.product;
+      planData = (data.plans || []).find(p => p.id === parseInt(planId, 10)) || (data.plans || [])[0];
+      if (!planData) return false;
+
+      document.getElementById('item-image').src = productData.image;
+      document.getElementById('item-name').textContent = productData.name;
+      document.getElementById('item-category').textContent = productData.category;
+      const durCount = parseInt(planData.days, 10) || 1;
+      const isHours = (planData.duration_type || '').toLowerCase() === 'hours' || (planData.duration_type || '').toLowerCase() === 'hour';
+      const durationText = isHours
+        ? `${durCount} Hour${durCount === 1 ? '' : 's'}`
+        : `${durCount} Day${durCount === 1 ? '' : 's'}`;
+      document.getElementById('item-plan').textContent = `${planData.plan_name} (${durationText})`;
+
+      nprExchangeRate = data.rates?.NPR || 155.00;
+      if (String(productData.fulfillment_mode || '').toLowerCase() === 'bulk_keys' && typeof data.available_stock === 'number' && data.available_stock > 0) {
+        maxOrderQty = Math.min(50, data.available_stock);
+        if (orderQty > maxOrderQty) orderQty = maxOrderQty;
+      } else {
+        maxOrderQty = 50;
+      }
+      const qtyEl = document.getElementById('checkout-qty-val');
+      if (qtyEl) qtyEl.textContent = String(orderQty);
+
+      originalPlanPriceUsd = parseFloat(planData.original_price_usd || planData.price_usd || planData.final_price_usd);
+      basePlanPriceUsd = parseFloat(planData.final_price_usd);
+      planDiscountPercent = parseFloat(planData.discount_percent || 0);
+
+      originalPlanPriceNpr = parseFloat((originalPlanPriceUsd * nprExchangeRate).toFixed(2));
+      basePlanPriceNpr = parseFloat((basePlanPriceUsd * nprExchangeRate).toFixed(2));
+      requiredNpr = basePlanPriceNpr;
+
+      updateOrderPricingDisplay();
+
+      if (productData.is_in_stock === false) {
+        const btn = document.getElementById('btn-submit-order');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Product Out of Stock';
+        }
+      }
+      return true;
+    }
 
     async function loadOrderDetails() {
       try {
@@ -358,52 +424,11 @@
           return;
         }
 
-        productData = data.product;
-        planData = (data.plans || []).find(p => p.id === parseInt(planId, 10));
-
-        if (!planData) {
+        if (!applyCheckoutProductPayload(data)) {
           showToast('Plan not found.', 'error');
           return;
         }
-
-        document.getElementById('item-image').src = productData.image;
-        document.getElementById('item-name').textContent = productData.name;
-        document.getElementById('item-category').textContent = productData.category;
-        const durCount = parseInt(planData.days, 10) || 1;
-        const isHours = (planData.duration_type || '').toLowerCase() === 'hours' || (planData.duration_type || '').toLowerCase() === 'hour';
-        const durationText = isHours
-          ? `${durCount} Hour${durCount === 1 ? '' : 's'}`
-          : `${durCount} Day${durCount === 1 ? '' : 's'}`;
-        document.getElementById('item-plan').textContent = `${planData.plan_name} (${durationText})`;
-
-        nprExchangeRate = data.rates?.NPR || 155.00;
-        if (String(productData.fulfillment_mode || '').toLowerCase() === 'bulk_keys' && typeof data.available_stock === 'number' && data.available_stock > 0) {
-          maxOrderQty = Math.min(50, data.available_stock);
-          if (orderQty > maxOrderQty) orderQty = maxOrderQty;
-        } else {
-          maxOrderQty = 50;
-        }
-        const qtyEl = document.getElementById('checkout-qty-val');
-        if (qtyEl) qtyEl.textContent = String(orderQty);
-
-        originalPlanPriceUsd = parseFloat(planData.original_price_usd || planData.price_usd || planData.final_price_usd);
-        basePlanPriceUsd = parseFloat(planData.final_price_usd);
-        planDiscountPercent = parseFloat(planData.discount_percent || 0);
-
-        originalPlanPriceNpr = parseFloat((originalPlanPriceUsd * nprExchangeRate).toFixed(2));
-        basePlanPriceNpr = parseFloat((basePlanPriceUsd * nprExchangeRate).toFixed(2));
-        requiredNpr = basePlanPriceNpr;
-
-        updateOrderPricingDisplay();
-
-        if (productData.is_in_stock === false) {
-          const btn = document.getElementById('btn-submit-order');
-          if (btn) {
-            btn.disabled = true;
-            btn.textContent = 'Product Out of Stock';
-          }
-          showToast('Notice: This product is currently marked out of stock.', 'warning');
-        }
+        try { sessionStorage.setItem(`wx_cache_prod_${productId}`, JSON.stringify(data)); } catch (e) { }
       } catch (err) {
         console.error('Checkout load error:', err);
       }
@@ -415,6 +440,23 @@
       document.getElementById('user-balance-npr').textContent = `NPR ${userBalance.toLocaleString()}`;
 
       const badgeEl = document.getElementById('balance-badge');
+      const submitBtn = document.getElementById('btn-submit-order');
+      const isFreeClaim = Boolean(appliedDiscountData && appliedDiscountData.is_free_plan);
+
+      if (isFreeClaim) {
+        badgeEl.innerHTML = `<span class="badge badge-undetected">FREE KEY UNLOCKED</span>`;
+        document.getElementById('checkout-action-area').style.display = 'block';
+        document.getElementById('insufficient-funds-area').style.display = 'none';
+        if (submitBtn && productData?.is_in_stock !== false) {
+          submitBtn.textContent = 'Claim Free Key Now';
+        }
+        return;
+      }
+
+      if (submitBtn && productData?.is_in_stock !== false) {
+        submitBtn.textContent = 'Confirm & Pay with Wallet';
+      }
+
       if (userBalance >= requiredNpr) {
         badgeEl.innerHTML = `<span class="badge badge-undetected">Balance Sufficient</span>`;
         document.getElementById('checkout-action-area').style.display = 'block';
@@ -493,6 +535,26 @@
 
         appliedCouponCode = data.code;
         appliedDiscountData = data;
+
+        if (data.is_free_plan) {
+          orderQty = 1;
+          const qtyEl = document.getElementById('checkout-qty-val');
+          if (qtyEl) qtyEl.textContent = '1';
+          if (data.granted_plan_id) {
+            planId = String(data.granted_plan_id);
+          }
+          if (data.price_details) {
+            const pd = data.price_details;
+            basePlanPriceUsd = parseFloat(pd.original_price_usd || basePlanPriceUsd);
+            originalPlanPriceUsd = basePlanPriceUsd;
+            planDiscountPercent = 0;
+            const durCount = parseInt(pd.days, 10) || 1;
+            const isHours = (pd.duration_type || '').toLowerCase() === 'hours' || (pd.duration_type || '').toLowerCase() === 'hour';
+            const durText = isHours ? `${durCount} Hour${durCount === 1 ? '' : 's'}` : `${durCount} Day${durCount === 1 ? '' : 's'}`;
+            document.getElementById('item-plan').textContent = `${pd.plan_name} (${durText}) · Redeem Key`;
+          }
+        }
+
         updateOrderPricingDisplay();
 
         document.getElementById('redeem-input-area').style.display = 'none';
@@ -503,11 +565,18 @@
 
         const expiryDate = new Date(data.valid_until);
         const formattedExpiry = expiryDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-        document.getElementById('applied-expiry-text').textContent = `Discount active! Valid until ${formattedExpiry}.`;
+        document.getElementById('applied-expiry-text').textContent = data.is_free_plan
+          ? `100% Free Key unlocked for ${data.granted_plan_name || 'assigned plan'}! Valid until ${formattedExpiry}.`
+          : `Discount active! Valid until ${formattedExpiry}.`;
 
         const details = data.price_details;
         const discountUsd = details ? details.discount_usd : (data.discount_type === 'percent' ? (basePlanPriceUsd * data.discount_value / 100) : data.discount_value);
-        showToast(`Redeem code "${data.code}" applied! Saved $${discountUsd.toFixed(2)}.`, 'success');
+        showToast(
+          data.is_free_plan
+            ? `Redeem code "${data.code}" verified! Free key unlocked — click Claim Free Key Now.`
+            : `Redeem code "${data.code}" applied! Saved $${discountUsd.toFixed(2)}.`,
+          'success'
+        );
       } catch (err) {
         console.error('Redeem validate error:', err);
         errorEl.textContent = 'Server error verifying redeem code.';
@@ -553,13 +622,19 @@
       let finalNpr = subtotalBaseNpr;
 
       if (appliedDiscountData) {
-        if (appliedDiscountData.discount_type === 'percent') {
-          couponSavingsUsd = parseFloat(((subtotalBaseUsd * appliedDiscountData.discount_value) / 100).toFixed(2));
+        if (appliedDiscountData.is_free_plan) {
+          couponSavingsUsd = subtotalBaseUsd;
+          finalUsd = 0;
+          finalNpr = 0;
         } else {
-          couponSavingsUsd = Math.min(parseFloat(appliedDiscountData.discount_value || 0), subtotalBaseUsd);
+          if (appliedDiscountData.discount_type === 'percent') {
+            couponSavingsUsd = parseFloat(((subtotalBaseUsd * appliedDiscountData.discount_value) / 100).toFixed(2));
+          } else {
+            couponSavingsUsd = Math.min(parseFloat(appliedDiscountData.discount_value || 0), subtotalBaseUsd);
+          }
+          finalUsd = parseFloat(Math.max(0, subtotalBaseUsd - couponSavingsUsd).toFixed(2));
+          finalNpr = parseFloat((finalUsd * nprExchangeRate).toFixed(2));
         }
-        finalUsd = parseFloat(Math.max(0, subtotalBaseUsd - couponSavingsUsd).toFixed(2));
-        finalNpr = parseFloat((finalUsd * nprExchangeRate).toFixed(2));
       }
 
       requiredNpr = finalNpr;
@@ -621,11 +696,6 @@
     }
 
     async function submitOrder() {
-      if (!Store.isCaptchaPassed) {
-        showToast('Please complete the White X Security verification first.', 'warning');
-        return;
-      }
-
       if (productData && productData.is_in_stock === false) {
         showToast('This product is currently out of stock.', 'error');
         return;
@@ -633,7 +703,7 @@
 
       const btn = document.getElementById('btn-submit-order');
       btn.disabled = true;
-      btn.textContent = 'Processing Transaction...';
+      btn.textContent = (appliedDiscountData && appliedDiscountData.is_free_plan) ? 'Generating Free Key...' : 'Processing Transaction...';
 
       try {
         const payload = {

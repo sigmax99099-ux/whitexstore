@@ -1,6 +1,12 @@
 import { query } from '../lib/db.js';
 
 let _lastGoodSettingsPayload = null;
+let _settingsCache = { payload: null, ts: 0 };
+const SETTINGS_CACHE_TTL_MS = 20000;
+
+export function invalidateSettingsCache() {
+  _settingsCache = { payload: null, ts: 0 };
+}
 
 async function fetchSettingsAndSocialRows() {
   return Promise.all([
@@ -19,6 +25,13 @@ async function fetchSettingsAndSocialRows() {
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
+  }
+
+  if (_settingsCache.payload && Date.now() - _settingsCache.ts < SETTINGS_CACHE_TTL_MS) {
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
+    }
+    return res.status(200).json(_settingsCache.payload);
   }
 
   try {
@@ -103,7 +116,7 @@ export default async function handler(req, res) {
     );
 
     if (typeof res.setHeader === 'function') {
-      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
     }
 
     const payload = {
@@ -127,6 +140,7 @@ export default async function handler(req, res) {
       maintenance
     };
     _lastGoodSettingsPayload = payload;
+    _settingsCache = { payload, ts: Date.now() };
     return res.status(200).json(payload);
   } catch (err) {
     console.error('Settings public fetch error:', err);

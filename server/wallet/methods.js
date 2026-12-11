@@ -1,9 +1,19 @@
 import { query } from '../../lib/db.js';
 import { buildCompactImageUrl } from '../../lib/image-serve.js';
 
+let _methodsCache = { payload: null, ts: 0 };
+const METHODS_CACHE_TTL_MS = 20000;
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
+  }
+
+  if (_methodsCache.payload && Date.now() - _methodsCache.ts < METHODS_CACHE_TTL_MS) {
+    if (typeof res.setHeader === 'function') {
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
+    }
+    return res.status(200).json(_methodsCache.payload);
   }
 
   try {
@@ -28,10 +38,10 @@ export default async function handler(req, res) {
     });
 
     if (typeof res.setHeader === 'function') {
-      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
     }
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       methods: (methodsRes.rows || []).map(m => {
         const { ext_qr, qr_hash, ext_logo, logo_hash, ...rest } = m;
@@ -50,7 +60,9 @@ export default async function handler(req, res) {
       },
       min_topup_npr: parseFloat(settingsMap.min_topup_npr || '200'),
       show_currency_rates_card: settingsMap.show_currency_rates_card !== 'false'
-    });
+    };
+    _methodsCache = { payload, ts: Date.now() };
+    return res.status(200).json(payload);
   } catch (err) {
     console.error('Wallet methods error:', err);
     return res.status(200).json({

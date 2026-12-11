@@ -2,6 +2,9 @@ import { query } from '../../lib/db.js';
 import { ensureProductCascadeSchema } from '../../lib/schema-migration.js';
 import { buildCompactImageUrl } from '../../lib/image-serve.js';
 
+const _productsListCache = new Map();
+const PRODUCTS_CACHE_TTL_MS = 20000;
+
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return res.status(405).json({ success: false, message: 'Method not allowed' });
@@ -9,6 +12,14 @@ export default async function handler(req, res) {
 
   try {
     const { cat, featured } = req.query || {};
+    const cacheKey = `${cat || ''}|${featured || ''}`;
+    const cachedEntry = _productsListCache.get(cacheKey);
+    if (cachedEntry && Date.now() - cachedEntry.ts < PRODUCTS_CACHE_TTL_MS) {
+      if (typeof res.setHeader === 'function') {
+        res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
+      }
+      return res.status(200).json(cachedEntry.payload);
+    }
 
     let sql = `
       SELECT 
@@ -60,8 +71,11 @@ export default async function handler(req, res) {
 
     sql += ` GROUP BY p.id ORDER BY p.sort_order ASC, p.id ASC`;
 
-    const [productsRes, settingsRes] = await Promise.all([
+    const [productsRes, plansRes, settingsRes] = await Promise.all([
       query(sql, params),
+      query(
+        'SELECT id, product_id, plan_name, duration_type, days, price_usd, discount_percent FROM plans ORDER BY price_usd ASC'
+      ).catch(() => ({ rows: [] })),
       query(
         "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'site_notice', 'whatsapp_number')"
       )
@@ -79,11 +93,32 @@ export default async function handler(req, res) {
       NPR_INR: parseFloat(settingsMap.npr_inr_rate || '1.60')
     };
 
+    const plansByProduct = {};
+    (plansRes?.rows || []).forEach(plan => {
+      const basePrice = parseFloat(plan.price_usd);
+      const discount = parseFloat(plan.discount_percent) || 0;
+      const finalPrice = basePrice * (1 - discount / 100);
+      if (!plansByProduct[plan.product_id]) plansByProduct[plan.product_id] = [];
+      plansByProduct[plan.product_id].push({
+        id: plan.id,
+        product_id: plan.product_id,
+        plan_name: plan.plan_name,
+        duration_type: plan.duration_type,
+        days: plan.days,
+        original_price_usd: basePrice.toFixed(2),
+        discount_percent: discount,
+        final_price_usd: parseFloat(finalPrice.toFixed(2)),
+        original_price_npr: (basePrice * rates.NPR).toFixed(2),
+        price_npr: (finalPrice * rates.NPR).toFixed(2),
+        price_inr: (finalPrice * rates.INR).toFixed(2)
+      });
+    });
+
     if (typeof res.setHeader === 'function') {
-      res.setHeader('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+      res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
     }
 
-    return res.status(200).json({
+    const payload = {
       success: true,
       rates,
       site_notice: settingsMap.site_notice || '',
@@ -99,10 +134,13 @@ export default async function handler(req, res) {
           max_discount_percent: parseFloat(prod.max_discount_percent || 0),
           is_in_stock: prod.is_in_stock !== false,
           is_maintenance: prod.is_maintenance === true,
-          features_list: prod.features ? prod.features.split('\n').map(f => f.trim()).filter(Boolean) : []
+          features_list: prod.features ? prod.features.split('\n').map(f => f.trim()).filter(Boolean) : [],
+          plans: plansByProduct[prod.id] || []
         };
       })
-    });
+    };
+    _productsListCache.set(cacheKey, { payload, ts: Date.now() });
+    return res.status(200).json(payload);
   } catch (err) {
     console.error('Products list error:', err);
     // Graceful fallback to guarantee 100% storefront uptime
