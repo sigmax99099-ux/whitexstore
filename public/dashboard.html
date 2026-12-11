@@ -1023,6 +1023,22 @@
       initDashHashRouting();
     });
 
+    function copyDashKey(btnEl, keyStr) {
+      if (!keyStr) return;
+      copyToClipboard(keyStr, 'License key copied!');
+      if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = 'Copied!';
+        btnEl.style.color = 'var(--accent-emerald)';
+        btnEl.style.borderColor = 'rgba(16,185,129,0.5)';
+        setTimeout(() => {
+          btnEl.textContent = prev || 'Copy';
+          btnEl.style.color = 'var(--accent-cyan)';
+          btnEl.style.borderColor = 'rgba(34,211,238,0.45)';
+        }, 1400);
+      }
+    }
+
     function renderUserInfo(user) {
       window.currentDashUser = user;
       const userNameEl = document.getElementById('dash-user-name');
@@ -1383,9 +1399,9 @@
                 ${timerWidget}
                 <div style="margin: 0.85rem 0;">
                   <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-cyan); font-weight: 700; margin-bottom: 0.3rem;">LICENSE KEY${o.license_keys.length > 1 ? ` (1/${o.license_keys.length})` : ''}</div>
-                  <div class="license-key-pill" style="width: 100%; justify-content: space-between; cursor: pointer;" onclick="copyToClipboard('${escapeHtml(o.license_keys[0])}')">
+                  <div class="license-key-pill" style="width: 100%; justify-content: space-between; align-items: center; gap: 0.5rem; cursor: pointer;" title="Click key to copy" onclick="copyDashKey(this.querySelector('.dash-copy-btn'), '${escapeHtml(o.license_keys[0])}')">
                     <span style="font-family: var(--font-mono); font-size: 0.88rem; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(o.license_keys[0])}</span>
-                    <span style="font-size: 0.72rem; color: var(--primary);">COPY</span>
+                    <button type="button" class="btn btn-outline btn-sm dash-copy-btn" onclick="event.stopPropagation(); copyDashKey(this, '${escapeHtml(o.license_keys[0])}')" style="flex-shrink:0; font-size:0.72rem; padding:0.25rem 0.65rem; border-color:rgba(34,211,238,0.45); color:var(--accent-cyan); font-weight:700;">Copy</button>
                   </div>
                 </div>
                 ${o.license_keys.length > 1 ? `
@@ -1393,9 +1409,9 @@
                     <summary style="cursor: pointer; color: var(--accent-cyan); font-size: 0.8rem;">+ ${o.license_keys.length - 1} more key(s)</summary>
                     <div style="margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.35rem;">
                       ${o.license_keys.slice(1).map(k => `
-                        <div class="license-key-pill" style="cursor: pointer; width:100%; justify-content:space-between;" onclick="copyToClipboard('${escapeHtml(k)}')">
-                          <span style="font-family: var(--font-mono); font-size: 0.84rem;">${escapeHtml(k)}</span>
-                          <span style="font-size: 0.7rem; color: var(--primary);">COPY</span>
+                        <div class="license-key-pill" style="cursor: pointer; width:100%; justify-content:space-between; align-items:center; gap:0.5rem;" title="Click key to copy" onclick="copyDashKey(this.querySelector('.dash-copy-btn'), '${escapeHtml(k)}')">
+                          <span style="font-family: var(--font-mono); font-size: 0.84rem; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(k)}</span>
+                          <button type="button" class="btn btn-outline btn-sm dash-copy-btn" onclick="event.stopPropagation(); copyDashKey(this, '${escapeHtml(k)}')" style="flex-shrink:0; font-size:0.7rem; padding:0.2rem 0.55rem; border-color:rgba(34,211,238,0.45); color:var(--accent-cyan); font-weight:700;">Copy</button>
                         </div>
                       `).join('')}
                     </div>

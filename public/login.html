@@ -82,6 +82,9 @@
         </form>
 
         <div id="google-auth-slot"></div>
+        <div style="text-align:center; font-size:0.74rem; color:var(--text-dim); margin-top:0.65rem; line-height:1.45;">
+          Existing clients can sign in with their old Gmail &amp; password above, or click <strong>Continue with Google</strong> using the same Gmail.
+        </div>
 
         <div style="text-align: center; margin-top: 1.5rem; font-size: 0.86rem; color: var(--text-muted);">
           Don't have an account? <a href="/register.html" style="color: var(--primary); font-weight: 600;">Create
@@ -96,7 +99,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       setupCaptcha('captcha-slot');
-      if (typeof setupGoogleAuth === 'function') setupGoogleAuth('google-auth-slot');
+      if (typeof setupGoogleAuth === 'function') setupGoogleAuth('google-auth-slot', { animated: true });
 
       const form = document.getElementById('login-form');
       form.addEventListener('submit', async (e) => {

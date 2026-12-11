@@ -243,9 +243,17 @@
         </p>
 
         <div id="delivered-keys-wrap" style="margin: 1.25rem 0;">
-          <div class="license-key-pill" id="delivered-key-text" style="font-size: 1.15rem; padding: 0.85rem 1.4rem;">
-            WHITEX-XXXX-XXXX-XXXX
+          <div id="delivered-key-pill" class="license-key-pill"
+            style="width:100%; justify-content:space-between; align-items:center; gap:0.75rem; font-size: 1.05rem; padding: 0.7rem 0.9rem; cursor: pointer;"
+            title="Click key to copy">
+            <span id="delivered-key-text" style="font-family:var(--font-mono); overflow:hidden; text-overflow:ellipsis; flex:1; text-align:left; word-break:break-all;">WHITEX-XXXX-XXXX-XXXX</span>
+            <button type="button" id="btn-copy-primary-inline" class="btn btn-outline btn-sm"
+              style="flex-shrink:0; display:inline-flex; align-items:center; gap:0.35rem; border-color:rgba(34,211,238,0.45); color:var(--accent-cyan); font-weight:700; padding:0.38rem 0.75rem;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>Copy</span>
+            </button>
           </div>
+          <div style="font-size:0.72rem; color:var(--text-dim); margin-top:0.35rem;">Tip: Tap directly on the license key or click Copy</div>
           <div id="delivered-extra-keys"
             style="margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;"></div>
         </div>
@@ -743,15 +751,62 @@
 
         if (allKeys.length > 0) {
           deliveredKey = allKeys[0];
-          document.getElementById('delivered-key-text').textContent = allKeys[0];
+          const primaryTextEl = document.getElementById('delivered-key-text');
+          const primaryPillEl = document.getElementById('delivered-key-pill');
+          const primaryCopyBtn = document.getElementById('btn-copy-primary-inline');
+          if (primaryTextEl) primaryTextEl.textContent = allKeys[0];
+
+          const flashCopyBtn = (btnEl, keyStr, label = 'License key copied!') => {
+            if (!keyStr) return;
+            copyToClipboard(keyStr, label);
+            if (btnEl) {
+              const prevHtml = btnEl.innerHTML;
+              btnEl.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span>Copied!</span>';
+              btnEl.style.color = 'var(--accent-emerald)';
+              btnEl.style.borderColor = 'rgba(16,185,129,0.5)';
+              setTimeout(() => {
+                btnEl.innerHTML = prevHtml;
+                btnEl.style.color = 'var(--accent-cyan)';
+                btnEl.style.borderColor = 'rgba(34,211,238,0.45)';
+              }, 1400);
+            }
+          };
+
+          if (primaryPillEl) {
+            primaryPillEl.onclick = () => flashCopyBtn(primaryCopyBtn, deliveredKey, 'License key copied!');
+          }
+          if (primaryCopyBtn) {
+            primaryCopyBtn.onclick = (ev) => {
+              ev.stopPropagation();
+              flashCopyBtn(primaryCopyBtn, deliveredKey, 'License key copied!');
+            };
+          }
+
           const extraWrap = document.getElementById('delivered-extra-keys');
           if (extraWrap && allKeys.length > 1) {
             extraWrap.innerHTML = allKeys.slice(1).map((k, idx) => `
-              <div class="license-key-pill" style="justify-content:space-between; cursor:pointer; font-size:0.95rem; padding:0.65rem 1.1rem;" onclick="copyToClipboard('${escapeHtml(k)}', 'Copied key #${idx + 2}!')">
-                <span>${escapeHtml(k)}</span>
-                <span style="font-size:0.72rem; color:var(--accent-cyan);">COPY #${idx + 2}</span>
+              <div class="license-key-pill wx-extra-key-row" data-key="${escapeHtml(k)}" data-idx="${idx + 2}"
+                style="justify-content:space-between; align-items:center; gap:0.6rem; cursor:pointer; font-size:0.92rem; padding:0.55rem 0.9rem;">
+                <span style="font-family:var(--font-mono); overflow:hidden; text-overflow:ellipsis; text-align:left; word-break:break-all;">${escapeHtml(k)}</span>
+                <button type="button" class="btn btn-outline btn-sm wx-extra-copy-btn"
+                  style="flex-shrink:0; display:inline-flex; align-items:center; gap:0.3rem; border-color:rgba(34,211,238,0.45); color:var(--accent-cyan); font-weight:700; padding:0.28rem 0.65rem;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span>Copy #${idx + 2}</span>
+                </button>
               </div>
             `).join('');
+            extraWrap.querySelectorAll('.wx-extra-key-row').forEach(row => {
+              const keyVal = row.getAttribute('data-key');
+              const kIdx = row.getAttribute('data-idx');
+              const cBtn = row.querySelector('.wx-extra-copy-btn');
+              row.onclick = () => flashCopyBtn(cBtn, keyVal, `Copied key #${kIdx}!`);
+              if (cBtn) {
+                cBtn.onclick = (ev) => {
+                  ev.stopPropagation();
+                  flashCopyBtn(cBtn, keyVal, `Copied key #${kIdx}!`);
+                };
+              }
+            });
             document.getElementById('btn-copy-key').textContent = `Copy All ${allKeys.length} Keys`;
           }
           const createdIso = data.delivered_at || new Date().toISOString();
@@ -763,6 +818,8 @@
           }
         } else {
           document.getElementById('delivered-key-text').textContent = 'Key dispatched to your dashboard';
+          const primaryCopyBtn = document.getElementById('btn-copy-primary-inline');
+          if (primaryCopyBtn) primaryCopyBtn.style.display = 'none';
           document.getElementById('btn-copy-key').style.display = 'none';
         }
 

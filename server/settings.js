@@ -11,7 +11,7 @@ export function invalidateSettingsCache() {
 async function fetchSettingsAndSocialRows() {
   return Promise.all([
     query(
-      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key', 'turnstile_entry_gate', 'google_auth_enabled', 'google_client_id')"
+      "SELECT setting_key, setting_value FROM settings WHERE setting_key IN ('whatsapp_number', 'npr_usd_rate', 'inr_usd_rate', 'npr_inr_rate', 'show_currency_rates_card', 'min_topup_npr', 'site_notice', 'hero_banners_config', 'referral_reward_referrer_npr', 'referral_reward_referee_npr', 'referral_monthly_limit', 'referral_system_enabled', 'maintenance_mode', 'maintenance_title', 'maintenance_message', 'maintenance_eta', 'maintenance_discord', 'maintenance_until', 'turnstile_enabled', 'turnstile_site_key', 'turnstile_entry_gate', 'google_auth_enabled', 'google_client_id', 'announcement_popup_enabled', 'announcement_popup_badge', 'announcement_popup_title', 'announcement_popup_message', 'announcement_popup_btn_text', 'announcement_popup_btn_url')"
     ),
     query(
       `SELECT id, platform, title, url, icon, badge, sort_order
@@ -66,7 +66,13 @@ export default async function handler(req, res) {
       turnstile_site_key: '',
       turnstile_entry_gate: 'false',
       google_auth_enabled: 'false',
-      google_client_id: ''
+      google_client_id: '',
+      announcement_popup_enabled: 'false',
+      announcement_popup_badge: 'ANNOUNCEMENT',
+      announcement_popup_title: '',
+      announcement_popup_message: '',
+      announcement_popup_btn_text: '',
+      announcement_popup_btn_url: ''
     };
 
     settingsRes.rows.forEach(r => {
@@ -115,6 +121,15 @@ export default async function handler(req, res) {
       googleClientId
     );
 
+    const announcement_popup = {
+      enabled: settings.announcement_popup_enabled === 'true',
+      badge: settings.announcement_popup_badge || 'ANNOUNCEMENT',
+      title: settings.announcement_popup_title || '',
+      message: settings.announcement_popup_message || '',
+      btn_text: settings.announcement_popup_btn_text || '',
+      btn_url: settings.announcement_popup_btn_url || ''
+    };
+
     if (typeof res.setHeader === 'function') {
       res.setHeader('Cache-Control', 'public, max-age=15, s-maxage=120, stale-while-revalidate=600');
     }
@@ -133,6 +148,7 @@ export default async function handler(req, res) {
         enabled: googleAuthEnabled,
         client_id: googleAuthEnabled ? googleClientId : ''
       },
+      announcement_popup,
       whatsapp_number: settings.whatsapp_number,
       site_notice: settings.site_notice,
       social_links: socialLinks,
@@ -184,6 +200,14 @@ export default async function handler(req, res) {
       google_auth: {
         enabled: Boolean(process.env.GOOGLE_CLIENT_ID),
         client_id: String(process.env.GOOGLE_CLIENT_ID || '').trim()
+      },
+      announcement_popup: {
+        enabled: false,
+        badge: 'ANNOUNCEMENT',
+        title: '',
+        message: '',
+        btn_text: '',
+        btn_url: ''
       },
       whatsapp_number: '+9779746672469',
       site_notice: '⚡ Instant 24/7 Automated Key Delivery Active. 100% Undetected on Latest Game Patches.',

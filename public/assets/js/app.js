@@ -77,7 +77,8 @@ const Store = {
     site_notice: '',
     min_topup_npr: 200,
     show_currency_rates_card: true
-  }
+  },
+  announcementPopup: null
 };
 
 // Apply initial theme immediately before DOM to avoid flicker
@@ -416,6 +417,12 @@ function applySettingsPayload(data) {
       Object.entries(window._wxGoogleAuthRegistry).forEach(([cid, opts]) => {
         setupGoogleAuth(cid, opts);
       });
+    }
+  }
+  if (data.announcement_popup) {
+    Store.announcementPopup = data.announcement_popup;
+    if (typeof maybeShowAnnouncementPopup === 'function') {
+      maybeShowAnnouncementPopup(data.announcement_popup);
     }
   }
   window.dispatchEvent(new CustomEvent('settingsLoaded', { detail: data }));
@@ -2752,6 +2759,96 @@ function renderSkeletonCardsHtml(count = 4) {
 }
 window.renderSkeletonCardsHtml = renderSkeletonCardsHtml;
 
+function pickTop3CardPlans(p) {
+  const rawPlans = Array.isArray(p?.plans) ? p.plans : [];
+  if (rawPlans.length === 0) {
+    return [
+      { label: '1 Day', usd: p?.lowest_price_usd || null },
+      { label: '7 Days', usd: null },
+      { label: '30 Days', usd: null }
+    ];
+  }
+
+  const isHourPlan = (pl) => {
+    const dt = String(pl.duration_type || '').toLowerCase();
+    const nm = String(pl.plan_name || '').toLowerCase();
+    return dt.includes('hour') || /\b\d*\s*(hour|hr|hrs)\b/i.test(nm);
+  };
+  const is1HourPlan = (pl) => {
+    if (!isHourPlan(pl)) return false;
+    const d = parseInt(pl.days, 10);
+    return d === 1 || /\b1\s*(hour|hr)\b/i.test(String(pl.plan_name || ''));
+  };
+  const is1DayPlan = (pl) => {
+    if (isHourPlan(pl)) return false;
+    const d = parseInt(pl.days, 10);
+    return d === 1 || /\b1\s*day\b/i.test(String(pl.plan_name || ''));
+  };
+  const is7DayPlan = (pl) => {
+    if (isHourPlan(pl)) return false;
+    const d = parseInt(pl.days, 10);
+    return d === 7 || /\b7\s*days?\b/i.test(String(pl.plan_name || ''));
+  };
+  const is30DayPlan = (pl) => {
+    if (isHourPlan(pl)) return false;
+    const d = parseInt(pl.days, 10);
+    return d === 30 || /\b30\s*days?\b/i.test(String(pl.plan_name || ''));
+  };
+
+  const chosen = [];
+  const usedIds = new Set();
+  const addSlot = (pl) => {
+    if (!pl || usedIds.has(pl.id)) return false;
+    usedIds.add(pl.id);
+    chosen.push(pl);
+    return true;
+  };
+
+  // Slot 1: 1 Hour (or any hour plan) -> fallback to 1 Day if no hour plan exists
+  const slot1 = rawPlans.find(is1HourPlan) || rawPlans.find(isHourPlan) || rawPlans.find(is1DayPlan);
+  addSlot(slot1);
+
+  // Slot 2: 7 Days
+  const slot2 = rawPlans.find(pl => !usedIds.has(pl.id) && is7DayPlan(pl));
+  addSlot(slot2);
+
+  // Slot 3: 30 Days
+  const slot3 = rawPlans.find(pl => !usedIds.has(pl.id) && is30DayPlan(pl));
+  addSlot(slot3);
+
+  // Fill any missing slots up to 3 max in ascending price/days order
+  if (chosen.length < 3) {
+    const remaining = rawPlans.filter(pl => !usedIds.has(pl.id));
+    for (const pl of remaining) {
+      if (chosen.length >= 3) break;
+      addSlot(pl);
+    }
+  }
+
+  return chosen.slice(0, 3).map(pl => {
+    const dCount = parseInt(pl.days, 10) || 1;
+    let label = '';
+    if (isHourPlan(pl)) {
+      label = `${dCount} Hr${dCount === 1 ? '' : 's'}`;
+    } else if (pl.plan_name) {
+      label = String(pl.plan_name)
+        .replace(/\bAccess\b/gi, '')
+        .replace(/\bPass\b/gi, '')
+        .replace(/\bKey\b/gi, '')
+        .replace(/\bVIP\b/gi, '')
+        .trim();
+    } else {
+      label = `${dCount} Day${dCount === 1 ? '' : 's'}`;
+    }
+    const priceUsd = pl.final_price_usd !== undefined ? parseFloat(pl.final_price_usd) : (pl.price_usd !== undefined ? parseFloat(pl.price_usd) : null);
+    return {
+      label: label || `${dCount}D`,
+      usd: priceUsd !== null && !isNaN(priceUsd) ? priceUsd.toFixed(2) : null
+    };
+  });
+}
+window.pickTop3CardPlans = pickTop3CardPlans;
+
 function render7SProductCardHtml(p, index = 0) {
   const pName = p.name || 'Game Software';
   const pCat = p.category || 'PC PANEL';
@@ -2764,84 +2861,83 @@ function render7SProductCardHtml(p, index = 0) {
   const isOutOfStock = p.is_in_stock === false || (p.available_keys_count === 0 && (p.total_plans > 0) && p.is_in_stock !== true);
   const stockText = isMaintenance ? 'MAINTENANCE' : (isOutOfStock ? 'OUT OF STOCK' : 'IN STOCK');
   const proof = getProductSocialProof(p);
+  const scorePct = Math.min(99, Math.max(92, Math.round((parseFloat(proof.rating) || 4.9) * 20)));
+  const r = 14;
+  const circ = 2 * Math.PI * r;
+  const dashOffset = circ - (scorePct / 100) * circ;
 
-  let durationList = [];
-  if (Array.isArray(p.plans) && p.plans.length > 0) {
-    durationList = p.plans.map(pl => {
-      if (pl.plan_name) return pl.plan_name;
-      const c = parseInt(pl.days, 10) || 1;
-      const isHours = (pl.duration_type || '').toLowerCase() === 'hours' || (pl.duration_type || '').toLowerCase() === 'hour';
-      return isHours ? `${c} Hour${c === 1 ? '' : 's'}` : `${c} Day${c === 1 ? '' : 's'}`;
-    });
-  } else if (Array.isArray(p.plan_names) && p.plan_names.length > 0) {
-    durationList = p.plan_names;
-  } else {
-    durationList = ['1 Day', '7 Days', '30 Days', 'Lifetime'];
-  }
-
-  const durationChips = `
-    <div class="card-duration-row">
-      ${durationList.slice(0, 4).map(d => `
-        <span class="duration-chip"><span class="chip-dot"></span>${escapeHtml(d.replace(' Access', '').replace(' Pass', '').replace(' Key', '').replace(' VIP', ''))}</span>
+  const top3Plans = pickTop3CardPlans(p);
+  const plansGridHtml = `
+    <div class="wx-beam-plans-grid" onclick="window.location.href='/product.html?id=${p.id}'">
+      ${top3Plans.map(pl => `
+        <div class="wx-beam-plan-chip">
+          <span class="wx-beam-plan-dur">${escapeHtml(pl.label)}</span>
+          ${pl.usd !== null ? `<span class="wx-beam-plan-price" data-usd-price="${pl.usd}">${formatPrice(pl.usd)}</span>` : '<span class="wx-beam-plan-price">Instant</span>'}
+        </div>
       `).join('')}
     </div>
   `;
 
   return `
-    <article class="card product-card wx-prism-card ${isMaintenance ? 'is-maintenance' : ''}" id="product-${p.id}">
-      <div class="card-cover-wrap" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">
-        <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" decoding="async" loading="${index < 4 ? 'eager' : 'lazy'}" fetchpriority="${index < 4 ? 'high' : 'low'}" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
-        <div class="card-cover-scrim"></div>
-        ${isMaintenance ? `
-          <div class="wx-maint-overlay" aria-label="Product In Maintenance">
-            <div class="wx-maint-pill">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-              <span>IN MAINTENANCE</span>
+    <article class="card product-card wx-prism-card wx-beam-card ${isMaintenance ? 'is-maintenance' : ''}" id="product-${p.id}">
+      <div class="wx-beam-rotor" aria-hidden="true"></div>
+      <div class="wx-beam-inner">
+        <div class="card-cover-wrap" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">
+          <img src="${imgUrl}" alt="${escapeHtml(pName)}" class="card-cover-img" decoding="async" loading="${index < 4 ? 'eager' : 'lazy'}" fetchpriority="${index < 4 ? 'high' : 'low'}" onerror="this.onerror=null; this.src='/assets/images/store-hero-clean.png';">
+          <div class="card-cover-scrim"></div>
+          ${isMaintenance ? `
+            <div class="wx-maint-overlay" aria-label="Product In Maintenance">
+              <div class="wx-maint-pill">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                <span>IN MAINTENANCE</span>
+              </div>
             </div>
+          ` : ''}
+          ${hasDiscount && !isMaintenance ? `<span class="card-discount-pill">-${Math.round(maxDiscount)}% OFF</span>` : ''}
+          <span class="stock-pill ${isMaintenance ? 'in-maintenance' : (isOutOfStock ? 'out-of-stock' : '')}">
+            <span class="stock-dot"></span>
+            <span>${stockText}</span>
+          </span>
+          <div class="wx-score-ring" title="${proof.rating} / 5.0 · ${proof.purchasesCompact} orders">
+            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="${r}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2.8"/>
+              <circle cx="18" cy="18" r="${r}" fill="none" stroke="#00f0ff" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}"/>
+            </svg>
+            <span class="wx-score-ring-val">${scorePct}</span>
           </div>
-        ` : ''}
-        ${hasDiscount && !isMaintenance ? `<span class="card-discount-pill">-${Math.round(maxDiscount)}% OFF</span>` : ''}
-        <span class="stock-pill ${isMaintenance ? 'in-maintenance' : (isOutOfStock ? 'out-of-stock' : '')}">
-          <span class="stock-dot"></span>
-          <span>${stockText}</span>
-        </span>
-        <div class="card-cover-meta">
-          <span class="card-cat-tag cat-glow" title="Category">${getCategorySvg(pCat)} <span>${escapeHtml(pCat)}</span></span>
-          <span class="card-rating-chip" title="${proof.reviewsCompact} verified reviews">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            <span>${proof.rating}</span>
-          </span>
-        </div>
-      </div>
-
-      <div class="card-body">
-        <div class="card-head-row">
-          <h3 class="card-title" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">${escapeHtml(pName)}</h3>
-          <span class="card-sales-pill">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>${proof.purchasesCompact}</span>
-          </span>
         </div>
 
-        ${durationChips}
+        <div class="card-body">
+          <span class="wx-cat-neon-glow" title="${escapeHtml(pCat)}">${getCategorySvg(pCat)} <span>${escapeHtml(pCat)}</span></span>
 
-        <div class="card-dock">
-          <div class="card-price-stack">
-            <span class="price-box-label">STARTING AT</span>
-            <div class="price-box-val">
-              <span class="price-amount" data-usd-price="${lowestPriceUsd}">${formatPrice(lowestPriceUsd)}</span>
-              ${hasDiscount ? `<span class="price-orig-amount" data-usd-price="${origPriceUsd}">${formatPrice(origPriceUsd)}</span>` : ''}
-            </div>
+          <div class="wx-beam-title-row">
+            <h3 class="card-title" onclick="window.location.href='/product.html?id=${p.id}'" title="View ${escapeHtml(pName)}">${escapeHtml(pName)}</h3>
+            <span class="card-sales-pill">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span>${proof.purchasesCompact}</span>
+            </span>
           </div>
 
-          <div class="card-actions-row">
-            <a href="/product.html?id=${p.id}" class="card-details-btn" title="View Specifications" aria-label="View ${escapeHtml(pName)} details">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            </a>
-            <a href="/product.html?id=${p.id}" class="card-buy-btn ${isMaintenance ? 'is-maintenance-btn' : (isOutOfStock ? 'is-disabled' : '')}" title="${isMaintenance ? 'Currently In Maintenance' : (isOutOfStock ? 'Currently Out of Stock' : 'Purchase Key')}">
-              <span>${isMaintenance ? 'Maintenance' : (isOutOfStock ? 'Out of Stock' : 'Buy Key')}</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-            </a>
+          ${plansGridHtml}
+
+          <div class="card-dock">
+            <div class="card-price-stack">
+              <span class="price-box-label">STARTING AT</span>
+              <div class="price-box-val">
+                <span class="price-amount" data-usd-price="${lowestPriceUsd}">${formatPrice(lowestPriceUsd)}</span>
+                ${hasDiscount ? `<span class="price-orig-amount" data-usd-price="${origPriceUsd}">${formatPrice(origPriceUsd)}</span>` : ''}
+              </div>
+            </div>
+
+            <div class="card-actions-row">
+              <a href="/product.html?id=${p.id}" class="card-details-btn" title="View Specifications" aria-label="View ${escapeHtml(pName)} details">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              </a>
+              <a href="/product.html?id=${p.id}" class="card-buy-btn ${isMaintenance ? 'is-maintenance-btn' : (isOutOfStock ? 'is-disabled' : '')}" title="${isMaintenance ? 'Currently In Maintenance' : (isOutOfStock ? 'Currently Out of Stock' : 'Buy Key')}">
+                <span>${isMaintenance ? 'Maintenance' : (isOutOfStock ? 'Out of Stock' : 'Buy Key')}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -3102,6 +3198,70 @@ function setupGoogleAuth(containerId, options = {}) {
   }
 
   const showDivider = !options.hideDivider;
+  const isAnimated = Boolean(options.animated);
+  if (isAnimated && !document.getElementById('wx-google-auth-styles')) {
+    const st = document.createElement('style');
+    st.id = 'wx-google-auth-styles';
+    st.textContent = `
+      @keyframes wxGoogleGlow {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      @keyframes wxGooglePulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0.22), 0 10px 26px rgba(2,6,23,0.45); }
+        50% { box-shadow: 0 0 0 4px rgba(56,189,248,0.12), 0 12px 30px rgba(244,63,94,0.22); }
+      }
+      .wx-google-animated-shell {
+        position: relative;
+        padding: 1.5px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #38bdf8, #8b5cf6, #f43f5e, #34d399, #38bdf8);
+        background-size: 240% 240%;
+        animation: wxGoogleGlow 5s ease infinite, wxGooglePulse 3s ease-in-out infinite;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .wx-google-animated-shell:hover {
+        transform: translateY(-2px) scale(1.01);
+      }
+      .wx-google-animated-inner {
+        border-radius: 14.5px;
+        background: rgba(10, 15, 29, 0.96);
+        padding: 0.75rem 0.85rem 0.85rem;
+      }
+      [data-theme="light"] .wx-google-animated-inner {
+        background: #ffffff;
+      }
+      .wx-google-pill-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #94a3b8;
+        margin-bottom: 0.55rem;
+      }
+      .wx-google-pill-tag {
+        color: #38bdf8;
+        background: rgba(56,189,248,0.12);
+        border: 1px solid rgba(56,189,248,0.28);
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 0.66rem;
+        letter-spacing: 0.04em;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  const buttonMarkup = `
+    <div id="${containerId}-gis-target" style="display:${enabled ? 'flex' : 'none'}; justify-content:center; width:100%; min-height:44px;"></div>
+    <button type="button" id="${containerId}-fallback-btn" class="btn btn-outline btn-block" style="display:${enabled ? 'none' : 'flex'}; align-items:center; justify-content:center; gap:0.65rem; min-height:44px; border-color:var(--bg-card-border); background:rgba(255,255,255,0.03); font-weight:600;">
+      ${googleSvg}
+      <span>Continue with Google</span>
+    </button>
+  `;
+
   container.innerHTML = `
     ${showDivider ? `
     <div style="display:flex; align-items:center; gap:0.75rem; margin:1.15rem 0 0.95rem;">
@@ -3109,11 +3269,17 @@ function setupGoogleAuth(containerId, options = {}) {
       <span style="font-size:0.72rem; font-weight:700; color:var(--text-dim); letter-spacing:0.08em; text-transform:uppercase;">OR</span>
       <div style="flex:1; height:1px; background:var(--bg-card-border);"></div>
     </div>` : ''}
-    <div id="${containerId}-gis-target" style="display:${enabled ? 'flex' : 'none'}; justify-content:center; width:100%; min-height:44px;"></div>
-    <button type="button" id="${containerId}-fallback-btn" class="btn btn-outline btn-block" style="display:${enabled ? 'none' : 'flex'}; align-items:center; justify-content:center; gap:0.65rem; min-height:44px; border-color:var(--bg-card-border); background:rgba(255,255,255,0.03); font-weight:600;">
-      ${googleSvg}
-      <span>Continue with Google</span>
-    </button>
+    ${isAnimated ? `
+      <div class="wx-google-animated-shell">
+        <div class="wx-google-animated-inner">
+          <div class="wx-google-pill-head">
+            <span>Fast 1-Click Sign-In</span>
+            <span class="wx-google-pill-tag">GOOGLE AUTH</span>
+          </div>
+          ${buttonMarkup}
+        </div>
+      </div>
+    ` : buttonMarkup}
   `;
 
   const fallbackBtn = document.getElementById(`${containerId}-fallback-btn`);
@@ -3204,6 +3370,90 @@ function setupGoogleAuth(containerId, options = {}) {
     });
 }
 window.setupGoogleAuth = setupGoogleAuth;
+
+/* ==============================================================
+   ADMIN-CONTROLLED STOREFRONT ANNOUNCEMENT POPUP MODAL
+   ============================================================== */
+function maybeShowAnnouncementPopup(cfg) {
+  const path = (window.location.pathname || '/').toLowerCase();
+  if (path.includes('admin') || path.includes('/white') || path.includes('login') || path.includes('register')) {
+    return;
+  }
+
+  const existing = document.getElementById('wx-announcement-popup-modal');
+  if (!cfg || !cfg.enabled || (!cfg.title && !cfg.message)) {
+    if (existing) existing.remove();
+    return;
+  }
+
+  const dismissKey = `${cfg.title || ''}|${cfg.message || ''}|${cfg.btn_url || ''}`;
+  try {
+    if (sessionStorage.getItem('wx_ann_dismissed') === dismissKey) return;
+  } catch (e) { }
+
+  // Wait until Cloudflare Entry Gate closes so popups never overlap
+  if (document.getElementById('wx-cf-entry-gate')) {
+    if (!window._wxAnnWaitTimer) {
+      window._wxAnnWaitTimer = setInterval(() => {
+        if (!document.getElementById('wx-cf-entry-gate')) {
+          clearInterval(window._wxAnnWaitTimer);
+          window._wxAnnWaitTimer = null;
+          maybeShowAnnouncementPopup(Store.announcementPopup);
+        }
+      }, 250);
+    }
+    return;
+  }
+
+  if (existing) return;
+
+  const modal = document.createElement('div');
+  modal.id = 'wx-announcement-popup-modal';
+  modal.className = 'wx-modal-backdrop show';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.style.zIndex = '99990';
+
+  const safeMsgHtml = escapeHtml(cfg.message || '').replace(/\n/g, '<br>');
+  const hasCta = Boolean(cfg.btn_text && cfg.btn_url);
+
+  modal.innerHTML = `
+    <div class="wx-modal-box" style="max-width: 450px; width: 92%; border: 1px solid rgba(56,189,248,0.35); box-shadow: 0 24px 64px rgba(2,6,23,0.75), 0 0 36px rgba(244,63,94,0.22); overflow: hidden; padding: 0;">
+      <div style="height: 3px; background: linear-gradient(90deg, #00f0ff, #f43f5e, #8b5cf6);"></div>
+      <div style="padding: 1.35rem 1.4rem;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem;">
+          <div style="display: flex; align-items: center; gap: 0.55rem;">
+            <img src="/assets/images/white-x-logo.png" alt="White X" style="width: 26px; height: 26px; border-radius: 7px; object-fit: cover;">
+            <span class="badge badge-undetected" style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em;">${escapeHtml(cfg.badge || 'ANNOUNCEMENT')}</span>
+          </div>
+          <button type="button" id="wx-ann-close-x" class="wx-modal-close" aria-label="Close announcement">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        ${cfg.title ? `<h3 style="margin: 0 0 0.55rem; font-size: 1.2rem; font-weight: 800; color: var(--text-main);">${escapeHtml(cfg.title)}</h3>` : ''}
+        ${safeMsgHtml ? `<p style="margin: 0 0 1.2rem; font-size: 0.88rem; line-height: 1.58; color: var(--text-muted);">${safeMsgHtml}</p>` : ''}
+        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap;">
+          ${hasCta ? `<a href="${escapeHtml(cfg.btn_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="border-color: rgba(56,189,248,0.45); color: #38bdf8;">${escapeHtml(cfg.btn_text)}</a>` : ''}
+          <button type="button" id="wx-ann-ok-btn" class="btn btn-primary btn-sm btn-glow">Got It</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const closePopup = () => {
+    try { sessionStorage.setItem('wx_ann_dismissed', dismissKey); } catch (e) { }
+    modal.remove();
+  };
+
+  document.getElementById('wx-ann-close-x')?.addEventListener('click', closePopup);
+  document.getElementById('wx-ann-ok-btn')?.addEventListener('click', closePopup);
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closePopup();
+  });
+}
+window.maybeShowAnnouncementPopup = maybeShowAnnouncementPopup;
 
 
 
