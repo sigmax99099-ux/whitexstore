@@ -37,25 +37,6 @@ export default async function handler(req, res) {
       [cleanUser]
     );
 
-    // Self-healing: If no admin exists in the DB, or if 'admin' / 'admin123456' is used for the default account
-    if (adminRes.rows.length === 0 && cleanUser.toLowerCase() === 'admin' && cleanPass === 'admin123456') {
-      try {
-        const defaultHash = await hashPassword('admin123456');
-        const ins = await query(
-          `INSERT INTO admins (username, password_hash)
-           VALUES ('admin', $1)
-           ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash
-           RETURNING id, username, password_hash`,
-          [defaultHash]
-        );
-        if (ins.rows.length > 0) {
-          adminRes = ins;
-        }
-      } catch (seedErr) {
-        console.warn('[Admin Login] Auto-seed note:', seedErr.message);
-      }
-    }
-
     if (adminRes.rows.length === 0) {
       const ip = getClientIp(req);
       const failCheck = await recordFailedAuthPersistent(`${ip}_${cleanUser}`);
@@ -69,19 +50,8 @@ export default async function handler(req, res) {
       });
     }
 
-    let admin = adminRes.rows[0];
-    let isMatch = await comparePassword(cleanPass, admin.password_hash);
-
-    // If default credentials are used but DB had an invalid/old hash, repair it
-    if (!isMatch && cleanUser.toLowerCase() === 'admin' && cleanPass === 'admin123456') {
-      try {
-        const defaultHash = await hashPassword('admin123456');
-        await query('UPDATE admins SET password_hash = $1 WHERE id = $2', [defaultHash, admin.id]);
-        isMatch = true;
-      } catch (updErr) {
-        console.warn('[Admin Login] Hash repair note:', updErr.message);
-      }
-    }
+    const admin = adminRes.rows[0];
+    const isMatch = await comparePassword(cleanPass, admin.password_hash);
 
     if (!isMatch) {
       const ip = getClientIp(req);

@@ -46,11 +46,11 @@ export default async function handler(req, res) {
     // Hash new password
     const newHash = await hashPassword(String(new_password));
 
-    // Update user's password
-    await query('UPDATE users SET password_hash = $1 WHERE email = $2', [newHash, cleanEmail]);
+    // Update user's password (case-insensitive email match)
+    await query('UPDATE users SET password_hash = $1 WHERE LOWER(TRIM(email)) = $2', [newHash, cleanEmail]);
 
-    // Mark token as used
-    await query("UPDATE password_resets SET status = 'used' WHERE id = $1", [resetRecord.id]);
+    // Mark token and any older pending tokens for this email as used
+    await query("UPDATE password_resets SET status = 'used' WHERE id = $1 OR (LOWER(TRIM(email)) = $2 AND status = 'pending')", [resetRecord.id, cleanEmail]);
 
     return res.status(200).json({
       success: true,

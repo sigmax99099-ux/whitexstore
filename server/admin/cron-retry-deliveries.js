@@ -2,12 +2,12 @@ import { getAuthAdmin } from '../../lib/auth.js';
 import { retryPendingDeliveries } from '../../services/delivery.js';
 
 export default async function handler(req, res) {
-  // Verify cron secret for Vercel Cron
+  // Verify cron secret for Vercel Cron or authenticated Admin session
   const cronSecret = req.headers['x-vercel-cron-secret'] || req.query.secret;
-  const expectedSecret = process.env.CRON_SECRET;
-  
-  if (expectedSecret && cronSecret !== expectedSecret) {
-    // Also allow admin auth as fallback
+  const expectedSecret = String(process.env.CRON_SECRET || '').trim();
+  const hasValidCronSecret = Boolean(expectedSecret && cronSecret && cronSecret === expectedSecret);
+
+  if (!hasValidCronSecret) {
     const admin = await getAuthAdmin(req);
     if (!admin) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });

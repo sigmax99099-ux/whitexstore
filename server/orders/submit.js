@@ -39,6 +39,8 @@ export default async function handler(req, res) {
   const client = await getClient();
 
   try {
+    try { await client.query('BEGIN'); } catch (e) { /* mock: no-op */ }
+
     let effectivePlanId = parseInt(plan_id, 10);
     let orderQty = requestedQty;
     let appliedCoupon = null;
@@ -56,32 +58,38 @@ export default async function handler(req, res) {
          LEFT JOIN products tp ON rc.product_id = tp.id
          LEFT JOIN plans tpl ON rc.plan_id = tpl.id
          WHERE UPPER(rc.code) = $1
-         LIMIT 1`,
+         LIMIT 1
+         FOR UPDATE OF rc`,
         [cleanCoupon]
       );
 
       if (couponRes.rows.length === 0) {
+        try { await client.query('ROLLBACK'); } catch (e) {}
         client.release && client.release();
         return res.status(400).json({ success: false, message: `Invalid redeem code "${cleanCoupon}".` });
       }
 
       const coupon = couponRes.rows[0];
       if (coupon.status !== 'active') {
+        try { await client.query('ROLLBACK'); } catch (e) {}
         client.release && client.release();
         return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" is inactive or disabled.` });
       }
       if (new Date(coupon.valid_until) <= new Date()) {
+        try { await client.query('ROLLBACK'); } catch (e) {}
         client.release && client.release();
         return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" has expired.` });
       }
       const maxU = parseInt(coupon.max_uses, 10);
       const usedC = parseInt(coupon.used_count, 10);
       if (maxU > 0 && usedC >= maxU) {
+        try { await client.query('ROLLBACK'); } catch (e) {}
         client.release && client.release();
         return res.status(400).json({ success: false, message: `Redeem code "${cleanCoupon}" has reached maximum usage limit.` });
       }
 
       if (coupon.product_id && parseInt(product_id, 10) !== parseInt(coupon.product_id, 10)) {
+        try { await client.query('ROLLBACK'); } catch (e) {}
         client.release && client.release();
         return res.status(400).json({
           success: false,
@@ -94,6 +102,7 @@ export default async function handler(req, res) {
         if (coupon.plan_id) effectivePlanId = parseInt(coupon.plan_id, 10);
         orderQty = 1;
       } else if (coupon.plan_id && parseInt(plan_id, 10) !== parseInt(coupon.plan_id, 10)) {
+        try { await client.query('ROLLBACK'); } catch (e) {}
         client.release && client.release();
         return res.status(400).json({
           success: false,
@@ -203,10 +212,7 @@ export default async function handler(req, res) {
 
     const finalPriceNpr = isFreePlan ? 0 : parseFloat((finalPriceUsd * nprRate).toFixed(2));
 
-    // 4. BEGIN TRANSACTION
-    try { await client.query('BEGIN'); } catch(e) { /* mock: no-op */ }
-
-    // Lock user row for update and check balance in NPR
+    // 4. Lock user row for update inside active transaction and check balance in NPR
     const lockUserRes = await client.query(
       'SELECT id, wallet_balance, status FROM users WHERE id = $1 FOR UPDATE',
       [user.id]
@@ -291,12 +297,17 @@ export default async function handler(req, res) {
       ]
     );
 
-    // Increment redeem code usage count
+    // Atomically increment redeem code usage count inside transaction
     if (appliedCoupon) {
-      await client.query(
-        'UPDATE redeem_codes SET used_count = used_count + 1, updated_at = NOW() WHERE id = $1',
+      const couponUpd = await client.query(
+        'UPDATE redeem_codes SET used_count = used_count + 1, updated_at = NOW() WHERE id = $1 AND (max_uses = 0 OR used_count < max_uses) RETURNING id',
         [appliedCoupon.id]
       );
+      if (couponUpd.rows.length === 0) {
+        try { await client.query('ROLLBACK'); } catch (e) {}
+        client.release && client.release();
+        return res.status(400).json({ success: false, message: `Redeem code "${appliedCoupon.code}" has reached maximum usage limit.` });
+      }
     }
 
     // Commit wallet deduction and order creation

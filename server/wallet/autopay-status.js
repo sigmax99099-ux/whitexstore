@@ -74,7 +74,9 @@ export default async function handler(req, res) {
         const creditResult = await creditWalletTransactionIfPending({
           txId: tx.id,
           paymentMethod: cloudRes.data.payment_method || '',
-          cloudRefId: cloudRes.data.ref_id || ''
+          cloudRefId: cloudRes.data.ref_id || '',
+          paidAmount: cloudRes.data.amount,
+          paidCurrency: cloudRes.data.currency
         });
 
         if (creditResult.found && (creditResult.credited || creditResult.alreadyApproved)) {

@@ -251,12 +251,26 @@ function rejectRateLimited(res, rateCheck, maxRequests) {
 }
 
 export default async function handler(req, res) {
-  // 1. CORS & Response helper headers
-  const origin = req.headers.origin || '*';
-  res.setHeader('Access-Control-Allow-Origin', origin);
+  // 1. CORS & Response helper headers (strict origin allowlist)
+  const reqOrigin = String(req.headers.origin || '').trim();
+  const allowedOrigins = new Set([
+    'https://whitexmods.shop',
+    'https://www.whitexmods.shop',
+    'https://whitexsttore.vercel.app'
+  ]);
+  if (process.env.SITE_URL) {
+    allowedOrigins.add(String(process.env.SITE_URL).replace(/\/+$/, ''));
+  }
+  const isLocalDevOrigin = process.env.NODE_ENV !== 'production'
+    && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(reqOrigin);
+
+  if (reqOrigin && (allowedOrigins.has(reqOrigin) || isLocalDevOrigin)) {
+    res.setHeader('Access-Control-Allow-Origin', reqOrigin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Cookie, X-API-Key, x-api-key');
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, Cookie, X-API-Key, x-api-key, X-WX-Verify, x-wx-verify');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();

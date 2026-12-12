@@ -33,11 +33,16 @@ export default async function handler(req, res) {
       autopayRef: orderRef,
       paymentMethod: payload.payment_method || '',
       cloudRefId: payload.ref_id || '',
-      sender: payload.sender || ''
+      sender: payload.sender || '',
+      paidAmount: payload.amount,
+      paidCurrency: payload.currency
     });
 
     if (!result.found) {
       return res.status(404).json({ success: false, message: 'Wallet transaction not found for order_ref' });
+    }
+    if (result.amountMismatch) {
+      return res.status(400).json({ success: false, message: 'Paid amount or currency does not match pending transaction' });
     }
 
     return res.status(200).json({

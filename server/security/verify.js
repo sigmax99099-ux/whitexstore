@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { query } from '../../lib/db.js';
 import { getClientIp } from '../../lib/auth.js';
@@ -15,7 +16,14 @@ import { getClientIp } from '../../lib/auth.js';
  *   Returns: { success: true, verified: boolean, turnstile_enabled: boolean }
  */
 
-const VERIFY_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key_white_x_store_2025_secure';
+const BASE_SECRET = String(process.env.JWT_SECRET || '').trim();
+if (process.env.NODE_ENV === 'production' && !BASE_SECRET) {
+  throw new Error('[Security] JWT_SECRET must be set in production.');
+}
+const VERIFY_SECRET = crypto
+  .createHash('sha256')
+  .update(`${BASE_SECRET || 'dev_only_jwt_secret_white_x_store_local'}:wx_verify_scope`)
+  .digest('hex');
 const TOKEN_TTL_MS = 5 * 60 * 1000;
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 

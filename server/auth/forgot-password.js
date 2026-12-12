@@ -28,24 +28,24 @@ export default async function handler(req, res) {
     }
 
     const cleanEmail = String(email).trim().toLowerCase();
+    const genericMsg = 'If an account exists with this email, a reset token has been dispatched. Contact store support or check your dispatch channel.';
 
     // Check if user exists
-    const userRes = await query('SELECT id, name FROM users WHERE email = $1 LIMIT 1', [cleanEmail]);
+    const userRes = await query('SELECT id, name FROM users WHERE LOWER(TRIM(email)) = $1 LIMIT 1', [cleanEmail]);
     if (userRes.rows.length === 0) {
-      // Don't leak if account exists or not
       return res.status(200).json({
         success: true,
-        message: 'If an account exists with this email, a reset token has been dispatched.'
+        message: genericMsg
       });
     }
 
-    // Generate 8-character uppercase token (hex converted to uppercase)
-    const token = crypto.randomBytes(4).toString('hex').toUpperCase();
+    // Generate high-entropy 32-character uppercase token (128-bit)
+    const token = crypto.randomBytes(16).toString('hex').toUpperCase();
 
-    // Insert into password_resets table (expires in 24 hours)
+    // Insert into password_resets table (expires in 1 hour)
     await query(
       `INSERT INTO password_resets (email, token, status, expires_at)
-       VALUES ($1, $2, 'pending', NOW() + INTERVAL '24 hours')`,
+       VALUES ($1, $2, 'pending', NOW() + INTERVAL '1 hour')`,
       [cleanEmail, token]
     );
 
@@ -57,9 +57,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       success: true,
-      message: 'Password reset token generated and sent to admin dispatch. Check with store support or input the token on the reset page.',
-      // Token returned for immediate ease of use or dev testing
-      resetToken: process.env.NODE_ENV !== 'production' ? token : undefined
+      message: genericMsg
     });
   } catch (err) {
     console.error('Forgot password error:', err);

@@ -82,7 +82,9 @@ export default async function handler(req, res) {
     const nprRate = parseFloat(rateRes.rows[0]?.setting_value || '134.50');
     const totalNpr = parseFloat((totalUsd * nprRate).toFixed(2));
 
-    // 4. Check Reseller Wallet Balance
+    // 4. Begin DB Transaction BEFORE locking wallet row
+    try { await client.query('BEGIN'); } catch (e) { }
+
     const balanceRes = await client.query(
       `SELECT wallet_balance FROM users WHERE id = $1 FOR UPDATE`,
       [user.id]
@@ -90,6 +92,7 @@ export default async function handler(req, res) {
     const currentBalance = parseFloat(balanceRes.rows[0]?.wallet_balance || 0);
 
     if (currentBalance < totalNpr) {
+      try { await client.query('ROLLBACK'); } catch (e) { }
       client.release && client.release();
 
       await logResellerApiCall({
@@ -115,15 +118,21 @@ export default async function handler(req, res) {
       });
     }
 
-    // 5. Begin DB Transaction
-    try { await client.query('BEGIN'); } catch (e) { }
-
-    // Deduct wallet balance
-    const newBalance = parseFloat((currentBalance - totalNpr).toFixed(2));
-    await client.query(
-      'UPDATE users SET wallet_balance = $1 WHERE id = $2',
-      [newBalance, user.id]
+    // 5. Atomic wallet balance deduction
+    const deductRes = await client.query(
+      'UPDATE users SET wallet_balance = wallet_balance - $1 WHERE id = $2 AND wallet_balance >= $1 RETURNING wallet_balance',
+      [totalNpr, user.id]
     );
+    if (deductRes.rows.length === 0) {
+      try { await client.query('ROLLBACK'); } catch (e) { }
+      client.release && client.release();
+      return res.status(400).json({
+        success: false,
+        insufficient_funds: true,
+        error: 'Insufficient wallet balance.'
+      });
+    }
+    const newBalance = parseFloat(deductRes.rows[0].wallet_balance || 0);
 
     // Create Order with status 'approved'
     const orderCode = 'WX-API-' + crypto.randomBytes(4).toString('hex').toUpperCase();

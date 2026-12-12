@@ -23,13 +23,14 @@ export default async function handler(req, res) {
   try {
     try { await client.query('BEGIN'); } catch(e) {}
 
-    // 1. Fetch transaction
+    // 1. Fetch & lock transaction row to prevent double-approval race conditions
     const txRes = await client.query(
       `SELECT wt.id, wt.user_id, wt.amount, wt.currency, wt.status,
               u.name as user_name, u.email as user_email
        FROM wallet_transactions wt
        JOIN users u ON wt.user_id = u.id
-       WHERE wt.id = $1`,
+       WHERE wt.id = $1
+       FOR UPDATE OF wt`,
       [transaction_id]
     );
 
@@ -79,16 +80,21 @@ export default async function handler(req, res) {
 
     creditNpr = parseFloat(creditNpr.toFixed(2));
 
-    // 3. Update user wallet balance (stored in NPR)
+    // 3. Atomically mark transaction approved first (prevents double-credit)
+    const updTx = await client.query(
+      "UPDATE wallet_transactions SET status = 'approved' WHERE id = $1 AND status = 'pending' RETURNING id",
+      [tx.id]
+    );
+    if (updTx.rows.length === 0) {
+      try { await client.query('ROLLBACK'); } catch (e) {}
+      client.release && client.release();
+      return res.status(400).json({ success: false, message: 'Transaction already processed' });
+    }
+
+    // 4. Update user wallet balance (stored in NPR)
     await client.query(
       'UPDATE users SET wallet_balance = wallet_balance + $1 WHERE id = $2',
       [creditNpr, tx.user_id]
-    );
-
-    // 4. Update transaction status
-    await client.query(
-      "UPDATE wallet_transactions SET status = 'approved' WHERE id = $1",
-      [tx.id]
     );
 
     try { await client.query('COMMIT'); } catch(e) {}
