@@ -2,8 +2,10 @@ import { getAuthAdmin } from '../../lib/auth.js';
 import { retryPendingDeliveries } from '../../services/delivery.js';
 
 export default async function handler(req, res) {
-  // Verify cron secret for Vercel Cron or authenticated Admin session
-  const cronSecret = req.headers['x-vercel-cron-secret'] || req.query.secret;
+  // Verify cron secret for Vercel Cron (x-vercel-cron-secret or Bearer CRON_SECRET) or authenticated Admin session
+  const authHeader = String(req.headers['authorization'] || req.headers['Authorization'] || '');
+  const bearerSecret = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const cronSecret = req.headers['x-vercel-cron-secret'] || bearerSecret || req.query.secret;
   const expectedSecret = String(process.env.CRON_SECRET || '').trim();
   const hasValidCronSecret = Boolean(expectedSecret && cronSecret && cronSecret === expectedSecret);
 

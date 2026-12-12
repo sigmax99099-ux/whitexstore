@@ -377,7 +377,7 @@ export default async function handler(req, res) {
   }
 
   // 3. Early Admin Authentication Gatekeeper (protects all /api/admin/* endpoints from unauthorized probing)
-  if (pathname.startsWith('/api/admin/') && pathname !== '/api/admin/login' && pathname !== '/api/admin/logout' && pathname !== '/api/admin/verify-gate') {
+  if (pathname.startsWith('/api/admin/') && pathname !== '/api/admin/login' && pathname !== '/api/admin/logout' && pathname !== '/api/admin/verify-gate' && pathname !== '/api/admin/cron/retry-deliveries') {
     const adminToken = extractToken(req, 'admin_token');
     if (!adminToken) {
       return res.status(401).json({
